@@ -7,6 +7,7 @@ import {Notebook} from "./notebook";
 import {Coach} from "./coach";
 import {CityInvitation} from "./city";
 import {mail} from "./postcards";
+import {Pitch} from "./pitch";
 import {distinct,gloss,shuffled,soundText,tones} from "./deck";
 import {Chant,Hear,Recorder} from "./voice";
 import {Shelf} from "./glyphs";
@@ -61,7 +62,7 @@ function session(items:Entry[],progress:Progress,seg?:Segment):Session{
    const options=[...new Set([en,...books[first.level-1].slice(0,25).map(w=>w.examples[0][1])])];
    cards.push({kind:"quiz",phase:"Listen",skill:"listening",word:first,prompt:"Which sentence did you hear?",audio:seg.line,correct:en,options:shuffled([en,...shuffled(options.slice(1)).slice(0,3)])});
    const tone=tones(first)[0];
-   if(tone)cards.push({kind:"quiz",phase:"Listen",skill:"tone",slot:0,word:first,prompt:"What’s the first tone?",audio:soundText(first),py:first.py,correct:labels[tone-1],options:labels});
+   if(tone)cards.push({kind:"quiz",phase:"Listen",skill:"tone",slot:0,word:first,prompt:"Which pitch starts the word?",audio:soundText(first),py:first.py,correct:labels[tone-1],options:labels});
    cards.push({kind:"pairs",phase:"Match",word:first},{kind:"say",phase:"Speak",word:first});
  }
  return {items,seg,cards};
@@ -169,7 +170,7 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
  <details><summary>Book example</summary><Chant text={zh} entry={w} show small/><p>{en}</p><Hear text={zh}/></details>
  <button className="primary" onClick={()=>advance()}>Quick check →</button></>:question?<>
  <h2>{card.prompt}</h2>{card.audio&&<Hear text={card.audio} py={card.py} auto/>}
- <div className="packChoices">{card.options!.map(option=><button key={option} disabled={!!guess} className={!guess?"":option===card.correct?"yes":option===guess?"no":""} onClick={()=>pick(option)}>{option}</button>)}</div>
+ <div className="packChoices">{card.options!.map((option,i)=><button key={option} disabled={!!guess} className={!guess?"":option===card.correct?"yes":option===guess?"no":""} onClick={()=>pick(option)}>{card.skill==="tone"&&<Pitch i={i}/>}{option}</button>)}</div>
  {!guess?<button className="quiet" onClick={()=>pick("?")}>I don’t know yet</button>:<div className="packResult"><b>{correct?"Exactly!":"Let’s hear it again"}</b>
  <p>{card.audio||w.word} · {card.audio?card.correct:w.py+" · "+gloss(w)}</p>
  <div className="inline"><Hear text={card.audio||soundText(w)} py={card.audio?card.py:w.py} auto={!card.audio}/><button className="primary" onClick={()=>advance(correct?[]:[w.id])}>Continue</button></div></div>}</>:
@@ -177,7 +178,7 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
  card.kind==="pairs"?<Pairs seg={seg!} advance={advance}/>:<>
  <span className="eyebrow">{seg?"Say it your way":w.frame?"Remember the pattern":"Remember the phrase"}</span><h2>{seg?seg.en:card.prompt||en}</h2>
  {!seg&&w.frame&&<p>{w.word} · {w.frame?.replace(/\[.+?\]/,"＿＿")}</p>}
- {seg&&<Recorder/>}
+ {seg&&<Recorder key={seg.line} target={seg.line}/>}
  {!uncover?<button className="primary" onClick={()=>reveal(true)}>Reveal</button>:<>
  <Chant text={seg?.line||card.audio||zh} show/><Hear text={seg?.line||card.audio||zh} auto/>
  {!seg&&w.frame&&<p>{w.meaning}</p>}

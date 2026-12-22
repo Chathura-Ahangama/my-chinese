@@ -113,7 +113,7 @@ export function parseProgress(raw:string):Progress {
   }
   const log:Record<string,number>={};
   if(s.log&&typeof s.log==="object")for(const [k,v] of Object.entries(s.log)){
-    if(/^(?:talk-[1-5]-\d{1,4}-[01]|city-[0-9]|(?:hit|miss|recall|retry)-[1-5]-\d{1,4}[a-z]?|[1-5]\.\d{1,3}\.[012]|(?:post|role)-[1-5]-\d{4}-\d\d?-\d\d?|(?:learn|read|review)-\d{4}-\d\d?-\d\d?)$/.test(k)&&typeof v==="number"&&Number.isSafeInteger(v)&&v>0)log[k]=v;
+    if(/^(?:market-[12]|talk-[1-5]-\d{1,4}-[01]|city-[0-9]|(?:hit|miss|recall|retry)-[1-5]-\d{1,4}[a-z]?|[1-5]\.\d{1,3}\.[012]|(?:post|role)-[1-5]-\d{4}-\d\d?-\d\d?|(?:learn|read|review)-\d{4}-\d\d?-\d\d?)$/.test(k)&&typeof v==="number"&&Number.isSafeInteger(v)&&v>0)log[k]=v;
   }
   return {memory:readMemory(s.memory,index),log,packBest,savedWords:[...new Set(savedWords)],marks:s.marks,last:s.last,places,stars:scores(s.stars),stamps:mailScores(s.stamps),active:s.active,pinyin:s.pinyin!==false,english:s.english!==false};
 }

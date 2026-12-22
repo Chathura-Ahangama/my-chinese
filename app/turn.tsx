@@ -117,7 +117,7 @@ export function Turn({e,initialSample=0,onScene,onLine,progress,practice,more,ne
         <h2>{clue}</h2>
         {practice&&recall&&<p className="description">Say the Mandarin sentence, then compare it with the example.</p>}
         {!reveal&&<><button className="link" onClick={()=>setHint(true)}>{hint?"Hint · "+e.word+" "+e.py:"Show a hint"}</button></>}
-        <Recorder/>
+        <Recorder key={target} target={target}/>
         {!reveal?<button className="primary" onClick={()=>setReveal(true)}>Check my reply →</button>:<>
           <div className="tip compare">
             <span className="eyebrow">{recall?isRule?"Pattern example":"Book line":usingOwn?"Your line":"One possible reply"}</span>

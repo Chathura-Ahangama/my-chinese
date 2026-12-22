@@ -4,7 +4,7 @@ import {labels,needs,stats,type Skill,type Attempt} from "./memory";
 
 export type Drill={word:Entry;skill:Skill;reason:string;slot:number};
 export const pitches=["high","rising","dipping","falling","light"];
-export const buttons=["1 · High —","2 · Rising ↗","3 · Dip ∨","4 · Fall ↘","5 · Light ·"];
+export const buttons=["High · mā","Rising · má","Dip · mǎ","Falling · mà","Light · ma"];
 export const tips=["Hold it high and steady.","Start lower and glide up.","Keep it low. In isolation, dip and rise.","Start high and drop sharply.","Keep it short and unstressed."];
 const words=books.flat();
 

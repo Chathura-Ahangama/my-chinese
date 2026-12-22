@@ -1,3 +1,4 @@
+import {pinyin} from "pinyin-pro";
 import {numbered} from "../../phonetics";
 import {existsSync, readFileSync, openSync, readSync, closeSync} from "node:fs";
 import {join} from "node:path";
@@ -57,7 +58,9 @@ export async function POST(req:Request){
   if(Number(req.headers.get("content-length"))>4096)return new Response(null,{status:413});
   const body=await req.json().catch(()=>null);
   if(typeof body?.text!=="string" || body.text.length>240 || !/[一-鿿]/.test(body.text))return new Response(null,{status:400});
-  const audio=recording(body.text,typeof body.py==="string"?body.py:"");
+  // Preserve explicit alternate readings when the general voice would guess a different pronunciation.
+  const alternate=body.text.length===1&&typeof body.py==="string"&&body.py&&numbered(pinyin(body.text))!==numbered(body.py);
+  const audio=body.voice==="low"&&!alternate?undefined:recording(body.text,typeof body.py==="string"?body.py:"");
   if(audio)return audio;
   if(!existsSync(path("vits-zh-hf-fanchen-C.onnx")))return new Response(null,{status:503});
   if(pending>=8)return new Response(null,{status:429});

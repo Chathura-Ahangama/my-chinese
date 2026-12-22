@@ -30,13 +30,13 @@ export function Recall({round,onDone,remember}:Props){
  const order=tray?Array.from({length:Math.min(cards.length,2+Math.floor(level/3),4)},(_,i)=>cards[(cards.indexOf(word)+i)%cards.length]):[word];
  const expected=order[position];
  const available=rain?options.filter(w=>w===word||options.filter(x=>x!==word).slice(0,2).includes(w)):options;
- function check(w?:Entry){
+ function check(w?:Entry,hint=false){
    if(answer)return;
    const ok=w===expected;
-   const pitch=!ok&&spark&&!reverse&&!show?toneError(typed,expected):undefined;
-   if(!retry&&(w||spark))remember({id:expected.id,source:"Arcade",skill:pitch?"tone":rain?"meaning":tray||reverse?"listening":"sound",result:ok?"clear":!w&&!typed?"hint":"miss",...pitch});
+   const pitch=!ok&&!hint&&spark&&!reverse&&!show?toneError(typed,expected):undefined;
+   if(!retry&&(w||spark))remember({id:expected.id,source:"Arcade",skill:pitch?"tone":rain?"meaning":tray||reverse?"listening":"sound",result:ok?"clear":hint?"hint":"miss",...pitch});
    if(!ok){
-     miss(n=>n+1);setAnswer(w?"miss":"late");return;
+     miss(n=>n+1);setAnswer(rain&&!w?"late":"miss");return;
    }
 
    if(position+1<order.length){step(position+1);return}
@@ -65,7 +65,7 @@ export function Recall({round,onDone,remember}:Props){
        <button disabled={!typed.trim()} type="submit">Check</button></form>
        <small>Use 5 for a light tone and v for ü.</small>
        <div><button className="primary" onClick={()=>reveal(true)}>Show sound choices →</button></div>
-       <button className="quiet" onClick={()=>check()}>Teach me</button></>}</>:
+       <button className="quiet" onClick={()=>check(undefined,true)}>Teach me</button></>}</>:
      rain?<><h2>{gloss(word)}</h2><button className="quiet" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?"Resume motion":"Pause motion"}</button></>:
      <><p>{tray?"Serve the order · "+(position+1)+" / "+order.length:"Which word did you hear?"}</p>
      <Hear auto text={order.map(soundText).join("\n")} py={order.map(w=>w.py).join("\n")} label="Play again"/>

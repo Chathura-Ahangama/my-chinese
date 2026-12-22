@@ -105,10 +105,10 @@ export function deal(pool:Entry[],mode:Mode,level:number,focus:Entry[]=[]){
   const eligible=distinct(pool);
   if(eligible.length<threshold(level))throw Error("Level locked");
   // The arcade supplies newest first. Keep room for older memories on each board.
-  const unique=level<5?distinct(shuffled(pool)):shuffled([...eligible.slice(0,3),...shuffled(eligible.slice(3)).slice(0,5)]);
-  const base=unique.length>=count?unique:eligible;
+  const unique=level<5?distinct(shuffled(pool)):[...eligible.slice(0,3),...shuffled(eligible.slice(3)).slice(0,5)];
+  const base=unique.length>=count&&(!focus.length||level>=5)?unique:shuffled(eligible);
   const chosen=focus.filter(w=>eligible.includes(w)).slice(0,Math.min(count-1,level<5?1:2));
-  const cards=chosen.length?shuffled([...chosen,...base.filter(w=>!chosen.includes(w))].slice(0,count)):base.slice(0,count);
+  const cards=shuffled(distinct([...chosen,...base,...eligible]).slice(0,count));
   if(cards.length!==count)throw Error("Not enough distinct words");
   const columns=[shuffled(cards),shuffled(cards),shuffled(cards)];
   if(columns[0].every((w,i)=>columns[1][i]===w&&columns[2][i]===w))columns[1].reverse();

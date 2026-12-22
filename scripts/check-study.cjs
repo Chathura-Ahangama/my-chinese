@@ -72,6 +72,9 @@ console.log("PASS daily issue input scope, grammar, midnight rollover and comple
  const contrast=require("../app/memory.ts").toneContrast;
  assert.equal(contrast(p.memory),undefined);
  assert.deepEqual(contrast(learn(p,10800,miss).memory),{expected:2,chosen:3,count:2});
+ const {preferredTheme}=require("../app/memory.ts");
+ assert.match(preferredTheme({style:"Mystery",stretch:[],support:[]},"rain"),/missing/);
+ assert.equal(preferredTheme(undefined,"rain"),"rain");
  const before=p.memory;
  const win={...miss,result:"clear",choice:2};
  p=learn(p,11000,win);
@@ -227,3 +230,14 @@ for(const mode of modes){
 assert.deepEqual(parseProgress(JSON.stringify({...oldSave,stars:{"link-4":3,"link-9":2,"flip-9999":1}})).stars,{"link-4":3,"link-9":2});
 console.log("Verified opening and extended game boards, old save migration, learned-only choices, tone marks and best stars.");
 console.log("Verified",entries.length,"entries, 4827 examples,",swaps,"examples with suggested swaps,",routes.flat().length,"scenes, 100 grammar prompts, scheduling and backup validation.");
+
+{
+ const {compare}=require("../app/phonetics.ts");
+ assert.match(compare(["nǐ","hǎo"],"ni2 hao3","你好"),/close/);
+ assert.match(compare(["wǒ","yào","yì","bēi","chá"],"wo3 yao4 yi1 bei1 cha2","我要一杯茶。"),/close/);
+ assert.match(compare(["bú","shì"],"bu4 shi4","不是"),/close/);
+ assert.match(compare(["mǎ"],"ma2","马"),/drop low/);
+ assert.match(compare(["mǎ"],"ba3","马"),/different/);
+ assert.match(compare(["mǎ"],"ma3 ma3","马"),/number/);
+ console.log("PASS pronunciation contrasts and connected speech");
+}

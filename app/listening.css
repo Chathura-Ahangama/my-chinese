@@ -1,0 +1,21 @@
+.earLab{max-width:760px;margin:22px auto 46px;text-align:center;color:var(--ink);display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.earLab header,.earTask,.earModes button,.earLab details{border:1px solid #dcd4c6;border-radius:22px;background:var(--paper);padding:clamp(15px,4vw,30px)}
+.earLab header{display:block;position:relative;inset:auto;color:#fff7e2;background:radial-gradient(circle at 100% 130%,#da7144 0 16%,transparent 16.2%),repeating-radial-gradient(circle at 100% 130%,#ebce922e 1px,transparent 2px 17px),#173b40;text-align:left}
+.earLab header small,.earLab header b{color:#ffdb95;letter-spacing:.04em}
+.earLab h1{font-size:clamp(30px,6vw,46px);line-height:1.15;margin:12px 0;color:inherit}
+.earLab header p{max-width:82%;line-height:1.55;color:#fcf3de;margin:12px 0 18px}
+.earModes,.earChoices,.menuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.earModes button{display:grid;text-align:left;justify-items:start;align-content:start;gap:10px;box-shadow:0 4px #e6ddce;white-space:normal}
+.earModes strong{font-size:21px}.earModes span,.earLab small{font-size:14px;line-height:1.5;color:var(--soft)}
+.earModes small{color:#a54224;font-weight:bold}.earLab select{font:inherit;background:var(--paper);padding:8px;border:1px solid #dacbb4;border-radius:10px}
+.earLab summary{cursor:pointer}.menuGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;font-size:32px}
+.earWave{display:flex;gap:6px;align-items:center;justify-content:center;height:102px}.earWave i{background:#b75033;border-radius:8px;width:6px}
+.earChoices{margin:22px 0}.earChoices button{border:1px solid #ded1ba;padding:16px 8px;font-size:18px;background:#fffaf0;white-space:normal;overflow-wrap:anywhere}
+.earChoices.pics button{font-size:clamp(24px,5vw,40px)}.orderPic{font-size:54px;padding:26px 0}
+.earChoices .yes:disabled,.earChoices .no:disabled{opacity:1;background:#d4eddc;color:#15543a}.earChoices .no:disabled{background:#fae3dd;color:#a13920}
+.earCheck details{padding:14px 4px;margin-top:20px}.earCheck p{margin:12px auto}
+.syllables span[aria-current=step]{background:#ffedc5;border-color:#a63c20;border-radius:8px 8px 0 0}
+.recorder,.analysis{min-width:0;width:100%;overflow-wrap:anywhere}.analysis{display:grid;gap:10px;justify-items:center;padding:12px;border-radius:14px;background:#faf2e0;color:#203638;text-align:center}
+.analysis p{margin:0;font-size:16px}.analysis small{color:#53605c}
+@media(max-width:820px){main .study-tabs.study-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:550px){.earModes{grid-template-columns:1fr}.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.earLab header p{max-width:100%}.earChoices button{font-size:16px}.earTask{padding:13px}.earChoices{gap:7px}}

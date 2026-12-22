@@ -103,7 +103,7 @@ function Mission({episode,p,complete,back}:{episode:Episode;p:Progress;complete:
  <><Chant text={target.join("")} show={hint} small/><Hear text={target.join("")}/>
  {said?<><div className="friendLine"><small>Xiaolin</small><Chant text={episode[branch?12:8]} show={hint} small/><Hear auto text={episode[branch?12:8]}/>{hint&&<p>{episode[branch?13:9]}</p>}</div>
  <p role="status">✦ Lantern lit · Mission complete</p><button className="primary" onClick={back}>Back to the city</button></>:
- <><p>Say your reply aloud. Record and compare if you like.</p><Recorder/><button className="primary" onClick={()=>{speak(true);complete(needed.current)}}>I said it →</button></>}</>}
+ <><p>Say your reply aloud. Record and compare if you like.</p><Recorder key={target.join("")} target={target.join("")}/><button className="primary" onClick={()=>{speak(true);complete(needed.current)}}>I said it →</button></>}</>}
  <button className="quiet" onClick={()=>choose(undefined)}>Change reply</button></div>}
  </article><Tutor episode={episode} p={p}/></div>
 }

@@ -37,7 +37,7 @@ const words=require("../study-data/hsk1.json");
     const mark=s.normalize("NFD").match(/[\u0304\u0301\u030c\u0300]/)?.[0];
     await q(".tone-buttons button").nth(mark?"\u0304\u0301\u030c\u0300".indexOf(mark):4).click();
    }
-   await q(".result button").click();
+   await q(".result button.primary").click();
  }
  await q(".victory").waitFor();await fit();await click("All games");
  await click("HSK 1");await click("Reading");

@@ -12,7 +12,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  const first=()=>click(/I said it · continue/),last=()=>click(/I said it · finish/);
  try{
  await page.goto("http://127.0.0.1:3211");await q(".talkInvite").waitFor();
- assert.deepEqual(await q(".study-tabs button").allTextContents(),["Today","Patterns","Scenes","Reading","City","Fun"]);
+ assert.deepEqual(await q(".study-tabs button").allTextContents(),["Today","Patterns","Scenes","Reading","Listening","Think","City","Fun"]);
  await q(".talkInvite").click();await q(".sceneBar select").selectOption("1-240");await shot("studio-start");
  await click("Show a reply");await first();await last();
  await q(".sceneWin").waitFor();assert.equal((await state()).marks["1-240"].helped,true);

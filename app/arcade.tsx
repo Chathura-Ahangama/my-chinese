@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import {books,type Entry,type Mark} from "./study";
+import {Pitch,names} from "./pitch";
 import {bare,deal,distinct,gloss,modes,capacity,threshold,waves,sizes,soundText,studied,syllables,tones,type Deal,type Mode,type Scores} from "./deck";
 import {focusMap,needs,labels,type Attempt,type Skill,type Memory} from "./memory";
 import {Recall} from "./recall";
@@ -8,7 +9,7 @@ import {Hear,Glyphs} from "./voice";
 
 type Props={now:number;log:Scores;memory:Memory;remember:(a:Attempt)=>void;marks:Record<string,Mark>;stars:Scores;onWin:(key:string,n:number)=>void;onStudy:(level?:number)=>void};
 type BoardProps={round:Deal;remember:(a:Attempt)=>void;onDone:(misses:number)=>void};
-const names=["Characters","Pinyin","Meaning"];
+const columnNames=["Characters","Pinyin","Meaning"];
 
 function Medals({n}:{n:number}){
   return <span className="medals" aria-label={n+" of 3 stars"}>{[1,2,3].map(i=><span key={i} className={i<=n?"gold":""}>★</span>)}</span>
@@ -192,7 +193,7 @@ function Match({round,onDone}:BoardProps){
         </button>
       })}
     </div>:<div className="triples">
-      {names.map(n=><small key={n}>{n}</small>)}
+      {columnNames.map(n=><small key={n}>{n}</small>)}
       {cards.map((_,r)=>columns.map((column,c)=>{
         const w=column[r],key=c+"-"+r,solved=found.includes(w.id);
         return <button key={key} disabled={solved} aria-pressed={picks.some(p=>p.key===key)} onClick={()=>pick(key,c,w)} lang={c===0?"zh-Hans":"en"}>
@@ -242,8 +243,9 @@ function Quiz({round,onDone,remember}:BoardProps){
     <button className="quiet" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?"Start timer":"No timer"}</button></div>}
     {tone?<div className="melody">
       <strong lang="zh-Hans">{w.word}</strong><p>{gloss(w)}</p>
-      <div className="syllables">{syllables(w).map((sound,i)=><span key={i} className={seq[i]?"sung":""}>{seq[i]||answer?sound:bare(sound)}</span>)}</div>
-      <div className="tone-buttons">{["High","Rising","Dip","Falling","Light"].map((label,i)=><button key={label} disabled={!!answer} onClick={()=>{
+      <div className="syllables">{syllables(w).map((sound,i)=><span key={i} className={seq[i]===toneList[i]?"sung":""} aria-current={!answer&&seq.length===i?"step":undefined}>{seq[i]||answer?sound:bare(sound)}</span>)}</div>
+      {!answer&&<p>Pick the pitch of <b>{bare(syllables(w)[seq.length])}</b> · dictionary tone</p>}
+      <div className="tone-buttons">{names.map((label,i)=><button key={label} disabled={!!answer} onClick={()=>{
         const slot=seq.length,key=w.id+":"+slot,expected=toneList[slot];
         if(!tested.current.has(key)){
           tested.current.add(key);
@@ -252,7 +254,7 @@ function Quiz({round,onDone,remember}:BoardProps){
         setSeq([...seq,i+1]);
         if(expected!==i+1)choose(false);
         else if(slot+1===toneList.length)choose(true);
-      }}><span>{["—","↗","∨","↘","·"][i]}</span>{label}</button>)}</div>
+      }}><Pitch i={i}/>{label}<b>{["mā","má","mǎ","mà","ma"][i]}</b></button>)}</div>
     </div>:<>
       {rush?<div className="rush-word"><strong lang="zh-Hans">{w.word}</strong>{level<2&&<p>{w.py}</p>}</div>:<div className="sound-game"><div aria-hidden className="waves">{[14,24,40,28,56,36,20,46,18].map((v,i)=><i key={i} style={{height:v}}/>)}</div><Hear key={tick} py={w.py} text={soundText(w)}/><Hear key={"s"+tick} py={w.py} text={soundText(w)} slow/></div>}
       <div className="options">{options.map(x=><button key={x.id} disabled={!!answer} className={answer&&x===w?"right":""} onClick={()=>choose(x===w)}>
@@ -262,7 +264,10 @@ function Quiz({round,onDone,remember}:BoardProps){
     {answer&&<div className="result" role="status">
       <b>{answer==="right"?"✓ Correct":answer==="timeout"?"Time’s up · try again soon":"Try this one again soon"}</b>
       <p>{w.word} · {w.py} · {gloss(w)}</p>
-      {tone&&<p>{toneList.map(i=>["High","Rising","Dip","Falling","Light"][i-1]).join(" → ")}</p>}
+      {tone&&answer!=="right"&&<p>{syllables(w)[seq.length-1]} needs {names[toneList[seq.length-1]-1]}. You chose {names[seq[seq.length-1]-1]}.</p>}
+      {tone&&<Hear auto text={soundText(w)} py={w.py}/>}
+      {tone&&toneList.some((n,i)=>n===3&&toneList[i+1]===3)&&<p>Two dips together? The first often sounds rising in speech.</p>}
+      {tone&&<p>{toneList.map(i=>names[i-1]).join(" → ")}</p>}
       <button className="primary" onClick={next}>{answer==="right"&&queue.length===1?"Finish level":"Continue"} →</button>
     </div>}
   </div>

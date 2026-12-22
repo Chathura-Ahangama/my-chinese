@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import {Listening} from "./listening";
 import { grammar } from "./grammar";
 import { Turn } from "./turn";
 import {focusMap,guidance} from "./memory";
@@ -28,7 +29,7 @@ import "./studio.css";
 
 const key="kaikou.progress.v1";
 const levels=[1,2,3,4,5];
-type Tab="Fun"|"City"|"Today"|"Reading"|"Scenes"|"Words"|"Sentences"|"Grammar";
+type Tab="Listening"|"Think"|"Fun"|"City"|"Today"|"Reading"|"Scenes"|"Words"|"Sentences"|"Grammar";
 
 function goTop(){window.scrollTo({top:0,behavior:"instant"})}
 
@@ -108,7 +109,7 @@ export default function Home(){
   const earlier=selected?all.slice(0,all.indexOf(selected)).filter(w=>!p.marks[w.id]):[];
 
   function changeView(nextTab:Tab){
-    if(!practice&&(nextTab==="Fun"||nextTab==="City"||nextTab==="Reading"||nextTab==="Today")){setTab(nextTab);goTop();return}
+    if(!practice&&(nextTab==="Listening"||nextTab==="Think"||nextTab==="Fun"||nextTab==="City"||nextTab==="Reading"||nextTab==="Today")){setTab(nextTab);goTop();return}
     if(!practice){
       if(nextTab==="Scenes"){act(recommend(p,now));return}
       if(nextTab==="Words"){words();return}
@@ -204,6 +205,7 @@ export default function Home(){
   }
 
   const count=practice?wordList.length:learned.length;
+  const lab=!practice&&!games&&(tab==="Listening"||tab==="Think");
   const fun=!practice&&!games&&tab==="Fun";
   const issue=ready&&!practice&&!games&&["Today","Reading","Scenes","Fun"].includes(tab)?<DailyIssue key={level+"-"+dayKey(now)} p={p} update={setP} date={dayKey(now)} view={tab} fun={()=>changeView("Fun")}/>:null;
   const city=!practice&&!games&&tab==="City";
@@ -234,7 +236,7 @@ export default function Home(){
         setP(old=>learn({...old,log:{...old.log,[(attempt.result==="clear"?"hit-":"miss-")+attempt.id]:time}},time,attempt))
       }} key={session} marks={p.marks} stars={p.stars} onStudy={words}
       onWin={(id,stars)=>setP(old=>({...old,stars:combine(old.stars,{[id]:stars})}))}/>:<>
-    {!fun&&!acting&&!patterns&&!city&&!daily&&!reading&&<div className={"hero theme"+(practice?0:level)+(!practice&&tab==="Words"?" word-header":"")}>
+    {!lab&&!fun&&!acting&&!patterns&&!city&&!daily&&!reading&&<div className={"hero theme"+(practice?0:level)+(!practice&&tab==="Words"?" word-header":"")}>
       <div className="sky"/>
       <div className="hero-copy">
         <div className="eyebrow">{practice?"HSK 1–5  /  All levels":"HSK "+level+"   /   "+districts[li]}</div>
@@ -246,9 +248,9 @@ export default function Home(){
       </div>
     </div>}
     {!ready?<p className="loading">Opening your books…</p>:<>
-      {!practice&&<div className="study-tabs">{(["Today","Sentences","Scenes","Reading","City","Fun"] as Tab[]).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}>{t==="Sentences"?"Patterns":t}</button>)}</div>}
+      {!practice&&<div className="study-tabs">{(["Today","Sentences","Scenes","Reading","Listening","Think","City","Fun"] as Tab[]).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}>{t==="Sentences"?"Patterns":t}</button>)}</div>}
       {!daily&&issue}
-      {fun?null:acting?<Studio key={session} d={scene} p={p} open={act} book={()=>line(scene.id==="1-271"?grammar[0][4]:scene.entry)} finish={(branch,clean,text)=>{
+      {lab?<Listening key={tab+level} p={p} update={setP} study={()=>words()} think={tab==="Think"}/>:fun?null:acting?<Studio key={session} d={scene} p={p} open={act} book={()=>line(scene.id==="1-271"?grammar[0][4]:scene.entry)} finish={(branch,clean,text)=>{
         const when=Date.now(),id=scene.id;
         setP(old=>learn({...old,marks:{...old.marks,[id]:rate(old.marks[id],clean,when,text,0)},log:{...old.log,["talk-"+id+"-"+branch]:when}},when,{id,skill:"speaking",source:"Scene",result:clean?"clear":"hint"}));setNow(when);
       }}/>:city?<City p={p} update={setP} study={()=>words()} play={play}/>:daily?<Today issue={issue} reading={()=>changeView("Reading")} act={act} line={line} journal={()=>{showPage(0);journal.current?.showModal()}} city={()=>changeView("City")} key={level} p={p} update={setP} now={now} words={()=>words()}/>:reading?<Reading support={guidance(p.memory,level).support.includes("reading")} marks={p.marks} key={level} level={level} stamps={p.stamps} saved={p.savedWords}

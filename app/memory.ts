@@ -3,7 +3,7 @@ import type {Entry,Progress} from "./study";
 export const skills=["meaning","sound","tone","listening","reading","pattern","speaking"] as const;
 export type Skill=typeof skills[number];
 export const labels:Record<Skill,string>={meaning:"Word meanings",sound:"Pinyin recall",tone:"Tone choices",listening:"Listening",reading:"Reading",pattern:"Sentence patterns",speaking:"Speaking confidence"};
-export const sources=["Lesson","Review","Arcade","Book","Story","Scene","Patterns","Workshop","City","Focus"] as const;
+export const sources=["Lesson","Review","Arcade","Book","Story","Scene","Patterns","Workshop","City","Focus","Listening"] as const;
 export const styles=["Surprise me","Everyday life","Comedy","Mystery","Film","Food","Travel"] as const;
 export type Style=typeof styles[number];
 export type Attempt={skill:Skill;result:"clear"|"hint"|"miss";id:string;source:typeof sources[number];tone?:number;choice?:number;slot?:number};
@@ -23,7 +23,7 @@ export function readMemory(value:unknown,index:Map<string,Entry>):Memory{
  const reset=number(m.reset)?m.reset:0,events:Event[]=[];
  for(const e of m.events.slice(-size)){
   if(!e||!number(e.at)||!number(e.level,5)||!e.level||!skills.includes(e.skill)||!sources.includes(e.source)||
-   !["clear","hint","miss"].includes(e.result)||typeof e.id!=="string"||(e.id?index.get(e.id)?.level!==e.level:!["reading","pattern"].includes(e.skill)))continue;
+   !["clear","hint","miss"].includes(e.result)||typeof e.id!=="string"||(e.id?index.get(e.id)?.level!==e.level:!["reading","pattern","listening"].includes(e.skill)))continue;
   const {at,id,level,skill,source,result}=e;
   const row:Event={at,id,level,skill,source,result};
   if(skill==="tone"&&number(e.tone,5)&&e.tone&&number(e.choice,5)&&e.choice&&number(e.slot,24)){
@@ -107,11 +107,23 @@ export function guidance(m:Memory,level:number):Guidance{
 export function validGuidance(x:Guidance|undefined){
  return x===undefined||!!x&&styles.includes(x.style)&&[x.support,x.stretch].every(arr=>Array.isArray(arr)&&arr.length<=skills.length&&arr.every(s=>skills.includes(s)));
 }
+const directions:Record<Style,string>={
+ "Surprise me":"",
+ "Everyday life":"Use a small, realistic errand with a neighbour or friend.",
+ Comedy:"Use a playful misunderstanding with a clear funny payoff.",
+ Mystery:"Make a tiny mystery. A concrete thing is missing, there is a clue, and the last line reveals the answer.",
+ Film:"Set the story or exchange around a film, an actor or a cinema visit.",
+ Food:"Set the exchange around making food, sharing a meal or ordering from a menu.",
+ Travel:"Set the exchange on a trip with a specific place or transport detail."
+};
+export function preferredTheme(x:Guidance|undefined,fallback:string){
+ return x&&validGuidance(x)&&x.style!=="Surprise me"?directions[x.style]:fallback;
+}
 export function teaching(x?:Guidance){
  if(!x||!validGuidance(x))return "";
  const {style,support,stretch}=x;
  const suggestions=[
-  style!==styles[0]?"Prefer a "+style+" setting when it fits.":"",
+  style!==styles[0]?"For new exercises, follow this chosen theme. "+directions[style]:"",
   support.includes("reading")?"Keep lines especially short, repeat key nouns, and ask literal questions.":stretch.includes("reading")?"Use one inference question with clear contextual clues.":"",
   support.includes("pattern")?"Reuse a single familiar sentence frame with one changed word.":stretch.includes("pattern")?"Let the learner vary the studied pattern.":"",
   support.includes("speaking")?"Make each learner reply a single short clause. Ask concrete questions.":stretch.includes("speaking")?"Invite one short reason in the reply.":"",

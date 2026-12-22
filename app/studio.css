@@ -1,4 +1,4 @@
-main .study-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(760px,100%)}
+main .study-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(880px,100%)}
 main .study-tabs button:last-child{grid-column:auto}
 .shelfLinks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .shelfLinks button{font-size:13px;padding:4px 9px}

@@ -81,7 +81,7 @@ export function ConversationRoom({scene,finish,children,scaffold}:{scaffold?:boo
  <button className="secondary" onClick={()=>{reveal(!hint);help(true)}}>{hint?"Hide example":"Show a reply"}</button></div>
  <div className="actions">{turn>0&&<button className="quiet" onClick={reset}>Start over</button>}
  {hint&&<button className="quiet" onClick={()=>advance(false)}>Continue without speaking →</button>}</div>
- <details className="lastTurn"><summary>Record for yourself</summary><Recorder/></details>
+ <details className="lastTurn"><summary>Record & compare</summary><Recorder key={current.reply} target={current.reply}/></details>
  </div>:<div className="sceneWin"><div className="wax burst">灯</div><h2>{readOnly?"You followed the conversation.":assisted?"You got there with a little help.":"You kept the conversation going!"}</h2>
  <p>{readOnly?"No speaking credit added. Try it out loud when you’re ready.":assisted?"The key line will come back for practice.":"Your key line is saved for practice."}</p>
  {radio?<Radio script={script} cues={scene.turns.map(t=>t.cue)}/>:<div className="partner"><Chant small text={scene.end} show/><Hear auto text={scene.end}/></div>}

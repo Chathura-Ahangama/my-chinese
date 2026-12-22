@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 
+import {Analysis} from "./analyze";
+
 type Clip={blob:Blob;speaker:string};
 const clips=new Map<string,Clip>();
 let cancelAudio:(()=>void)|undefined;
@@ -17,10 +19,11 @@ function openPlayer(){
 }
 
 async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal){
-  const id=JSON.stringify([text,py,slow]);
+  const voice=localStorage.getItem("kaikou.voice")==="original"?"original":"low";
+  const id=JSON.stringify([text,py,slow,voice]);
   const cached=clips.get(id);
   if(cached)return cached;
-  const request=()=>fetch("/api/say",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text.replace(/[（）()]/g,""),py,slow}),signal});
+  const request=()=>fetch("/api/say",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text.replace(/[（）()]/g,""),py,slow,voice}),signal});
   let res=await request();
   // If rapid skips filled the local synthesis queue, retry only the current line.
   for(let i=0;res.status===429&&i<4;i++){
@@ -113,7 +116,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
 
 
 // Recordings only exist for the current speaking turn. Stop tracks on every exit.
-export function Recorder(){
+export function Recorder({target,py}:{target:string;py?:string}){
   const [mode,setMode]=useState<"idle"|"asking"|"recording"|"ending">("idle");
   const [url,setUrl]=useState("");
   const [message,setMessage]=useState("");
@@ -161,7 +164,7 @@ export function Recorder(){
       };
       rec.onerror=()=>{rec.stream.getTracks().forEach(t=>t.stop());if(alive.current){setMode("idle");setMessage("Recording failed. You can still self-check.")}};
       setUrl("");rec.start();setMode("recording");
-      timeout.current=window.setTimeout(stop,45000);
+      timeout.current=window.setTimeout(stop,12000);
     }catch{
       stream?.getTracks().forEach(t=>t.stop());
       if(alive.current){setMode("idle");setMessage("Microphone unavailable. Check permission or speak without recording.")}
@@ -172,6 +175,7 @@ export function Recorder(){
       <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" aria-hidden><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>
       {mode==="recording"?"Stop recording":mode==="asking"?"Allow mic…":url?"Record again":"Record myself"}</button>
     {url&&<audio controls src={url} aria-label="Your voice recording"/>}
-    <small aria-live="polite">{message|| (mode==="recording"?"Listening · stops after 45 seconds":"Optional · audio stays here until you leave this turn.")}</small>
+    <small aria-live="polite">{message|| (mode==="recording"?"Listening · stops after 12 seconds":"Private unless you choose Analyze.")}</small>
+    {url&&<Analysis key={url} url={url} target={target} py={py}/>}
   </div>;
 }

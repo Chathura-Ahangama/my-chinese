@@ -3,6 +3,7 @@ import {learn,type Entry,type Progress} from "./study";
 import {gloss,soundText} from "./deck";
 import {Chant,Hear} from "./voice";
 import {buttons,pitches,collection,detail,picks,quizFor,tips,type Drill} from "./focus-round";
+import {Pitch} from "./pitch";
 import {freshMemory,guidance,toneContrast,labels,recent,stats,styles,type Attempt,type Memory} from "./memory";
 import "./notebook.css";
 
@@ -59,7 +60,7 @@ export function Notebook({p,update,now,reading}:Props){
  <div className="memoryDots" aria-hidden>{Array.from({length:16},(_,i)=><i key={i} className={i<s.clear?"clear":i<s.clear+s.helped?"hint":i<s.total?"miss":""}/>)}</div>
  <b>{s.total?s.clear+" / "+s.total:"—"}</b></div>)}</div>
  <div className="memoryKey"><span>Unaided</span><span>Help</span><span>Missed</span></div>
- <p><small>Speaking is your own assessment. Tone choices measure the tones you select. No audio is analysed.</small></p>
+ <p><small>Speaking is your own assessment. Tone choices measure the tones you select. Optional Google feedback never affects memory.</small></p>
  <div className="memoryPlan"><b>How I’m adapting</b>
  {support.length>0?<p>Extra support for {support.map(k=>labels[k].toLowerCase()).join(", ")}. {helpReading&&"Reading starts with pinyin."}</p>:<p>{events.length?"I’m watching for repeated difficulties before adding extra support.":"I’ll start with the words you’ve studied. Earlier marks help me choose, but they don’t count as new checks."}</p>}
  {contrast&&<div className="contrastNote"><b>Listen for the difference</b>
@@ -100,7 +101,7 @@ function Trial({d,pool,count,total,record,next}:{d:Drill;pool:Entry[];count:numb
  <h2>{quiz.prompt}</h2>
  {sentence?<p>{en}</p>:skill==="listening"?<Hear text={soundText(word)} py={word.py} auto/>:<strong lang="zh-Hans">{word.word}</strong>}
  {!result&&!reveal&&(quiz.self?<button className="primary" onClick={()=>show(true)}>Reveal example</button>:
- <div className="focusOptions">{quiz.options.map((s,i)=><button key={i} className="secondary" onClick={()=>mark(i===quiz.correct,i+1)}>{s}</button>)}</div>)}
+ <div className="focusOptions">{quiz.options.map((s,i)=><button key={i} className="secondary" onClick={()=>mark(i===quiz.correct,i+1)}>{skill==="tone"&&<Pitch i={i}/>}{s}</button>)}</div>)}
  {(result||reveal)&&<div className="memoryPlan" role="status">
  {result&&<b>{result==="clear"?"You got it.":"One to revisit"}</b>}
  <Chant text={sentence?zh:word.word} show small entry={word}/>
