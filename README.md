@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kāikǒu 开口
 
-## Getting Started
+Open [the game on this computer](http://127.0.0.1:3211). This is a private study app for the five LingLing Mandarin vocabulary books in the sibling `resources` folder. The site runs on the laptop. Keep the books and the generated study data private.
 
-First, run the development server:
+## Play a first round
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**Today** opens with a lesson, a spaced review and a reading. Each HSK has its own course. The three daily checks are shared across levels and reset at local midnight. Complete one part for your lesson check. Further parts are optional. **Browse packs** lets you choose a starting point. Today suggests the earliest unfinished part. A part saves when you reach its report. Exiting earlier leaves it unfinished.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The 433 packs cover all 4,300 vocabulary entries across 1,299 parts. The first 20 HSK 1 packs group related words. Remaining groups follow the books. Each part introduces two to four entries, includes a line for listening and optional speaking, and adds those entries to Practice and Games on completion. All 100 grammar topics appear in selected third parts. The daily reading rotates through six original postcards per level. Marking it read is separate from winning a stamp in Reading.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Today's review picks up to eight due entries, prioritizing up to two grammar topics. Completed lesson lines can return alongside their first word. Newly studied words are available for immediate review. An item missed in review comes back after ten minutes. Successful reviews progress from one day to three, seven, fourteen and thirty days. Review does not count as a spoken attempt. You can always use Practice independently.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Today → Xiaolin’s workshop** appears after studying a word at or below the selected level. Try a short exchange or enable daily coaching to prepare one per visited level per day. The app selects a word from your history, prioritizing recent mistakes, requests for help, due reviews and words you have yet to speak. Gemini 3.1 Flash-Lite gets the target, its short meaning, up to 18 familiar words, difficulty, a studied grammar cue if available and the previous exchange title. It writes a short question, a possible answer and a grammar tip. Some connecting words may be new. Tap a character, listen, then arrange a reply. Other word orders can be valid. Hints and retries influence the next exercise, games, scene recommendations and chat. Finishing this practice leaves your scheduled review, daily checks and spoken count intact. Only the result timestamps sync. The latest exercise per level stays in this browser. Turn off daily coaching to stop automatic requests.
 
-## Learn More
+Open **Today → Word library** to look up a word, set your place or study an entry independently. Listen to one word or hide its reading and meaning. **Studied · next** adds it to Games and Practice. **Skip** leaves a new word out. The word bookmark is separate from sentence, scene and grammar activities.
 
-To learn more about Next.js, take a look at the following resources:
+**Games** opens after two distinct studied words. Previously recognized or spoken words count too, including words you explicitly brought in through Set my place. All five levels share the collection. Select a single HSK for a smaller pool. Even the incorrect options come from that pool. Duplicate characters, pinyin or short English clues are kept apart within each round.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Game | How to play |
+| --- | --- |
+| Sound sparks | Say the pronunciation before revealing choices, or type marked pinyin or tone numbers. A second pass asks you to recognise the audio. |
+| Firefly rain | Match a definition to falling hanzi. Pause motion or enable reduced motion for untimed practice. |
+| Night orders | Listen to two to four studied words, then tap them in sequence. |
+| Three of a kind | Pick one tile per column to join characters, pinyin and meaning. |
+| Moonlit pairs | Flip two cards to match the characters with a meaning or reading. |
+| Echo pier | Listen to the word and choose its characters. |
+| Tone trails | Tap the printed tones in order. Light means neutral. |
+| Lantern dash | Choose a meaning in 12 down to 3 seconds. Use No timer for a relaxed round. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The three new games bring misses back after up to two other prompts. They use recent hits, misses and due dates to choose extra practice words when room allows. A manual reveal counts as a miss. The pitch marks show dictionary tones, which can change in connected speech.
 
-## Deploy on Vercel
+**City** follows Xiaolin and the fox Xiǎodēng through ten chapters. Each chapter has two dialogue branches. Choose a response, put the phrases in order and try saying your line. The optional recorder is for self-comparison. “I said it” confirms completion without grading the microphone. City lanterns and the fox’s gifts are shared across HSK programs. They stay separate from vocabulary marks and daily tasks.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Today → Create today’s issue** asks Gemini to write a short story, two comprehension checks, a follow-up scene, a two-panel joke, a riddle and an example of today’s expression. Turn on **Auto-create daily** to request one issue per visited level and local day on this browser. The feature uses up to 32 studied words at or below the selected level, a grammar cue if available, the date, the previous title when available, and a rotating expression. The app retries once if a prompt response fails lesson validation and time allows. The generated text may introduce unfamiliar words or contain mistakes. Completing the two reading checks counts toward Today. The story and scene can also be opened from Reading and Scenes. Character lookup, word saving, pinyin and local playback are available. The latest issue is cached per level in this browser. Progress and saved lines use the existing backup system.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Fun** contains the daily expression, a joke, a riddle, a cultural note and a film recommendation. Original short cards are available before generation. Creating an issue personalizes the joke, riddle and expression example. The culture and film selections rotate from a small curated collection with links to sources. Film picks change every three days.
+
+**City → Talk with Xiaolin** uses Gemini 3.1 Flash-Lite for typed chat. Gemini receives the current scene, HSK level, selected recent and review words and up to two prior turns. No audio is sent to Gemini. The former local chat model and Gemini voice integrations are disconnected. The offline pronunciation engine and optional recordings for self-comparison remain available. Google may review unpaid submissions under its [service terms](https://ai.google.dev/gemini-api/terms).
+
+Keep the numbered GEMINI_API_1, GEMINI_API_2, etc. and DB_URL in the ignored .env file. Restart after changing them. The server rotates unique keys on new requests and temporarily skips invalid credentials. Quotas apply per Google project. A 429 pauses requests for a minute rather than retrying with another key. Check [pricing](https://ai.google.dev/gemini-api/docs/pricing) and project billing in AI Studio. Free-tier availability is not a spending cap.
+
+Each game starts with five levels requiring 2, 3, 4, 6 and 8 distinct words. After that, every additional distinct word unlocks another level once the previous one is cleared. The board blends three recent words and five older ones. Every fifth level starting at 10 has a second round that brings in other studied words. Lantern dash gives at least three seconds per answer. A perfect round earns three stars. Up to half the round size in misses, rounded up, earns two. Other completions earn one. Replays keep the best score, including when merging a backup. Stars are shared across HSK filters and separate from spoken progress.
+
+## Tap and read
+
+Tap a character on a word card, a lesson line, a saved sentence, a game recap or a reading passage. A tap plays the syllable and opens a character definition. You can replay it or listen to the whole word when one is detected. Tap elsewhere or press Escape to close. The browser uses context to estimate word boundaries and pinyin, so check ambiguous readings against the book. A lookup never marks an entry studied.
+
+In Reading the compact card plays the selected word first. Open Character for the individual syllable. Selection uses browser segmentation plus a small set of hand-picked phrases. Copy sends the Chinese text to the clipboard. Save adds it to the Reading shelf across levels and includes it in browser backups. Saved words stay separate from Games and Practice. Paste text accepts up to 2,500 characters, with word lookup, pinyin and local playback. A pasted passage is temporary and is cleared when leaving the reader or switching levels.
+
+**Reading → Midnight Post** has six original short postcards in each HSK program. Book practice adds one exercise per pack (51, 77, 97, 101 and 107 respectively). These use four separate examples and two meaning checks. The suggested unfinished pack prioritizes familiar vocabulary, then recent study. Stamps are counted per shelf and level. Difficulty increases across the five books. These are informal practice stories, without a strict vocabulary whitelist. Choose **Read aloud** for the full passage or the speaker beside one line for a replay. Pinyin and English can be revealed independently. Finish both questions to earn the stamp. Each question with a mistake costs one star and highlights a clue. Best scores merge into backups independently of Games, Practice and speaking. This reader does not score your voice.
+
+## Optional speaking sessions
+
+1. Open **Patterns** for a sentence, a grammar cue and a speaking turn. Search the book lines or jump to any of the 20 grammar topics for the selected level. For the ticket example choose **HSK 1 → Scenes → At the gate → Explore the pattern**.
+2. Choose **Make it yours**. Change the number of tickets or type a sentence. Choose **Hide & speak**. The ticket clerk will ask a question. Answer aloud before looking.
+3. Record a take if you like. **Check my reply** shows a comparison. Rate your own attempt. Speaking is self-assessed, including free responses. An entry earns a light when you complete a speaking turn.
+4. **My lanterns** holds your latest text per entry. Try three different entries today. Recording is optional. The browser discards audio when you leave that speaking turn.
+5. Choose **Set your place** or the sliders at the top. Enter your next word number. The optional checkbox puts all earlier entries into Practice as recognized. You can also use **I know this word** individually. Each level keeps its own bookmark.
+6. **Word library** accepts Chinese, pinyin, meaning or a number such as `#37b`. **Patterns** has an explanation, an original line and a substitution for each topic. Tap **Speak** directly from the book to rehearse the original. Go through **Remix** to speak a new version.
+7. **Scenes** has 18 situations and 36 paths. Reply in your own words and tap I said it to move forward. Use Show a reply for help, read along without speaking credit or open the optional warm-up. Completing both replies aloud saves the model answer and schedules practice. Replay the conversation with timed gaps if you like. There is no automatic pronunciation grading.
+8. **Practice** keeps every marked entry, even when it isn't due. Review up to five due entries, mix levels or select a single word. Saved grammar has a separate tab. Assisted turns are due again in ten minutes. Unaided turns move to 1, 3, 7, 14 and 30 days.
+
+## Keep the same progress
+
+Progress is stored under `kaikou.progress.v1` in this browser on this origin. Use the same URL and browser profile each time. Clearing site data removes the local save. Use **sliders → Export** to make a JSON backup. Import merges entries and adopts the backup's bookmarks. A spoken result takes priority over a recognition-only record. Between two spoken results the newest wins. Imports do not combine attempt counts.
+
+The interface adapts to phone widths. The loopback URL is laptop-only. Remote phone hosting would require HTTPS and authentication. Keep this personal server on loopback. Microphone capture needs a secure browser context, such as localhost or HTTPS. You can speak without capture.
+
+**Bookmarks and backup → Connect this browser** enables Neon sync for this profile. Changes are debounced. The app reads the latest revision on startup, reconnection and Sync now. A single row in public.kaikou_progress_v1 holds the progress snapshot. Conflicting updates trigger a new read and merge. Local bookmarks take priority when this profile already has progress. Audio, API keys, chat history and textbook files are excluded. Pause sync leaves the saved snapshot in place. The database is shared by all connected browsers on this private installation. Anyone with local access to this app can connect to that profile.
+
+## Run again
+
+In PowerShell in this directory, use `npm.cmd run play` to serve the existing production build on 127.0.0.1 port 3211. If the site is already running, just open it. Rebuild after source or book changes with `npm.cmd run build`. Windows needs permission to create a package junction under the build directory for the native speech library. For development run `npm.cmd run dev -- --hostname 127.0.0.1`.
+
+## Private data and recovery
+
+The installed study data and voice live under `study-data/`, outside version control. A clean checkout needs these assets restored before building. The Next.js client includes the study text. Do not publish this build or its chunks as a public site.
+
+- Install the packages from the lockfile using `npm.cmd ci --legacy-peer-deps`. Include optional dependencies to enable the native voice on supported systems.
+- With Python 3.12 and `pdfplumber==0.11.9`, run `python scripts/books.py --refresh`. This reads the five HSK PDFs in order, combines character mappings from matching fonts, checks per-book counts and regenerates the local JSON files. The intermediate extraction cache lives in `../tmp/pdfs/`. Use the supplied editions. Different layouts need review.
+- To restore the local dictionary and human recordings, download [audio-cmn](https://codeload.github.com/hugolpz/audio-cmn/zip/refs/heads/master), [CC-CEDICT](https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip) and [Mandarin Sounds](https://www.chinese-lessons.com/sounds/Mandarin_sounds.zip). Save as `mandarin-voices.zip`, `cedict.zip` and `lessons.zip` in the sibling tmp directory. Run `python scripts/prepare-lookup.py ../tmp/mandarin-voices.zip ../tmp/cedict.zip ../tmp/lessons.zip` and restart the server. The script packs unchanged MP3 bytes into `mandarin.bin` and indexes them in `clips.json`. The optional last archive adds four neutral syllables.
+- HSK recordings by Yue Tan and syllable recordings by Chen Wang via [audio-cmn](https://github.com/hugolpz/audio-cmn), CC BY-SA. Neutral le, de, me and ne by [Chinese Lessons](https://www.chinese-lessons.com/sounds/Mandarin_sounds.zip), [CC BY-NC-ND 3.0 US](https://creativecommons.org/licenses/by-nc-nd/3.0/us/) per the [audio pack credits](https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst). Use privately for noncommercial learning. The dictionary index `glosses.json` contains selected, shortened and reordered definitions from the [CC-CEDICT community via MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Run `python scripts/voice.py` to restore the local voice if missing. This fetches the [Mandarin VITS model distributed by sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html), checks the archive and installs the six required data files. No download is needed for day-to-day playback. The private Node route serves recorded MP3s when available and synthesizes other text into WAV audio. If unavailable, a local Mandarin speech voice on the device can act as a fallback. No recorded audio is sent to this route.
+- Use `npm.cmd test`, `npm.cmd run lint` and `npm.cmd run build`. With the server running and Playwright available to Node, run `node scripts/browser-test.cjs` and `node scripts/arcade-test.cjs`. Tests use Chrome's fake microphone and fresh profiles. They leave real progress alone.
+
+## Coverage and limits
+
+| Book | Imported entries | Examples | Grammar tasks | Story scenes |
+| --- | ---: | ---: | ---: | ---: |
+| HSK 1 | 501 | 534 | 20 | 9 |
+| HSK 2 | 766 | 863 | 20 | 2 |
+| HSK 3 | 962 | 1,085 | 20 | 2 |
+| HSK 4 | 1,005 | 1,123 | 20 | 2 |
+| HSK 5 | 1,066 | 1,222 | 20 | 2 |
+
+These are entries in the supplied books. The same spelling can appear more than once. Separate IDs preserve split a/b readings and uses. The first book skips 378 on printed page 80. Sentence pinyin and synthesized audio are generated. Spot checks and automatic tests do not replace editorial review. Original book errors can remain.
+
+All 4,827 vocabulary examples have a free editor. The app suggests substitutions for 2,617 of them. The remaining examples use manual changes. Automatic substitutions are ideas to check for meaning and grammar. The 100 grammar activities use original exercise sentences keyed to the printed topics. The 17 book-based scenes plus First hello have scripted paths and optional Gemini voice coaching. No login or formal pronunciation grading is provided.

@@ -1,0 +1,54 @@
+.arcade .spark{--booth:#86374b}.arcade .rain{--booth:#176168}.arcade .tray{--booth:#855431}
+.study-tabs{max-width:100%}.study-tabs button{min-width:0}
+.recallForm{display:flex;justify-content:center;max-width:380px;margin:16px auto 5px;gap:6px}.recallForm input{background:#fff9eb;color:var(--ink);min-width:0;flex:1;font-size:16px;border:0;border-radius:12px;padding:10px}.recallForm button{background:var(--mint);color:var(--green)}
+.recall{max-width:630px;margin:auto;text-align:center}
+.sparkStage{padding:22px 16px;margin:12px auto 0;background:radial-gradient(ellipse at 50% 20%,#315668,#102637 80%);border-radius:22px;color:#fff4d4;overflow:hidden}
+.sparkStage small,.sparkStage .eyebrow,.sparkStage p{color:#ffe7b3;margin:12px 0}
+.sparkStage strong{display:block;font-size:clamp(48px,7vw,82px);line-height:1.45;overflow-wrap:anywhere;color:#fff8de;text-shadow:0 0 24px #ffe48f48}
+.sparkStage .primary,.cityBanner button{background:#ffcb77;color:#352617;margin-top:14px}
+.sparkStage .primary:hover:not(:disabled),.cityBanner button:hover:not(:disabled){background:#ffe1ac}
+.sparkStage .quiet{display:block;margin:10px auto 0;color:#fff1d9}
+.sparkStage .quiet:hover:not(:disabled){background:#ffffff24}
+.sparkStage .hear{margin:4px}.sparkStage .hear button{color:#122e3b;background:#fff7e9}
+.sparkPitch,.orderLine,.fireRain{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.sparkPitch>div{color:#ffce80;font-size:24px}.sparkPitch svg{display:block;width:48px;margin:auto}.sparkPitch path{stroke-dasharray:1;animation:drawPitch .55s ease-out}
+@keyframes drawPitch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.soundOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.soundOptions button,.fireRain button,.orderLine span{color:#132c38;background:#fff1cd;padding:12px;border-radius:14px;font-size:19px;overflow-wrap:anywhere}
+.orderLine{margin:12px auto}.orderLine span{min-width:42px}
+.fireRain{height:290px;align-items:start;flex-wrap:nowrap;position:relative;border-bottom:4px double #70cec4;margin-top:10px}
+.fireRain button{min-width:0;flex:1;max-width:120px;border-radius:40px;box-shadow:0 0 21px #ffe99288;animation:fireFloat linear both;padding:9px 3px;max-height:120px;font-size:clamp(14px,3vw,22px)}
+@keyframes fireFloat{from{transform:translateY(0)}to{transform:translateY(172px)}}
+.cityInvite,.cityInvite:not(:disabled):hover{color:#fff3d2;background:linear-gradient(110deg,#173848,#275662);text-align:left;justify-content:space-between;padding:8px 15px}
+.cityInvite .cityFox{position:static;flex:none;width:54px}.cityInvite span:first-of-type{flex:1}.cityInvite b,.cityInvite small{display:block;color:inherit}.cityInvite small{font-weight:400;color:#ffdfa0}
+.cityHome,.missionGrid{margin:20px auto 0;max-width:1040px}
+.cityBanner{background:#112c3f;position:relative;isolation:isolate;overflow:hidden;min-height:248px;border-radius:24px;display:flex;align-items:center;color:#fff4da;padding:32px 5%}
+.skyTown,.cityBanner:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.cityBanner:after{content:"";z-index:-1;background:linear-gradient(90deg,#0d263af7,transparent 80%)}
+.cityBanner>div{max-width:60%}.cityBanner h1{font:clamp(36px,5vw,62px)/1.12 var(--serif);margin:8px 0;color:#fff7de}
+.cityBanner p,.cityBanner .eyebrow{color:#ffe2a5}
+.cityFox{position:absolute;right:5%;bottom:5%;width:min(25%,220px);filter:drop-shadow(0 7px 15px #061a32aa)}
+.foxTail,.foxHead,.foxBlink{transform-box:fill-box;transform-origin:bottom left;animation:wag 3.6s ease-in-out infinite alternate}
+.foxHead{transform-origin:bottom center;animation:nod 3s ease-in-out infinite alternate}
+.foxBlink{transform-origin:center;animation:blinkFox 5s linear infinite}
+@keyframes wag{to{transform:rotate(-16deg)}}@keyframes nod{to{transform:rotate(4deg) translateY(3px)}}@keyframes blinkFox{0%,45%,51%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+.foxStatus{margin:18px 4px}.foxStatus small,.cityStops small{display:block;font-size:13px;color:#65594d}
+.cityStops{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.cityStops button{position:relative;display:grid;justify-items:start;justify-content:start;gap:14px;text-align:left;background:#ede7dc;border:1px solid #dbd1c1;padding:18px;overflow:hidden;border-radius:16px}
+.cityStops button:disabled{opacity:.8}.cityStops button span{border-radius:50%;background:#dcd1bf;width:34px;height:34px;display:grid;place-items:center}
+.cityStops .lit{background:#ddefe4}.cityStops .lit span{background:#18645e;color:white}
+.cityStops .openStop{background:#ffe2ac;border-color:#dc9a45}.cityStops .openStop span{color:white;background:#ad402d}
+.cityStops b{font:600 19px/1.35 var(--serif);display:block;margin:4px 0}
+.cityHome>p{color:var(--soft);margin:18px 0}
+.missionGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:18px}
+.cityMission,.localChat{padding:clamp(15px,3vw,30px);overflow-wrap:anywhere}
+.missionGrid h2{margin:12px 0;font-size:30px}.missionGrid h3{margin:15px 0 8px}
+.missionGrid p{margin:12px 0}.friendLine,.chatLine{padding:16px;background:var(--mint);border-radius:15px;margin:16px 0}
+.chatLine:nth-child(even){background:var(--cue)}
+.missionGrid .chant.compact{font-size:23px;line-height:1.6;margin:10px 0;justify-content:flex-start}
+.missionGrid .inline{flex-wrap:wrap}.cityChoice{display:flex;width:100%;justify-content:space-between;text-align:left;margin-top:10px;padding:16px;background:var(--cue)}
+.localChat form{display:flex;gap:6px;margin-top:18px}.localChat input{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--edge);font-size:16px}
+@media(max-width:920px){.cityStops{grid-template-columns:repeat(3,minmax(0,1fr))}.study-tabs{flex-wrap:wrap}.study-tabs button{min-width:0;flex:1}}
+@media(max-width:680px){.cityStops{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cityStops button{padding:13px}.missionGrid{grid-template-columns:minmax(0,1fr)}.cityFox{width:33%;right:1%;bottom:10%}.cityBanner{padding:20px 15px}.cityBanner>div{max-width:70%}.cityBanner .eyebrow{font-size:10px}.cityBanner h1{font-size:34px}.cityBanner button{font-size:13px}.sparkStage{padding:15px 10px}.soundOptions button{font-size:16px;padding:12px 4px}}
+@media(max-width:510px){main .study-tabs{display:grid;grid-template-columns:repeat(4,1fr)}.study-tabs button:last-child{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){.fireRain button,.foxHead,.foxTail,.foxBlink,.sparkPitch path{animation:none!important}.fireRain{height:auto;padding:15px 0;border:0}}

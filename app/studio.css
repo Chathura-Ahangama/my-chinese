@@ -1,0 +1,49 @@
+main .study-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(760px,100%)}
+main .study-tabs button:last-child{grid-column:auto}
+.shelfLinks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.shelfLinks button{font-size:13px;padding:4px 9px}
+.talkInvite{margin:16px 0 0;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:14px;background:#e3ede2;color:#174b42;border-radius:19px;text-align:left;padding:16px 24px}
+.talkInvite:not(:disabled):hover{background:#d6e5d6}
+.talkInvite span:last-child{margin-left:auto;white-space:nowrap}
+.talkInvite b,.talkInvite small{display:block}.talkInvite b{font:22px/1.3 var(--serif)}
+.waveBadge{border-radius:50%;background:var(--green);color:#fcdf92;width:43px;height:43px;display:grid;place-items:center;flex-shrink:0}
+.sceneBar{margin:24px auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sceneBar h1{font:clamp(30px,4vw,46px)/1.15 var(--serif);letter-spacing:-.04em;margin:6px 0}
+.sceneBar small,.take small,.grammarLens small{color:var(--soft);font-weight:500;font-size:13px}
+.sceneBar select{width:auto;min-width:0;background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:12px 20px;max-width:100%}
+.radio{background:#123449;color:#fff4dd;border-radius:18px;padding:22px 12px;margin:15px auto}
+.radio small{color:#f5d18f}.radio button{color:var(--ink);margin:4px;background:var(--paper)}
+.radioClock{height:5px;background:#345365;overflow:hidden;border-radius:5px;margin:18px auto}
+.radioClock i{display:block;height:100%;background:#ffd28a;transform-origin:left;animation:radioTime linear forwards}
+@keyframes radioTime{to{transform:scaleX(0)}}
+.studioGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(275px,1fr);gap:20px;align-items:start}
+.take,.takeNotes{padding:clamp(14px,2.4vw,28px);min-width:0}
+.take{text-align:center}
+.sceneSteps{display:flex;gap:6px}.sceneSteps span{padding:6px 12px;border-radius:18px;font-size:13px;color:var(--soft);background:var(--cue)}
+.sceneSteps .passed{background:var(--mint);color:var(--green)}
+.takeBody,.sceneWin{animation:appear .28s ease-out}.take h2{font:clamp(24px,3vw,32px)/1.2 var(--serif);max-width:510px;margin:12px auto;text-wrap:balance}
+.partner{position:relative;isolation:isolate;background:linear-gradient(110deg,#102f42,#1a4a55);padding:22px 15px;border-radius:20px;margin:18px auto;color:var(--paper)}
+.partner:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;border-radius:inherit;background:radial-gradient(circle at 90% 25%,#ffcc74 0 18px,transparent 19px),repeating-radial-gradient(circle at 90% 25%,transparent 0 13px,#f7dea14a 14px 15px)}
+.partner small,.partner .chant small,.partner p{color:#ffdb94}
+.partner .actions button{color:var(--ink);background:var(--paper)}.partner .actions button:hover{background:#f8e1b5}
+.partner .chant .glyph:hover,.partner .chant .glyph:focus-visible{color:var(--ink)}
+.partner p,.echoModel p{margin:12px 0}.echoModel,.sceneWin{padding:15px 0}.takeBody>small{display:block;margin-top:15px}
+.talkWave{display:flex;justify-content:center;align-items:center;gap:6px;min-height:75px}
+.talkWave i{width:5px;border-radius:6px;background:#ffdb94;animation:pulseWave .8s ease-in-out alternate infinite}
+@keyframes pulseWave{to{transform:scaleY(.4)}}
+.takeNotes h2{font-size:30px;margin:10px 0}.takeNotes h2 small{font-size:17px;color:var(--red)}
+.takeNotes p,.grammarLens p,.sceneWin p{font-size:15px;color:var(--soft);margin:10px 0;line-height:1.6}
+.takeNotes hr{border:0;border-top:1px solid var(--edge);margin:20px 0}
+.branch{display:flex;justify-content:flex-start;width:100%;margin-top:8px;background:var(--cue)}
+.branch[aria-pressed=true]{background:var(--mint);color:var(--green)}
+.take .compare,.starter,.grammarLens,.transcript{border-radius:15px;background:var(--cue);padding:14px;margin:14px auto}
+.grammarLens{text-align:left;padding:16px 20px;border-left:4px solid #b45e3b}
+.grammarLens b{display:block;font:22px/1.4 var(--han);margin:5px 0}
+.grammarLens summary{cursor:pointer;font-weight:600;color:var(--green)}
+.grammarLens details button{display:block;text-align:left;margin-top:6px;background:var(--paper)}
+.transcript>div{padding:12px;margin-top:10px;border-radius:14px;background:var(--paper)}
+.transcript>div:nth-child(odd){background:var(--mint)}
+.take .actions{margin-top:14px}.sceneWin .wax{margin:12px auto 24px;display:grid;place-items:center;width:76px;height:76px;font:42px var(--han);background:var(--red);color:var(--paper);border-radius:32% 45%;box-shadow:0 0 0 5px #ffead1}
+@media(max-width:780px){.studioGrid{grid-template-columns:minmax(0,1fr);gap:12px}.sceneBar{margin:14px auto}.sceneBar select{padding:9px 8px}.take .row{flex-wrap:wrap}.sceneSteps span{padding:5px 8px}.partner{padding:14px 9px}.take .actions{gap:6px}.take .actions button{padding:8px}.take .recorder audio{width:min(240px,100%)}.talkInvite{padding:13px;gap:10px}.talkInvite b{font-size:19px}.take .quiet{padding:5px}.sceneSteps{gap:4px}}
+@media(max-width:510px){main .study-tabs button{padding-inline:1px;font-size:12px}.sceneBar select{max-width:49%;font-size:13px}.sceneSteps span,.take .row .quiet{font-size:11px}.shelfLinks button{padding-inline:6px}.talkInvite .waveBadge{display:none}.studio .sceneBar h1{font-size:26px}}
+@media(max-width:360px){main .study-tabs button{font-size:11px}.take .row{justify-content:center}.sceneBar select{max-width:100%}}

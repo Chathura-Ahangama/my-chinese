@@ -1,0 +1,229 @@
+// No browser or account needed. Compile the actual TypeScript lesson functions in memory.
+const assert=require("node:assert/strict");
+const ts=require("typescript");
+const fs=require("node:fs");
+require.extensions[".ts"]=(mod,name)=>{
+ const compilerOptions={module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true};
+ mod._compile(ts.transpileModule(fs.readFileSync(name,"utf8"),{compilerOptions}).outputText,name);
+};
+const {books,routes,rate,hasTarget,remix,initial,parseProgress,recognized,find}=require("../app/study.ts");
+const {grammar}=require("../app/grammar.ts");
+const {studied,distinct,deal,modes,sizes,gloss,tones,combine}=require("../app/deck.ts");
+assert.deepEqual(books.map(w=>w.length),[501,766,962,1005,1066]);
+assert.deepEqual(books.map(rows=>rows.flatMap(w=>w.examples).length),[534,863,1085,1123,1222]);
+const entries=books.flat();
+const {courses,finishRound,dueList}=require("../app/course.ts");
+const allParts=courses.flatMap(c=>c.flatMap(pack=>pack.parts));
+assert.deepEqual(allParts.flatMap(s=>s.words.map(w=>w.id)).sort(),entries.map(w=>w.id).sort());
+assert.equal(new Set(allParts.flatMap(s=>s.rule?[s.rule.id]:[])).size,100);
+for(const s of allParts)assert.ok(s.words.length>=2&&s.words.length<=4&&s.line&&s.en);
+const {practiceSignal,priority}=require("../app/deck.ts");
+const {plan,validExchange,fullReply}=require("../app/lesson-plan.ts");
+const busy=indexByWord("忙"),me=indexByWord("我");
+function indexByWord(word){return entries.find(w=>w.word===word)}
+const history={...initial,marks:{[me.id]:recognized(500),[busy.id]:recognized(100)},log:{["miss-"+busy.id]:700}};
+assert.equal(plan(entries,history,1000).word.id,busy.id);
+assert.equal(plan(entries,history,1000).challenge,"guided");
+assert.equal(plan(entries,initial,1000),undefined);
+history.log["recall-"+busy.id]=1100;
+assert.equal(plan(entries,history,1200).word.id,me.id);
+assert.equal(practiceSignal(busy.id,history.log).needsHelp,false);
+history.log["retry-"+busy.id]=1300;
+assert.equal(priority([busy,me],history.log,history.marks,1400)[0].id,busy.id);
+assert.equal(plan(entries,history,1400).word.id,busy.id);
+assert.deepEqual(parseProgress(JSON.stringify(history)).log,history.log);
+const exchange={title:"At work",question:"你忙吗？",english:"Are you busy?",reply:["我","很","忙"],meaning:"I'm busy.",tip:"Use 很 before 忙."};
+assert.ok(validExchange(exchange,"忙"));
+assert.equal(fullReply({...exchange,reply:["我","很","忙","你","呢"],meaning:"I'm busy, and you?"}),"我很忙，你呢？");
+assert.equal(fullReply({...exchange,sentence:"我很好。"}),"我很忙。");
+assert.equal(fullReply({...exchange,sentence:"我很忙！"}),"我很忙！");
+assert.ok(!validExchange(exchange,"好"));
+assert.ok(!validExchange({...exchange,reply:["忙","<b>"]},"忙"));
+console.log("PASS adaptive plans, targeted exchange, game selection and saved feedback");
+const {briefFor,serial,sayings}=require("../app/edition.ts");
+const date="2026-12-22";
+assert.equal(briefFor(initial,date),undefined);
+const lessonSeed={...history,marks:{...history.marks,"g1-5":recognized(1400)},log:{...history.log,["post-1-"+date]:1500,["role-1-"+date]:1510}};
+const brief=briefFor(lessonSeed,date);
+assert.equal(brief.ids[0],busy.id);
+assert.ok(brief.ids.every(id=>lessonSeed.marks[id]));
+assert.equal(brief.rule,"g1-5");
+assert.ok(sayings[brief.idiom]);
+assert.equal(serial("2027-1-1")-serial("2026-12-31"),1);
+assert.deepEqual(parseProgress(JSON.stringify(lessonSeed)).log,lessonSeed.log);
+console.log("PASS daily issue input scope, grammar, midnight rollover and completion backup");
+{
+ const {learn}=require("../app/study.ts"),{needs,stats,mergeMemory,freshMemory,guidance,teaching}=require("../app/memory.ts");
+ const {picks}=require("../app/focus-round.ts");
+ const old={...lessonSeed};delete old.memory;
+ let p=parseProgress(JSON.stringify(old));
+ assert.deepEqual(p.memory,freshMemory());
+ const miss={skill:"tone",source:"Arcade",id:busy.id,result:"miss",tone:2,choice:3,slot:0};
+ p=learn(p,10000,miss);
+ p=learn(p,10500,{id:busy.id,skill:"meaning",result:"clear",source:"Review"});
+ assert.equal(needs(p.memory)[0].skill,"tone");
+ assert.equal(picks(p,11000)[0].slot,0);
+ assert.match(picks(p,11000)[0].reason,/dipping instead of rising/);
+ const {toneError}=require("../app/deck.ts");
+ assert.deepEqual(toneError("mang3",busy),{tone:2,choice:3,slot:0});
+ assert.deepEqual(toneError("mǎng",busy),{tone:2,choice:3,slot:0});
+ assert.equal(toneError("mang",busy),undefined);
+ assert.equal(toneError("man3",busy),undefined);
+ const contrast=require("../app/memory.ts").toneContrast;
+ assert.equal(contrast(p.memory),undefined);
+ assert.deepEqual(contrast(learn(p,10800,miss).memory),{expected:2,chosen:3,count:2});
+ const before=p.memory;
+ const win={...miss,result:"clear",choice:2};
+ p=learn(p,11000,win);
+ assert.equal(needs(p.memory)[0].recovering,true);
+ p=learn(p,12000,win);
+ assert.equal(needs(p.memory).length,1);
+ p=learn(p,611000,win);
+ assert.equal(needs(p.memory).length,0);
+ const reading={skill:"reading",id:"",result:"miss",source:"Story"};
+ p=learn(p,612000,reading,reading,reading);
+ assert.ok(stats(p.memory).find(x=>x.skill==="reading").support);
+ assert.match(teaching(guidance(p.memory,1)),/literal questions/);
+ assert.deepEqual(parseProgress(JSON.stringify(p)),p);
+ assert.deepEqual(mergeMemory(before,p.memory),p.memory);
+ assert.deepEqual(mergeMemory(p.memory,p.memory),p.memory);
+ const cleared={...freshMemory(),reset:700000,changed:700000};
+ assert.deepEqual(mergeMemory(cleared,p.memory),cleared);
+ const stopped={...p,memory:{...p.memory,paused:true}};
+ assert.equal(learn(stopped,700000,miss),stopped);
+ assert.equal(needs(stopped.memory).length,0);
+ assert.equal(picks(stopped,700000).length,0);
+ const many=learn(p,800000,...Array(720).fill(miss));
+ assert.equal(many.memory.events.length,600);
+ assert.deepEqual(mergeMemory(many.memory,many.memory),many.memory);
+ const bad={...p,memory:{...p.memory,style:"untrusted",events:[{...p.memory.events[0],raw:"untrusted"},{...miss,id:"unknown",at:1},null]}};
+ assert.ok(!JSON.stringify(parseProgress(JSON.stringify(bad))).includes("untrusted"));
+ console.log("PASS memory isolation, tone distinctions, delayed recovery, teaching guidance, pause, capped merge, reset and validation");
+}
+const sample=allParts[2],batch=[...sample.words,sample.rule];
+const fresh=finishRound(initial,batch,[],10000,sample);
+assert.equal(dueList(fresh,10000).length,batch.length);
+const later=finishRound(fresh,batch,[sample.rule.id],20000);
+assert.equal(dueList(later,20000).length,0);
+assert.deepEqual(dueList(later,620000).map(e=>e.id),[sample.rule.id]);
+assert.equal(later.marks[sample.words[0].id].spoken,0);
+assert.deepEqual(parseProgress(JSON.stringify(later)),later);
+console.log("PASS 433 packs, 1299 segments, full vocabulary and grammar coverage, independent reviews, backup round trip");
+assert.equal(new Set(entries.map(w=>w.id)).size,4300);
+let swaps=0;
+for(const w of entries){
+ assert.ok(w.py && w.word && w.meaning && w.examples.length && !JSON.stringify(w).includes("□"),w.id);
+ w.examples.forEach(([zh,en],i)=>{
+   assert.ok(en && zh && hasTarget(w,zh),w.id+" "+zh);
+   const options=remix(w,zh,i).lines;
+   if(options.length)swaps++;
+   for(const line of options)assert.ok(hasTarget(w,line)&&line!==zh,w.id+" "+zh+" → "+line);
+ });
+}
+assert.equal(entries[0].word,"爱");
+assert.equal(find(books[0],"menpiao")[0].id,"1-240");
+assert.equal(find(books[0],"#37b")[0].id,"1-37b");
+for(const group of grammar){
+ assert.equal(group.length,20);
+ for (const w of group)assert.ok(w.change && w.change!==w.examples[0][0] && w.meaning && w.gloss,w.id);
+}
+for(const w of routes.flat()) assert.ok(remix(w,w.examples[0][0],0).lines.length>0,w.id);
+let old=recognized(1000);
+assert.equal(old.spoken,0);
+for(const interval of [1,3,7,14,30,30]){
+ const next=rate(old,true,old.due,"今天很好。",0);
+ assert.equal(next.due-next.at,interval*86400000);
+ old=next;
+}
+const assisted=rate(old,false,old.due,"今天很好。",0);
+assert.equal(assisted.streak,0);assert.equal(assisted.due-assisted.at,600000);
+assert.throws(()=>parseProgress(JSON.stringify({...initial,marks:{unknown:assisted}})));
+assert.deepEqual(parseProgress(JSON.stringify({...initial,marks:{"1-240":assisted}})).marks["1-240"],assisted);
+const oldSave={...initial,marks:{"1-1":assisted,"1-2":recognized(2000),"2-1":recognized(2000),"g1-1":assisted}};
+delete oldSave.stamps;delete oldSave.stars;delete oldSave.places;
+oldSave.last=["1-240","g2-1","3-1","4-1","5-1"];
+const migrated=parseProgress(JSON.stringify(oldSave));
+assert.deepEqual(migrated.places.slice(0,2),["1-240","2-1"]);
+assert.deepEqual(migrated.stars,{});
+assert.deepEqual(migrated.stamps,{});
+const {numbered}=require("../app/phonetics.ts");
+assert.deepEqual(["nǚ","hào","le","yáng","chē"].map(numbered),["nv3","hao4","le5","yang2","che1"]);
+const {mail}=require("../app/postcards.ts");
+assert.equal(mail.length,5);
+const {drills}=require("../app/book-reading.ts");
+assert.deepEqual(drills.map(g=>g.length),require("../app/postcards.ts").bookCounts);
+const library=[...mail.flat(),...drills.flat()];
+assert.equal(new Set(library.map(l=>l.id)).size,463);
+for(const letter of library){
+  assert.ok(parseProgress(JSON.stringify({...oldSave,stamps:{[letter.id]:2}})).stamps[letter.id]===2);
+  assert.ok(letter.lines.every(([zh,en])=>zh&&en));
+  assert.equal(letter.questions.length,2);
+  for(const [prompt,answers,a,i] of letter.questions){
+    assert.ok(prompt&&answers[a]&&letter.lines[i]);
+    assert.equal(new Set(answers).size,3);
+  }
+}
+assert.deepEqual(parseProgress(JSON.stringify({...oldSave,stamps:{milk:3,key:4,other:1}})).stamps,{milk:3});
+console.log("Verified pronunciation keys, story choices, clues and reading saves.");
+assert.deepEqual(studied(books,migrated.marks,0).map(w=>w.id),["1-1","1-2","2-1"]);
+assert.equal(studied(books,migrated.marks,1).length,2);
+assert.deepEqual(combine({"flip-0":3},{"flip-0":2,"echo-0":1}),{"flip-0":3,"echo-0":1});
+assert.deepEqual(tones(books[0][3]),[4,5]);
+assert.deepEqual(tones(books[0][1]),[4,4]);
+assert.equal(distinct([entries[0],{...entries[1],py:entries[0].py}]).length,1);
+const pool=entries.slice(2,34);
+for(const mode of modes)for(const [level,size] of sizes.entries()){
+  const round=deal(pool,mode.id,level);
+  assert.equal(round.cards.length,size);
+  assert.equal(distinct(round.cards).length,size);
+  for(const card of round.cards){
+    assert.ok(pool.includes(card)&&tones(card).length&&gloss(card));
+    assert.equal(round.flips.filter(f=>f.w===card).length,2);
+    assert.ok(round.columns.every(c=>c.includes(card)));
+  }
+  round.choices.forEach((group,i)=>{
+    assert.ok(group.includes(round.cards[i])&&group.every(w=>round.cards.includes(w)));
+  });
+}
+const {soundsLike}=require("../app/deck.ts");
+const {dialogues}=require("../app/dialogues.ts");
+const {shelves,examplesByRule}=require("../app/patterns.ts");
+assert.equal(dialogues.length,18);
+for(const d of dialogues){
+ assert.equal(d.variants.length,2);
+ for(const v of d.variants){
+  assert.ok(Object.values(v).every(Boolean),d.title);
+  assert.ok(hasTarget(d.entry,v.answer),d.id);
+ }
+}
+shelves.forEach((list,i)=>{
+ assert.equal(new Set(list).size,books[i].length+20);
+ assert.ok(books[i].every(w=>list.includes(w))&&grammar[i].every(w=>list.includes(w)));
+});
+console.log("Verified 36 conversation paths and",examplesByRule.size,"grammar topics connected to additional book examples.");
+const {episodes}=require("../app/episodes.ts");
+assert.equal(episodes.length,10);
+for(const ep of episodes)for(const b of [6,10]){
+ const tiles=ep[b].split("|");
+ assert.ok(tiles.length>1&&new Set(tiles).size===tiles.length);
+}
+assert.ok(soundsLike("ai4 hao4",entries[1])&&soundsLike("ài hào",entries[1]));
+assert.ok(!soundsLike("ai3hao4",entries[1]));
+const log={"talk-1-240-1":100,"miss-1-37a":70,"city-1":22,"miss-1-2":25,"hit-1-2":20};
+assert.deepEqual(parseProgress(JSON.stringify({...oldSave,log})).log,log);
+assert.equal(priority(entries.slice(0,6),log,{},30)[0].id,"1-2");
+const {waves,capacity}=require("../app/deck.ts");
+assert.equal(capacity(8),4);assert.equal(capacity(9),5);
+assert.throws(()=>deal(pool.slice(0,8),"link",5));
+assert.equal(waves(9),2);
+for(const mode of modes){
+ const fresh=distinct(pool);
+ for(let i=5;i<=capacity(fresh.length);i++){
+  const board=deal(fresh,mode.id,i);
+  assert.equal(board.cards.length,8);
+  assert.ok(fresh.slice(0,3).every(w=>board.cards.includes(w)));
+ }
+}
+assert.deepEqual(parseProgress(JSON.stringify({...oldSave,stars:{"link-4":3,"link-9":2,"flip-9999":1}})).stars,{"link-4":3,"link-9":2});
+console.log("Verified opening and extended game boards, old save migration, learned-only choices, tone marks and best stars.");
+console.log("Verified",entries.length,"entries, 4827 examples,",swaps,"examples with suggested swaps,",routes.flat().length,"scenes, 100 grammar prompts, scheduling and backup validation.");
