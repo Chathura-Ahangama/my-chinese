@@ -36,6 +36,14 @@ function restore() {
   names.forEach((name,i) => {
     if (VERCEL || !fs.existsSync(path(name))) fs.writeFileSync(path(name), JSON.stringify(data[i]));
   });
+  if (VERCEL) {
+    // A checkout has neither the laptop's recordings nor the synthesis model.
+    // Verify that this platform's native addon loads before downloading the model.
+    require("sherpa-onnx-node");
+    const { execFileSync } = require("node:child_process");
+    execFileSync(process.platform === "win32" ? "python" : "python3",
+      ["scripts/voice.py"], { stdio: "inherit" });
+  }
 }
 
 if (process.argv[2] === "pack") pack();

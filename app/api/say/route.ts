@@ -78,8 +78,10 @@ export async function POST(req:Request){
     const {samples,sampleRate}=await voice.generateAsync({text:/[.!?。！？」”]$/.test(body.text)?body.text:body.text+"。",sid:10,speed:body.slow?.68:.9});
     if(!samples.length)return new Response(null,{status:422});
     return new Response(wave(samples,sampleRate),{headers:{"content-type":"audio/wav","cache-control":"private, no-store"}});
-  }catch{
+  }catch(error){
     engine=undefined;
+    // Avoid logging the learner's text or recordings.
+    console.error("Mandarin synthesis failed",error instanceof Error?error.name:"unknown");
     return new Response(null,{status:503});
   }finally{pending--;release()}
 }

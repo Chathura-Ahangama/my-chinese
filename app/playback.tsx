@@ -3,6 +3,9 @@ import {useEffect,useRef,useState} from "react";
 import {Analysis} from "./analyze";
 
 type Clip={blob:Blob;speaker:string};
+class VoiceError extends Error {
+  constructor(readonly status:number){super("Voice unavailable")}
+}
 const clips=new Map<string,Clip>();
 let cancelAudio:(()=>void)|undefined;
 export function quiet(){cancelAudio?.()}
@@ -31,7 +34,7 @@ async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal){
     signal.throwIfAborted();
     res=await request();
   }
-  if(!res.ok)throw Error("Voice unavailable");
+  if(!res.ok)throw new VoiceError(res.status);
   const blob=await res.blob();
   const clip={blob,speaker:res.headers.get("x-speaker")||"Local synthesis"};
   if(clips.size>=48)clips.delete(clips.keys().next().value!);
@@ -79,14 +82,22 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
       if(i===lines.length){finish();onEnded?.();return}
       onLine?.(i);setState("loading");
       const end=()=>void next(i+1);
-      const fail=()=>{setError("Couldn’t play this sound. Tap Listen to retry.");finish()};
+      const fail=(message="Couldn’t play this sound. Tap Listen to retry.")=>{
+        if(request.signal.aborted)return;
+        setError(message);finish();
+      };
       let usingDevice=false;
-      function fallback(){
+      function fallback(error?:unknown){
         if(usingDevice||request.signal.aborted)return;
         usingDevice=true;clear();
         const synth=window.speechSynthesis;
         const voice=synth?.getVoices().find(v=>v.localService&&/^(zh[-_](CN|Hans)|cmn)/i.test(v.lang));
-        if(!voice){fail();return}
+        if(!voice){
+          if(error instanceof VoiceError&&error.status===401)fail("Sign in again to play audio.");
+          else if(error instanceof VoiceError&&error.status===503)fail("The speech server is unavailable. Install a Mandarin voice on this device for backup playback.");
+          else fail();
+          return;
+        }
         const speech=new SpeechSynthesisUtterance(lines[i]);
         speech.lang="zh-CN";speech.voice=voice;speech.rate=slow?.61:.88;
         speech.onstart=()=>{setState("playing");setSpeaker("Device voice")};
@@ -103,7 +114,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
         sound.playbackRate=slow&&clip.blob.type==="audio/mpeg"?.75:1;
         sound.onended=end;sound.onerror=fallback;sound.onplaying=()=>setState("playing");
         await sound.play();
-      }catch{fallback()}
+      }catch(error){fallback(error)}
     }
     void next(0);
   }

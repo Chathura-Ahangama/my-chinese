@@ -92,7 +92,7 @@ In PowerShell in this directory, use `npm.cmd run play` to serve the existing pr
 3. Commit the encrypted file alongside the code. Keep the environment files and study-data directory out of Git. Use `npm run build` so the prebuild script restores the files. Redeploy the updated commit.
 4. Open the HTTPS site in a private window and check that it challenges you before displaying any content. Sign in as `kaikou` with `STUDY_PASSWORD`. Keep this password private. Anyone with it can read the lessons and access enabled services. Close all private windows to clear the browser's saved session.
 
-The hosted copy uses the device's Mandarin speech voice when available. Original recordings and the local neural voice stay on the laptop.
+On Vercel, `npm run build` loads the platform's optional Sherpa package and runs `scripts/voice.py` with Python 3. The script downloads the Mandarin model from GitHub and checks its SHA-256 before extraction. Keep optional npm dependencies enabled. No speech API key is needed. The protected `/api/say` route uses the model for both voice settings when original recordings are absent. The original MP3 library stays on the laptop. An installed Mandarin device voice is a backup if the server is unreachable.
 
 ## Private data and recovery
 
