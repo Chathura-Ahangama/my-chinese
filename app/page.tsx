@@ -26,6 +26,8 @@ import {searchLines,shelves} from "./patterns";
 import {Today} from "./today";
 import "./today.css";
 import "./studio.css";
+import {Ink} from "./river";
+import "./river.css";
 
 const key="kaikou.progress.v1";
 const levels=[1,2,3,4,5];
@@ -248,7 +250,7 @@ export default function Home(){
       </div>
     </div>}
     {!ready?<p className="loading">Opening your books…</p>:<>
-      {!practice&&<div className="study-tabs">{(["Today","Sentences","Scenes","Reading","Listening","Think","City","Fun"] as Tab[]).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}>{t==="Sentences"?"Patterns":t}</button>)}</div>}
+      {!practice&&<nav className="study-tabs" aria-label="Study activities">{(["Today","Sentences","Scenes","Reading","Listening","Think","City","Fun"] as const).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}><Ink name={t}/>{t==="Sentences"?"Patterns":t}</button>)}</nav>}
       {!daily&&issue}
       {lab?<Listening key={tab+level} p={p} update={setP} study={()=>words()} think={tab==="Think"}/>:fun?null:acting?<Studio key={session} d={scene} p={p} open={act} book={()=>line(scene.id==="1-271"?grammar[0][4]:scene.entry)} finish={(branch,clean,text)=>{
         const when=Date.now(),id=scene.id;

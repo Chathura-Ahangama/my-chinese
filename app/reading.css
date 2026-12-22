@@ -33,7 +33,8 @@ button.glyph:hover:not(:disabled),button.glyph[aria-expanded=true]{background:#f
 .gloss .hear{text-align:right;flex:none}
 .gloss .hear button{min-height:36px;padding:7px 11px;border-radius:10px;font-size:13px}
 .post{max-width:1060px;margin:20px auto}
-.postHead{display:flex;align-items:center;justify-content:space-between;color:#fff6e2;border-radius:22px;padding:26px 4%;background:linear-gradient(90deg,#102539 15%,#10253950 66%),url(/lanterns.svg) center 57%/cover,#122838}
+.postHead{display:flex;align-items:center;justify-content:space-between;color:#fff6e2;border-radius:22px;padding:26px 4%;min-height:clamp(142px,17vw,206px);background:linear-gradient(90deg,#0a182966,transparent 67%),url(/post.webp) center 60%/cover,#122838}
+@media(max-width:560px){.postHead{background-position:45% center;flex-direction:column;align-items:flex-start;gap:14px}}
 .postHead h1{font:normal clamp(32px,4.3vw,54px)/1.2 var(--serif);letter-spacing:-.045em}
 .postHead .eyebrow{color:#fed28d}
 .mailCount{padding:8px 15px;border-radius:25px;border:1px solid #f6d59680;background:#102639df;font-size:14px}

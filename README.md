@@ -13,6 +13,10 @@ On **Today**, open **View memory** below the daily tasks. The suggested round in
 
 ## Play a first round
 
+The greeting on **Today** follows your device clock. Tap the speaker to hear it in Mandarin. Open the calendar beside the daily count to see which days you completed a lesson, review or reading. The three dots under each date follow that order. Select a date to see its checks. The calendar reads the existing daily log across all levels.
+
+In **Browse packs**, search the current level by pack number, title, Chinese, pinyin (with or without tones) or English. The highlighted part contains a matching word. **Unfinished only** hides packs with all three parts complete.
+
 **Today** opens with a lesson, a spaced review and a reading. Each HSK has its own course. The three daily checks are shared across levels and reset at local midnight. Complete one part for your lesson check. Further parts are optional. **Browse packs** lets you choose a starting point. Today suggests the earliest unfinished part. A part saves when you reach its report. Exiting earlier leaves it unfinished.
 
 The 433 packs cover all 4,300 vocabulary entries across 1,299 parts. The first 20 HSK 1 packs group related words. Remaining groups follow the books. Each part introduces two to four entries, includes a line for listening and optional speaking, and adds those entries to Practice and Games on completion. All 100 grammar topics appear in selected third parts. The daily reading rotates through six original postcards per level. Marking it read is separate from winning a stamp in Reading.

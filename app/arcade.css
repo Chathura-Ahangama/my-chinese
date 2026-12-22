@@ -19,7 +19,13 @@
 .word-games{margin:24px 0 4px;padding-top:11px;border-top:1px solid var(--edge);color:var(--soft);display:flex;align-items:center;justify-content:space-between;font-size:13px;text-align:left}
 .word-games button{flex-shrink:0}
 .arcade{max-width:1100px;margin:auto}
-.arcade .hero{min-height:clamp(182px,19vw,220px)}
+.arcade .hero{min-height:clamp(182px,21vw,266px)}
+.arcade .hero .sky{right:0;background-image:url(/festival.webp);background-position:center 45%;filter:none}
+.arcade .hero:after{background:linear-gradient(90deg,#071431 10%,#071431ac 36%,transparent 61%)}
+@media(max-width:620px){
+ .arcade .hero .sky{background-position:55% center}
+ .arcade .hero:after{background:linear-gradient(90deg,#071431 10%,#071431a8 54%,transparent 80%)}
+}
 .arcade .hero-copy{width:52%}
 .arcade-tools{margin:24px 0 18px}
 .arcade-tools select{width:auto;font-size:14px;min-height:44px}

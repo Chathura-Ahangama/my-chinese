@@ -1,7 +1,8 @@
 import {useState,useRef,useEffect,type Dispatch,type SetStateAction} from "react";
 import {dialogues,recommend,type Dialogue} from "./dialogues";
 import {focusMap,type Attempt,type Skill} from "./memory";
-import {learn,books,hasTarget,rate,type Entry,type Progress} from "./study";
+import {Ink,River} from "./river";
+import {find,learn,books,hasTarget,rate,type Entry,type Progress} from "./study";
 import {courses,dayKey,dueList,finishRound,type Segment} from "./course";
 import {Notebook} from "./notebook";
 import {Coach} from "./coach";
@@ -201,7 +202,17 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading}:{
  const beginX=useRef(0);
  const pack=course[selected.pack],later=parts[parts.indexOf(selected)+1];
  const tasks=["learn","review","read"].map(k=>!!p.log[k+"-"+today]);
- const count=tasks.filter(Boolean).length;
+ const [search,query]=useState("");
+ const [unfinished,filter]=useState(false);
+ const completed=parts.filter(s=>p.log[s.id]).length;
+ const total=parts.length;
+ const term=search.trim().toLowerCase();
+ const numbered=/^\d+$/.test(term);
+ const matches=new Set(page==="road"&&term&&!numbered?find(books[level-1],term):[]);
+ const results=page==="road"?course.filter((pack,i)=>
+   (!unfinished||pack.parts.some(s=>!p.log[s.id])) &&
+   (numbered ? i+1===Number(term) : pack.title.toLowerCase().includes(term)||pack.words.some(w=>matches.has(w)))
+ ):[];
  const story=mail[level-1][Math.floor(Date.UTC(...dateParts(now))/86400000)%mail[level-1].length];
  const known=new Set(books.flat().filter(w=>p.marks[w.id]).map(w=>w.word));
  function open(view:typeof page){
@@ -231,24 +242,47 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading}:{
  const spotlight=round?.items.map(w=>dialogues.find(d=>d.id===w.id)).find(Boolean);
  const newCount=next.words.filter(w=>!p.marks[w.id]).length;
  return <section className="dailyHome">
- <div className="postHead"><div><div className="eyebrow">HSK {level} · {new Date(now).toLocaleDateString("en",{weekday:"long"})}</div><h1>{count===3?"Day complete":"Today"}</h1></div><div className="mailCount">{count} / 3</div></div>
+ <River now={now} level={level} log={p.log}/>
+ <div className="dailyGrid">
+ <div className="dailyTasks">
+ <div className="pathHeading"><h2>Today’s path</h2><small>{tasks.every(Boolean)?"All three complete":tasks.filter(Boolean).length+" of 3 complete"}</small></div>
+ <button className="taskMain" onClick={()=>preview(next)}>
+   <i><Ink name={tasks[0]?"check":"Sentences"}/></i>
+   <span><strong>{tasks[0]?"Next lesson":"Lesson"} · Pack {next.pack+1} · Part {next.part+1}/3</strong>
+   <b>{next.title}</b><small>{newCount} new {newCount===1?"word":"words"} · ~3 min</small></span>
+   <em><Ink name="play"/></em>
+ </button>
+ <button onClick={()=>study()} disabled={!due.length}>
+   <i><Ink name={tasks[1]?"check":"review"}/></i>
+   <span><b>{due.length?"Review "+due.length+" "+(due.length===1?"item":"items"):tasks[1]?"Review complete":"Spaced review"}</b>
+   <small>{due.length?"Due across HSK 1–5"+(due.some(w=>w.frame)?" · "+due.filter(w=>!!w.frame).length+" grammar":""):tasks[1]?"All caught up":"New items appear after a lesson"}</small></span>
+   {due.length>0&&<Ink name="arrow"/>}
+ </button>
+ <button onClick={()=>open("story")}><i><Ink name={tasks[2]?"check":"Reading"}/></i><span><b>{story.title}</b><small>Daily reading · ~2 min</small></span><Ink name="arrow"/></button>
+ </div>
+ <aside className="surface routeBox">
+ <div className="row"><span className="eyebrow">Your course · HSK {level}</span><span className="packIndex">{course.length} packs</span></div>
+ <h2><b>{completed}</b> / {total} <small>parts complete</small></h2>
+ <div className="meter"><div style={{width:100*completed/total+"%"}}/></div>
+ <button className="secondary" onClick={()=>{query("");filter(false);open("road")}}>Browse packs<Ink name="arrow"/></button>
+ <div className="shelfLinks"><button className="quiet" onClick={words}>Word library</button><button className="quiet" onClick={journal}>My lanterns</button></div>
+ <CityInvitation p={p} open={city}/></aside></div>
  {issue}
- <div className="dailyGrid"><div className="dailyTasks">
- <button className="taskMain" onClick={()=>preview(next)}><i>{tasks[0]?"✓":"01"}</i><span><b>{tasks[0]?"Next up · ":""}{next.title}</b><small>Pack {next.pack+1} · Part {next.part+1}/3 · {newCount} new · ~3 min</small></span>▶</button>
- <button onClick={()=>study()} disabled={!due.length}><i>{tasks[1]?"✓":"02"}</i><span><b>{due.length?"Review "+due.length+" items":tasks[1]?"Review complete":"Review"}</b><small>{due.length?"Due across HSK 1–5 · "+due.filter(w=>!!w.frame).length+" grammar":tasks[1]?"All caught up":"New items appear after a lesson"}</small></span>↻</button>
- <button onClick={()=>open("story")}><i>{tasks[2]?"✓":"03"}</i><span><b>{story.title}</b><small>Daily reading · ~2 min</small></span>→</button>
- </div><aside className="surface routeBox"><div className="eyebrow">Your course</div><h2>{course.length} packs</h2>
- <p>{parts.filter(s=>p.log[s.id]).length} / {parts.length} parts complete</p>
- <div className="meter"><div style={{width:100*parts.filter(s=>p.log[s.id]).length/parts.length+"%"}}/></div>
- <button className="secondary" onClick={()=>open("road")}>Browse packs</button><div className="shelfLinks"><button className="quiet" onClick={words}>Word library</button><button className="quiet" onClick={journal}>My lanterns</button></div><CityInvitation p={p} open={city}/></aside></div>
  <Notebook p={p} update={update} now={now} reading={reading}/>
  <Coach key={level+"-"+today} p={p} update={update} now={now} line={line}/>
  <button className="talkInvite" onClick={()=>act(suggested)}><span className="waveBadge" aria-hidden>◖))</span><span><small>Optional · two replies</small><b>{suggested.title}</b></span><span>Speak →</span></button>
  <dialog ref={modal} className="packDialog dailyDialog" aria-label="Daily practice" onClose={()=>{start(null);set("closed")}}>
  <div className="packRoom"><header><span className="eyebrow">{page==="story"?"Daily reading":page==="road"?"HSK "+level:round&&!round.seg?"Spaced review":selected.title+" · Part "+(selected.part+1)+"/3"}</span>
  <button aria-label="Leave daily practice" onClick={close}>✕</button></header>
- {page==="road"?<div className="dailyRoad">{course.map((b,i)=><div key={i}><b>{i+1} · {b.title}</b><small>{b.words.map(w=>w.word).join(" · ")}</small>
- <div>{b.parts.map(s=><button key={s.id} onClick={()=>preview(s)}>{p.log[s.id]?"✓ ":""}Part {s.part+1}</button>)}</div></div>)}</div>:
+ {page==="road"?<>
+ <div className="packSearch">
+   <input type="search" aria-label="Search packs" placeholder="Pack number, Chinese, pinyin or English" value={search} onChange={e=>query(e.target.value)}/>
+   <div className="row"><small role="status">{results.length} of {course.length} packs</small><label><input type="checkbox" checked={unfinished} onChange={e=>filter(e.target.checked)}/> Unfinished only</label></div>
+ </div>
+ <div className="dailyRoad">{!results.length&&<p>No matching packs. <button onClick={()=>{filter(false);query("")}}>Clear filters</button></p>}
+ {results.map(b=><div key={b.parts[0].id}><b>{b.parts[0].pack+1} · {b.title}</b>
+ <small lang="zh-Hans">{b.words.map((w,i)=><span key={w.id}>{i>0&&" · "}{matches.has(w)?<mark>{w.word}</mark>:w.word}</span>)}</small>
+ <div>{b.parts.map(s=><button key={s.id} className={s.words.some(w=>matches.has(w))?"containsMatch":""} onClick={()=>preview(s)}>{p.log[s.id]?"✓ ":""}Part {s.part+1}</button>)}</div></div>)}</div></>:
  page==="sealed"?<div className="packFace"><button className="sealed" onPointerDown={ev=>{beginX.current=ev.clientX;ev.currentTarget.setPointerCapture(ev.pointerId)}} onPointerMove={ev=>{if(ev.currentTarget.hasPointerCapture(ev.pointerId))slide(Math.max(0,Math.min(100,(ev.clientX-beginX.current)/1.8)))}}
  onPointerUp={ev=>{if(ev.clientX-beginX.current>70)open("inside");else slide(0)}} onClick={()=>open("inside")}>
  <span className="cutLine" aria-hidden><span style={{left:cut+"%"}}>✂</span></span><strong>灯</strong><b>{selected.title}</b><span>{pack.words.length} words · 3 parts</span></button><button className="primary" onClick={()=>open("inside")}>Open pack →</button><small>Or swipe across the seal</small></div>:

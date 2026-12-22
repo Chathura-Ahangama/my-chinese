@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Kāikǒu</title>
+  <defs>
+    <linearGradient id="night" x2=".55" y2="1">
+      <stop stop-color="#17586a"/><stop offset=".48" stop-color="#0a334b"/><stop offset="1" stop-color="#06172f"/>
+    </linearGradient>
+    <radialGradient id="silk" cx=".46" cy=".38" r=".64">
+      <stop stop-color="#ffae39"/><stop offset=".53" stop-color="#ff5829"/><stop offset=".84" stop-color="#e63020"/><stop offset="1" stop-color="#a90e21"/>
+    </radialGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#d97b29"/><stop offset=".18" stop-color="#ffe5a1"/><stop offset=".47" stop-color="#ffcd68"/><stop offset=".85" stop-color="#ffac39"/><stop offset="1" stop-color="#da6528"/>
+    </linearGradient>
+    <linearGradient id="thread" x2="0" y2="1">
+      <stop stop-color="#ffc446"/><stop offset=".4" stop-color="#ff6626"/><stop offset="1" stop-color="#f12e21"/>
+    </linearGradient>
+    <path id="spark" d="M0-22Q4-4 19 0Q4 4 0 22Q-4 4-19 0Q-4-4 0-22" fill="#ffda83"/>
+    <path id="chat" d="M204 169h104q22 0 22 22v70q0 22-22 22h-36l-43 31q-8 5-8-6v-25h-17q-22 0-22-22v-70q0-22 22-22Z"/>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#night)"/>
+  <g id="lantern">
+    <g id="stars">
+      <use href="#spark" transform="translate(113 113)"/>
+      <use href="#spark" transform="translate(407 345) scale(.87)"/>
+      <use href="#spark" transform="translate(389 89) scale(.64)"/>
+      <circle cx="89" cy="338" r="6" fill="#ffbb50"/>
+      <circle cx="431" cy="127" r="4" fill="#ffe686"/>
+    </g>
+    <path d="M235 85v-9a21 21 0 0 1 42 0v9" fill="none" stroke="#ffca66" stroke-width="11"/>
+    <path d="M239 390h34l10 62q-27 12-54 0Z" fill="url(#thread)"/>
+    <path d="m248 407-3 48m18-48 3 48" stroke="#b92317" stroke-width="5" opacity=".6"/>
+    <circle cx="256" cy="389" r="19" fill="#ff6123"/>
+    <rect x="235" y="398" width="42" height="11" rx="5" fill="url(#gold)"/>
+    <rect x="188" y="79" width="136" height="36" rx="12" fill="url(#gold)"/>
+    <rect x="188" y="337" width="136" height="36" rx="12" fill="url(#gold)"/>
+    <rect x="77" y="102" width="358" height="249" rx="124" fill="url(#silk)" stroke="#ff9041" stroke-width="5"/>
+    <g fill="none" stroke="#a3111e" stroke-width="12" opacity=".54">
+      <path d="M208 103C105 129 104 325 208 350M304 103c103 26 104 222 0 247"/>
+      <path d="M239 104c-39 34-40 203 0 245M273 104c39 34 40 203 0 245" opacity=".45"/>
+    </g>
+    <path d="M109 185q16-40 57-56" fill="none" stroke="#ffca70" stroke-width="10" stroke-linecap="round"/>
+    <use href="#chat" y="8" fill="#bd1b10" opacity=".6"/>
+    <use href="#chat" fill="#fff8d8"/>
+    <rect x="211" y="197" width="90" height="58" rx="6" fill="#e53b20"/>
+  </g>
+</svg>

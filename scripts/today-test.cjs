@@ -4,7 +4,9 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  try{
  const p=await browser.newPage({viewport:{width:390,height:810}});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));
- await p.goto("http://127.0.0.1:3211/");
+ const url=process.env.KAIKOU_TEST_URL || "http://127.0.0.1:3211";
+ assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/);
+ await p.goto(url);
  const click=async name=>p.getByRole('button',{name,exact:typeof name==="string"}).first().click({timeout:8000});
  const q=s=>p.locator(s).first();
  const check=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth+1)));
@@ -34,7 +36,11 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  await click(/Review 2 items/);await click(/^you \(singular/);await click("Continue");await click("好");await click("Continue");await click("Reveal");await click("Got it");await click("Done for now");
  await click(/Daily reading/);await q(".dailyStory .glyph").click();await q(".pocket").waitFor();await click("Close meaning");await click(/Mark complete/);
  await p.reload();await q(".taskMain").waitFor();assert.match(await q(".dailyHome").innerText(),/3 \/ 3/);
- await shot("today-done");await click("Browse packs");await click("Part 3");await click("Start learning →");
+ await shot("today-done");
+ await q(".dayLog").click();
+ assert.equal(await p.locator(".dayChecks .done").count(),3);
+ await click("Close calendar");
+ await click("Browse packs");await click("Part 3");await click("Start learning →");
  for(let j=0;j<4;j++){await click("Quick check →");await click("I don’t know yet");await click("Continue")}
  await click("Try the pattern →");await click("Reveal");await click("Got it");await click("Leave daily practice");
  assert.equal(Object.keys((await state()).marks).length,2);

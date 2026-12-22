@@ -1,0 +1,14 @@
+{
+  "name": "Kāikǒu · Speak Mandarin",
+  "short_name": "Kāikǒu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a334b",
+  "background_color": "#f7f3e9",
+  "icons": [
+    { "src": "/kaikou-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/kaikou-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/kaikou-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

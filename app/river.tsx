@@ -1,0 +1,78 @@
+import { useState, useRef } from "react";
+import { Hear } from "./voice";
+import { dayKey } from "./course";
+import type { Progress } from "./study";
+
+const strokes = {
+  Today: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
+  Sentences: "M3 5h18M3 12h11M3 19h7m3 1 1-4 6-6 3 3-6 6-4 1Z",
+  Scenes: "M3 17V6q0-2 2-2h10q2 0 2 2v6q0 2-2 2H7l-4 3Zm6 0q0 2 2 2h6l4 3V10",
+  Reading: "M12 7Q7 4 2 5v13q5-1 10 2 5-3 10-2V5q-5-1-10 2v13",
+  Listening: "M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v7H5q-2 0-2-2Zm18 0h-4v7h2q2 0 2-2Z",
+  Think: "M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8Zm1 4h4",
+  City: "M3 21h18M6 21v-6m12 0v6M4 15q5-1 8-6 3 5 8 6H4Zm4-4V9m8 2V9M5 9q5-2 7-7 2 5 7 7H5Zm7 8v4",
+  Fun: "m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Zm7-1v5m-2.5-2.5h5",
+  review: "M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2",
+  arrow: "M4 12h16m-7-7 7 7-7 7",
+  check: "m4 13 5 5L20 6",
+  play: "M7 4v16l13-8Z",
+  calendar: "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Zm2-3v6m10-6v6M3 11h18m-13 5h2m4 0h2"
+};
+export function Ink({name}:{name:keyof typeof strokes}) {
+  return <svg width="19" height="19" aria-hidden viewBox="0 0 24 24" fill={name==="play"?"currentColor":"none"} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={strokes[name]}/></svg>;
+}
+
+const activities = ["learn","review","read"];
+const labels = ["Lesson","Review","Reading"];
+const dateLabel = (date:Date)=>date.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+function checks(log:Progress["log"], date:Date) {
+  return activities.map(k=>!!log[k+"-"+dayKey(date.getTime())]);
+}
+
+export function River({now,log,level}:{now:number; log:Progress["log"];level:number}){
+  const date=new Date(now), hour=date.getHours();
+  const done=checks(log,date).filter(Boolean).length;
+  const [zh,py,greeting]=done===3?["太棒了","tài bàng le","Great job!"]:
+    hour<5?["你好","nǐ hǎo","Hello"]:
+    hour<12?["早上好","zǎo shang hǎo","Good morning"]:
+    hour<18?["下午好","xià wǔ hǎo","Good afternoon"]:["晚上好","wǎn shang hǎo","Good evening"];
+  const modal=useRef<HTMLDialogElement>(null);
+  const [selected,select]=useState(now);
+  const picked=new Date(selected);
+  const start=new Date(picked.getFullYear(),picked.getMonth(),1);
+  const days=Array.from({length:new Date(start.getFullYear(),start.getMonth()+1,0).getDate()},(_,i)=>new Date(start.getFullYear(),start.getMonth(),i+1));
+  const month=start.toLocaleDateString("en",{month:"long",year:"numeric"});
+  function turn(by:number){select(new Date(start.getFullYear(),start.getMonth()+by,1).getTime())}
+  return <>
+    <div className="river">
+      <div className="riverLights" aria-hidden>{Array.from({length:12},(_,i)=><i key={i} style={{left:32+(i*17)%64+"%",bottom:9+(i*31)%49+"%",animationDelay:-i*1.7+"s"}}/>)}</div>
+      <div className="eyebrow">HSK {level} <span>◆</span> {dateLabel(date)}</div>
+      <h1>{greeting}</h1>
+      <div className="sayHello"><span lang="zh-Hans">{zh}</span><em>{py}</em><Hear text={zh} label={"Hear "+zh}/></div>
+      <button className="dayLog" aria-label={"Open study calendar, "+done+" of 3 complete today"} onClick={()=>{select(now);modal.current?.showModal()}}>
+        <Ink name="calendar"/>Today <strong>{done} / 3</strong>
+        <span aria-hidden>{[1,2,3].map(i=><i key={i} className={i<=done?"filled":""}/>)}</span>
+        <Ink name="arrow"/>
+      </button>
+    </div>
+    <dialog className="calendarBook" ref={modal} aria-label="Study calendar">
+      <div className="row"><span className="eyebrow">Study calendar · All levels</span><button onClick={()=>modal.current?.close()} aria-label="Close calendar">✕</button></div>
+      <div className="row"><button aria-label="Previous month" onClick={()=>turn(-1)}>←</button><h2 aria-live="polite">{month}</h2>
+        <button aria-label="Next month" disabled={start.getMonth()===date.getMonth()&&start.getFullYear()===date.getFullYear()} onClick={()=>turn(1)}>→</button>
+      </div>
+      <div className="monthGrid">
+        {["Su","Mo","Tu","We","Th","Fr","Sa"].map(s=><small key={s}>{s}</small>)}
+        {days.map(d=>{
+          const tasks=checks(log,d);
+          return <button key={+d} style={d.getDate()===1?{gridColumnStart:start.getDay()+1}:undefined}
+            aria-label={dateLabel(d)+", "+tasks.filter(Boolean).length+" of 3"}
+            aria-pressed={d.toDateString()===picked.toDateString()} disabled={+d>now} onClick={()=>select(+d)}>
+            {d.getDate()}<span>{tasks.map((on,i)=><i key={i} className={on?"filled":""}/>)}</span>
+          </button>
+        })}
+      </div>
+      <div className="row"><b>{dateLabel(picked)}</b><button className="quiet" onClick={()=>select(now)}>Today</button></div>
+      <div className="dayChecks">{checks(log,picked).map((on,i)=><span key={i} className={on?"done":""}>{on?"✓":"–"} {labels[i]}</span>)}</div>
+    </dialog>
+  </>;
+}
