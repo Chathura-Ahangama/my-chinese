@@ -81,6 +81,15 @@ The interface adapts to phone widths. The loopback URL is laptop-only. Remote ph
 
 In PowerShell in this directory, use `npm.cmd run play` to serve the existing production build on 127.0.0.1 port 3211. If the site is already running, just open it. Rebuild after source or book changes with `npm.cmd run build`. Windows needs permission to create a package junction under the build directory for the native speech library. For development run `npm.cmd run dev -- --hostname 127.0.0.1`.
 
+## Private Vercel deployment
+
+1. On the laptop with the extracted lessons and dictionary, run `npm.cmd run pack:study` once (already done for the current lessons). It writes `lessons.enc` and creates `.env.vercel.local` if missing. Back up the latter privately. Repack after changing the source data.
+2. In Vercel project settings, add `STUDY_KEY` and `STUDY_PASSWORD` from that file as separate environment variables for Production. Only enable them for trusted builds. Leave the automatic Vercel system variables enabled. Optional sync uses `DB_URL` and tutoring uses `GEMINI_API_1`.
+3. Commit the encrypted file alongside the code. Keep the environment files and study-data directory out of Git. Use `npm run build` so the prebuild script restores the files. Redeploy the updated commit.
+4. Open the HTTPS site in a private window and check that it challenges you before displaying any content. Sign in as `kaikou` with `STUDY_PASSWORD`. Keep this password private. Anyone with it can read the lessons and access enabled services. Close all private windows to clear the browser's saved session.
+
+The hosted copy uses the device's Mandarin speech voice when available. Original recordings and the local neural voice stay on the laptop.
+
 ## Private data and recovery
 
 The installed study data and voice live under `study-data/`, outside version control. A clean checkout needs these assets restored before building. The Next.js client includes the study text. Do not publish this build or its chunks as a public site.
