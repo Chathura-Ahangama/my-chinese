@@ -3,11 +3,14 @@ import {books,type Entry,type Mark} from "./study";
 import {Pitch,names} from "./pitch";
 import {bare,deal,distinct,gloss,modes,capacity,threshold,waves,sizes,soundText,studied,syllables,tones,type Deal,type Mode,type Scores} from "./deck";
 import {focusMap,needs,labels,type Attempt,type Skill,type Memory} from "./memory";
+import {Garden,GardenBooth} from "./sentence-garden";
+import type {GardenResult} from "./garden";
+import {NightOrders} from "./night-orders";
 import {Recall} from "./recall";
 import {priority} from "./deck";
 import {Hear,Glyphs} from "./voice";
 
-type Props={now:number;log:Scores;memory:Memory;remember:(a:Attempt)=>void;marks:Record<string,Mark>;stars:Scores;onWin:(key:string,n:number)=>void;onStudy:(level?:number)=>void};
+type Props={onGarden:(id:string,result:GardenResult)=>void;now:number;log:Scores;memory:Memory;remember:(a:Attempt)=>void;marks:Record<string,Mark>;stars:Scores;onWin:(key:string,n:number)=>void;onStudy:(level?:number)=>void};
 type BoardProps={round:Deal;remember:(a:Attempt)=>void;onDone:(misses:number)=>void};
 const columnNames=["Characters","Pinyin","Meaning"];
 
@@ -37,7 +40,8 @@ function Painting({mode}:{mode:Mode}){
   </svg>
 }
 
-export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory}:Props){
+export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory,onGarden}:Props){
+  const [garden,setGarden]=useState(false);
   const [scope,setScope]=useState(0);
   const [round,setRound]=useState<Deal>();
   const [turn,setTurn]=useState(0);
@@ -62,14 +66,16 @@ export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory}:Props
     saveWave(undefined);setRound(deal(adapt||l>=5?compatible:pool,id,l,focus));setTurn(t=>t+1);setWin(undefined);window.scrollTo(0,0);
   }
   function exit(){setRound(undefined);setWin(undefined);window.scrollTo(0,0)}
+  if(garden)return <Garden pool={studied(books,marks,0).sort((a,b)=>marks[b.id].at-marks[a.id].at)} scope={scope} log={log} record={onGarden} exit={()=>{setGarden(false);window.scrollTo(0,0)}}/>;
   if(!round)return <section className="arcade">
     <div className="hero theme0"><div className="sky"/><div className="hero-copy"><div className="eyebrow">Games · {total} stars</div><h1>Night arcade</h1>
-      <p>Eight games. Only words you’ve studied. After level 5, each new distinct word adds a level to every game.</p></div></div>
+      <p>Nine games built around your studied words. Grow sentences in the garden or collect stars at the eight booths.</p></div></div>
     <div className="row arcade-tools"><div><h2>Choose a game</h2><small>{pool.length} studied · {available} distinct matches</small></div>
       <select aria-label="Game word pool" value={scope} onChange={ev=>{setScope(+ev.target.value);page({})}}>
         <option value={0}>All HSK levels</option>{books.map((_,i)=><option key={i} value={i+1}>HSK {i+1}</option>)}
       </select></div>
-    {available<2&&<div className="need row"><p>{available?"One more distinct word to play.":"Study two different words to play."} Mark them studied in Words or set your place in the book.</p><button className="primary" onClick={study}>Study words →</button></div>}
+    <GardenBooth pool={pool} log={log} start={()=>{setGarden(true);window.scrollTo(0,0)}} study={study}/>
+    {available<2&&<div className="need row"><p>{available?"One more distinct word for the star games.":"Study two different words for the star games."} Mark them studied in Words or set your place in the book.</p><button className="primary" onClick={study}>Study words →</button></div>}
     {suggested&&found&&available>=2&&<div className="arcadePick"><div><small>Xiaolin’s pick · {labels[found.skill]}</small><b>{suggested.title} with {compatible.find(w=>w.id===found.id)?.word}</b></div>
      <button className="secondary" onClick={()=>{
        let level=0;while(stars[suggested.id+"-"+level])level++;
@@ -133,7 +139,7 @@ export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory}:Props
           <div aria-hidden className="confetti">{Array.from({length:24},(_,i)=><i key={i} style={{left:(i*29%99)+"%",animationDelay:(i%7)*.09+"s"}}/>)}</div>
         </div>
         <h2>Level {level+1} cleared!</h2>
-        <p>{recap.length} words · {win.errors?win.errors+" missed attempts":"Perfect round"} · {stars[mode+"-"+level]} / 3 best</p>
+        <p>{recap.length} words · {win.errors?win.errors+(mode==="tray"?" orders repeated":" missed attempts"):"Perfect round"} · {stars[mode+"-"+level]} / 3 best</p>
         {more&&available<more&&<p>Study {more-available} more distinct {more-available===1?"word":"words"} to open level {level+2}.</p>}
         <div className="actions">
           <button className="secondary" onClick={exit}>All games</button><button className="secondary" onClick={()=>start(mode,level)}>Replay</button>
@@ -142,7 +148,7 @@ export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory}:Props
         <div className="recap">{recap.map(w=><div key={w.id}><strong lang="zh-Hans"><Glyphs text={w.word} entry={w}/></strong><span>{w.py}</span><span>{gloss(w)}</span></div>)}</div>
       </div>:<>
         <h2>{game.title}</h2><p>{game.task}</p>
-        {mode==="link"||mode==="flip"?<Match {...props}/>:mode==="spark"||mode==="rain"||mode==="tray"?<Recall {...props}/>:<Quiz {...props}/>}
+        {mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
       </>}
     </section>
   </div>
@@ -157,7 +163,7 @@ function Match({round,onDone}:BoardProps){
   const [picks,setPicks]=useState<{key:string;col:number;word:Entry}[]>([]);
   const [miss,setMiss]=useState(0);
   const [busy,setBusy]=useState(false);
-  const [feedback,say]=useState("");
+  const [feedback,say]=useState<{ok:boolean;text:string}>();
   const timer=useRef(0);
   useEffect(()=>()=>clearTimeout(timer.current),[]);
   const pair=mode==="flip";
@@ -167,11 +173,11 @@ function Match({round,onDone}:BoardProps){
     if(pair&&existing)return;
     const next=pair?[...picks]:picks.filter(p=>p.col!==col);
     if(!existing)next.push({key,col,word});
-    setPicks(next);say("");
+    setPicks(next);say(undefined);
     if(next.length<(pair?2:3))return;
     setBusy(true);
     const ok=next.every(p=>p.word.id===word.id);
-    say(ok?"✓ "+word.word+" · "+word.py+" · "+gloss(word):pair?"Different words. Try another pair.":"These three don’t match. Try again.");
+    say({ok,text:ok?"✓ "+word.word+" · "+word.py+" · "+gloss(word):pair?"✕ Different words. Try another pair.":"✕ These three don’t match. Try again."});
     if(!ok)setMiss(m=>m+1);
     timer.current=window.setTimeout(()=>{
       if(ok){
@@ -183,7 +189,7 @@ function Match({round,onDone}:BoardProps){
   }
   return <>
     <ProgressLine done={found.length} total={cards.length} misses={miss}/>
-    <p className="feedback" role="status">{feedback||" "}</p>
+    <p className="feedback" role="status" data-outcome={feedback&&(feedback.ok?"right":"wrong")}>{feedback?.text||" "}</p>
     {pair?<div className={"pairs count"+cards.length}>
       {flips.map(({w,face,han},i)=>{
         const solved=found.includes(w.id);
@@ -209,6 +215,7 @@ function Quiz({round,onDone,remember}:BoardProps){
   const [miss,setMiss]=useState(0);
   const [paused,pause]=useState(false);
   const [answer,show]=useState<"right"|"wrong"|"timeout">();
+  const [picked,setPicked]=useState<Entry>();
   const [seq,setSeq]=useState<number[]>([]);
   const [tick,setTick]=useState(0);
   const w=queue[0],toneList=tones(w);
@@ -235,7 +242,7 @@ function Quiz({round,onDone,remember}:BoardProps){
   function next(){
     if(answer==="right"&&queue.length===1){onDone(miss);return}
     setQueue(answer==="right"?queue.slice(1):[...queue.slice(1),w]);
-    show(undefined);setSeq([]);setTick(t=>t+1);
+    show(undefined);setPicked(undefined);setSeq([]);setTick(t=>t+1);
   }
   return <div className="quiz">
     <ProgressLine done={cards.length-queue.length} total={cards.length} misses={miss}/>
@@ -257,12 +264,14 @@ function Quiz({round,onDone,remember}:BoardProps){
       }}><Pitch i={i}/>{label}<b>{["mā","má","mǎ","mà","ma"][i]}</b></button>)}</div>
     </div>:<>
       {rush?<div className="rush-word"><strong lang="zh-Hans">{w.word}</strong>{level<2&&<p>{w.py}</p>}</div>:<div className="sound-game"><div aria-hidden className="waves">{[14,24,40,28,56,36,20,46,18].map((v,i)=><i key={i} style={{height:v}}/>)}</div><Hear key={tick} py={w.py} text={soundText(w)}/><Hear key={"s"+tick} py={w.py} text={soundText(w)} slow/></div>}
-      <div className="options">{options.map(x=><button key={x.id} disabled={!!answer} className={answer&&x===w?"right":""} onClick={()=>choose(x===w)}>
+      <div className="options">{options.map(x=><button key={x.id} disabled={!!answer} className={answer&&x===w?"right":""}
+        data-outcome={picked===x&&x!==w?"wrong":undefined} onClick={()=>{setPicked(x);choose(x===w)}}>
+        {answer&&x===w?"✓ ":picked===x?"✕ ":""}
         {rush?gloss(x):<span lang="zh-Hans">{x.word}</span>}
       </button>)}</div>
     </>}
-    {answer&&<div className="result" role="status">
-      <b>{answer==="right"?"✓ Correct":answer==="timeout"?"Time’s up · try again soon":"Try this one again soon"}</b>
+    {answer&&<div className="result" role="status" data-outcome={answer==="timeout"?"notice":answer}>
+      <b>{answer==="right"?"✓ Correct":answer==="timeout"?"Time’s up · try again soon":"✕ Not quite · try again soon"}</b>
       <p>{w.word} · {w.py} · {gloss(w)}</p>
       {tone&&answer!=="right"&&<p>{syllables(w)[seq.length-1]} needs {names[toneList[seq.length-1]-1]}. You chose {names[seq[seq.length-1]-1]}.</p>}
       {tone&&<Hear auto text={soundText(w)} py={w.py}/>}

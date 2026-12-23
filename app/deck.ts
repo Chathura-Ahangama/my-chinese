@@ -3,7 +3,7 @@ import type { Entry, Mark } from "./study";
 export const modes = [
   {id:"spark",title:"Sound sparks",hint:"See it. Say it. Hear it come back.",task:"Try the sound before revealing any clues. Then listen for the same word in reverse."},
   {id:"rain",title:"Firefly rain",hint:"Catch the falling character for each meaning.",task:"Catch the right light before it reaches the river. Pause motion whenever you like."},
-  {id:"tray",title:"Night orders",hint:"Hear an order and serve it in sequence.",task:"Tap the words in the order you hear them. Replay the order as often as you like."},
+  {id:"tray",title:"Night orders",hint:"Run a midnight stall. Hear Mandarin and serve words or meanings.",task:"Fill the tray in the order you hear. Replay freely. Hints and mistakes cost a retry."},
   {id:"link", title:"Three of a kind", hint:"Connect characters, pinyin and meaning.", task:"Tap one tile in each column to make a set."},
   {id:"flip", title:"Moonlit pairs", hint:"Flip the cards and find their partners.", task:"Find the character card and its partner. Remember where they hide."},
   {id:"echo", title:"Echo pier", hint:"Hear the word and find its characters.", task:"Listen, then choose the word you heard."},

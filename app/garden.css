@@ -1,0 +1,119 @@
+.garden{max-width:1050px;margin:auto;overflow-wrap:anywhere}
+.garden .board-nav span{font-size:14px;color:var(--green);font-weight:600}
+.gardenScene{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#101e38,#214557 63%,#236065 64%,#0e3747);color:#ffefd1;border-radius:22px;min-height:160px;display:flex;align-items:center;padding:22px 32px;margin-bottom:20px}
+.gardenScene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#102b3b 6%,#102b3bdf 32%,transparent 60%);z-index:-1}
+.gardenPond{position:absolute;right:0;bottom:0;width:58%;max-height:100%;z-index:-2;overflow:visible}
+.gardenPreview{display:none}
+.gardenScene>div{width:55%}
+.gardenScene span,.gardenWin>small,.gardenCorrection>small{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ffce84}
+.gardenScene h1,.gardenScene h2{color:#fff3d9;font:normal clamp(32px,4vw,47px)/1.1 var(--serif);letter-spacing:-.025em;margin:5px 0 7px}
+.gardenScene p{color:#d7e7dc;font-size:15px;max-width:390px}
+.gardenBooth{padding-block:25px}
+.gardenBooth h2{font-size:36px}
+.gardenBooth button{background:#ffda98;color:#3e2928;margin-top:16px}
+.gardenBooth button:not(:disabled):hover{background:#ffedbc}
+.gardenFirefly{animation:gardenFly 4s ease-in-out infinite alternate}
+.lotusOpen{animation:gardenOpen .85s cubic-bezier(.2,.82,.3,1.28)}
+@keyframes gardenFly{to{transform:translate(8px,-8px);opacity:.2}}
+@keyframes gardenOpen{from{transform:scale(.15,.75);opacity:.2}}
+.gardenBoard{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:18px;align-items:start}
+.gardenDesk,.gardenBank,.gardenWin{padding:24px}
+.gardenTabs{display:flex;gap:3px;background:var(--cue);border-radius:14px;padding:4px}
+.gardenTabs button{flex:1}
+.gardenTabs button[aria-pressed=true]{background:#174858;color:#fff8e9}
+.gardenTarget{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 14px}
+.gardenTarget>div:first-child>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--red);font-size:17px}
+.gardenTarget strong{font-size:36px;font-weight:500;color:var(--ink)}
+.gardenTarget>div+div{display:grid;flex:none;justify-items:center}
+.gardenTarget .hear button,.gardenModel .hear button,.gardenRow .hear button{min-height:41px;padding:8px 11px}
+.gardenFree{margin:22px 0}
+.gardenFree p,.gardenTarget p{color:var(--soft);margin-top:4px}
+.gardenDesk textarea{padding:12px 15px;font:500 25px/1.55 var(--han);border:1px solid #cdc1aa;border-radius:14px;resize:vertical;background:repeating-linear-gradient(#fcf7ec 0 37px,#eae1ce 38px,#fcf7ec 39px);background-position:0 9px;scroll-margin:14px}
+.gardenDesk textarea::placeholder{font:normal 16px system-ui;color:#82755e}
+.gardenTools,.gardenFilters{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.gardenTools>button:not(.primary):not(.secondary),.gardenTools .hear button.secondary{font-size:14px;min-height:40px;padding:6px 8px;gap:4px;border:none;color:var(--green)}
+.gardenTools>button.primary,.gardenTools>button.secondary{margin-left:auto}
+.gardenDesk h3{margin:0;font-size:17px;font-weight:650}
+.gardenIdea,.gardenExtras{border-top:1px solid var(--edge);margin-top:18px;padding-top:10px}
+.gardenIdea p{font-size:16px;margin:2px 0 8px}
+.gardenIdea .row button,button.gardenLink,.gardenBank .row button{color:var(--green);padding:6px 9px;font-size:14px}
+.gardenChips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.gardenChips button{background:#f9e5c6;color:#55311e;box-shadow:0 3px #d9b88a;min-height:44px;font-size:19px;font-weight:500;padding:7px 13px;border-radius:11px}
+.gardenChips button:hover:not(:disabled){background:#fcd79a;transform:translateY(-2px)}
+.gardenIdea>small{display:block}
+.gardenIdea>.gardenLink{margin-left:-9px}
+.gardenExtras summary{cursor:pointer;min-height:38px;padding:9px 0;font-weight:600;font-size:14px}
+.gardenOnline{display:flex;align-items:flex-start;gap:8px;color:var(--soft);font-size:13px;margin-top:12px}
+.gardenOnline input{margin:3px 0;width:16px;height:16px;accent-color:var(--green);flex:none}
+.gardenOnline small{display:block;font-size:12px;margin-top:2px}
+.gardenBank h2{font-size:25px}
+.gardenBank h2 small{vertical-align:middle;font:600 14px system-ui}
+.gardenSearch{display:flex;align-items:center;gap:8px;margin-top:4px}
+.gardenSearch input:not([type=checkbox]){min-width:0}
+.gardenSearch select{width:auto;max-width:42%}
+.gardenFilters{gap:6px}
+.gardenFilters button{background:var(--cue);border-radius:9px;padding:5px 8px;min-height:34px;font-size:13px}
+.gardenFilters button[aria-pressed=true],.gardenBank .row button[aria-pressed=true]{color:#12584e;background:#d9efe4}
+.gardenFilters small{margin-left:auto}
+.gardenBank>p{font-size:13px;color:var(--soft);margin:13px 0}
+.gardenWords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gardenWords button{display:flex;flex-direction:column;padding:9px 6px;background:#f5f1e7;border-radius:13px;text-align:center;gap:3px;min-height:56px;font-size:13px;color:var(--red);font-weight:500}
+.gardenWords b{font-size:21px;color:var(--ink);font-weight:500}
+.gardenWords i{color:var(--red);font-style:normal;font-size:14px}
+.gardenWords small{font-size:12px;line-height:1.3;font-weight:400}
+.gardenWords button:hover:not(:disabled){background:#ffdfba;transform:translateY(-2px)}
+.gardenPages{margin-top:12px}
+.gardenPages button{min-width:50px;background:var(--cue)}
+.gardenNote,.gardenCorrection{background:#fbe8ce;color:#713d24;border-radius:14px;margin-top:16px;padding:15px;scroll-margin:10px}
+.gardenCorrection>small{color:#845437}
+.gardenCorrection h3{margin:4px 0}
+.gardenCorrection p[lang]{font-size:20px;margin:3px 0 6px}
+.gardenCorrection>button{margin:10px 6px 0 0}
+.gardenModel{color:var(--ink);margin:16px 0}
+.gardenModel>div[lang],.gardenModel button.glyph{font-size:clamp(24px,3vw,33px);font-weight:500;line-height:1.55}
+.gardenModel>p:first-of-type{color:var(--red);margin-bottom:4px}
+.gardenModel .hear button{margin:12px 5px 0 0}
+.gardenModel>p:last-child{margin-top:18px;padding:15px;background:#e0f0e5;color:#164c43;border-radius:12px;text-align:left}
+.gardenWin{max-width:680px;margin:auto;text-align:center;padding:32px}
+.gardenWin>small{color:var(--green)}
+.gardenWin h2{font-size:33px;margin:8px 0}
+.gardenWin>.primary{margin:12px auto 0;min-width:200px}
+.gardenRow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border-top:1px solid var(--edge);margin-top:14px;padding-top:14px}
+.gardenRow p{font-size:21px}
+.gardenRow>div+div{display:grid;justify-items:center}
+.gardenWin .gardenChips{justify-content:center}
+.gardenRebuild{font-size:24px;background:var(--cue);border-radius:12px;padding:16px;margin:20px 0}
+@media(max-width:900px){
+ .gardenBank,.gardenDesk{padding:16px}.gardenBoard{gap:12px}
+ .gardenScene{padding:17px 22px;min-height:140px}
+ .gardenBooth p{font-size:14px}
+ .gardenTools>button.primary{padding:10px}
+ .gardenPond{width:65%;right:-4%}
+}
+@media(max-width:740px){
+ .gardenBoard{grid-template-columns:minmax(0,1fr)}
+ .gardenScene{padding:17px 14px;min-height:122px;margin-bottom:12px;border-radius:17px}
+ .gardenScene>div{width:62%}.gardenScene h1,.gardenScene h2{font-size:clamp(22px,5.9vw,30px)}
+ .gardenScene p{font-size:13px;line-height:1.35}
+ .gardenScene span{font-size:10px}
+ .gardenScene:after{background:linear-gradient(90deg,#102b3b 21%,#102b3bdd 44%,transparent 74%)}
+ .gardenPond{width:71%;right:-9%}
+ .gardenPreview{display:block;position:sticky;top:6px;z-index:2}
+ .gardenPreview button,.gardenPreview button:not(:disabled):hover{width:100%;justify-content:space-between;background:#16475a;color:#fff4d4;box-shadow:0 4px 12px #10263622}
+ .gardenPreview span{font-size:19px;max-height:75px;overflow:auto;text-align:left;flex:1}
+ .gardenWords button{scroll-margin-top:110px}
+ .gardenBooth .gardenPond{bottom:16%}
+ .gardenBooth button{font-size:13px;padding:9px}
+ .gardenTarget{margin:12px 0}
+ .gardenTarget strong{font-size:29px}
+ .gardenTarget p,.gardenIdea p{font-size:14px}
+ .gardenTools button.primary{font-size:14px}
+ .gardenTools>button:not(.primary):not(.secondary),.gardenTools .hear button.secondary{padding:5px;font-size:13px}
+ .gardenTools .hear button.secondary{font-size:0}
+ .gardenDesk textarea{padding:7px 11px;font-size:23px}
+ .gardenWin{padding:18px}
+ .gardenChips button{padding:7px 11px}
+ .gardenDesk,.gardenBank{padding:14px}
+ .garden .board-nav{padding:0 0 6px}
+ .garden .board-nav span{font-size:12px}
+}

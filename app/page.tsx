@@ -8,6 +8,7 @@ import {focusMap,guidance} from "./memory";
 import { learn, books, districts, Entry, find, index, initial, Mark, parseProgress, Progress, rate, recognized, status, titles } from "./study";
 import { Chant, Hear } from "./voice";
 import { WordCard } from "./word-card";
+import {gardenLog} from "./garden";
 import { Arcade } from "./arcade";
 import { combine, studied } from "./deck";
 import {DailyIssue} from "./daily-issue";
@@ -233,7 +234,14 @@ export default function Home(){
       </div>
     </header>
     {warning&&<p role="alert">{warning}</p>}
-    {games&&ready?<Arcade now={now} memory={p.memory} log={p.log} remember={attempt=>{
+    {games&&ready?<Arcade now={now} memory={p.memory} log={p.log} onGarden={(id,result)=>{
+      const time=Date.now();
+      setP(old=>{
+        const updated={...old,log:gardenLog(old.log,id,result,time)};
+        if(result==="repair")return updated;
+        return learn(updated,time,{id,skill:"pattern",source:"Arcade",result:result==="help"?"hint":result});
+      });
+    }} remember={attempt=>{
         const time=Date.now();
         setP(old=>learn({...old,log:{...old.log,[(attempt.result==="clear"?"hit-":"miss-")+attempt.id]:time}},time,attempt))
       }} key={session} marks={p.marks} stars={p.stars} onStudy={words}

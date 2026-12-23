@@ -12,6 +12,68 @@ const {studied,distinct,deal,modes,sizes,gloss,tones,combine}=require("../app/de
 assert.deepEqual(books.map(w=>w.length),[501,766,962,1005,1066]);
 assert.deepEqual(books.map(rows=>rows.flatMap(w=>w.examples).length),[534,863,1085,1123,1222]);
 const entries=books.flat();
+{
+ const {compact,plain,pieces,validLine,validReview,localCheck,gardenStatus,gardenLog,chooseFocus,pickFromLine,searchBank}=require("../app/garden.ts");
+ for(const w of entries)for(const [raw] of w.examples){
+   const line=plain(raw);
+   assert.ok(validLine(line)&&hasTarget(w,line),w.id);
+   assert.equal(pieces(line,w).join(""),compact(line),w.id);
+   const feedback=localCheck(w,compact(line));
+   assert.equal(feedback?.verdict,"natural",w.id);
+   assert.ok(validReview(feedback,w,line),w.id);
+ }
+ const drink=entries.find(w=>w.word==="喝"),tea=entries.find(w=>w.word==="茶");
+ const correction=localCheck(drink,"我茶喝");
+ assert.equal(correction.verdict,"repair");
+ assert.equal(correction.model,"我喝茶。");
+ assert.equal(localCheck(drink,correction.model).verdict,"natural");
+ assert.equal(localCheck(drink,"她喜欢喝咖啡吗？").english,"Does she like drinking coffee?");
+ assert.equal(localCheck(drink,"我们上周刚喝过"),undefined);
+ const have=entries.find(w=>w.word==="有");
+ assert.equal(localCheck(have,"我不有钱").model,"我没有钱。");
+ assert.equal(localCheck(have,"我没有钱").verdict,"natural");
+ assert.ok(searchBank(entries,"he").slice(0,12).includes(drink));
+ assert.equal(localCheck(drink,"我吃苹果"),undefined);
+ assert.ok(!validReview({...correction,model:"我茶喝。"},drink,"我茶喝"));
+ assert.ok(!validReview({...correction,verdict:"natural"},drink,"我茶喝"));
+ assert.ok(!validReview({...correction,model:"我种茶。"},drink,"我茶喝"));
+ assert.ok(!validReview(null,drink,"我茶喝"));
+ assert.ok(!validLine("abc")&&!validLine("茶".repeat(101)));
+ const pool=[drink,tea];
+ assert.equal(pickFromLine(pool,"我喝茶",new Set([tea.id])),drink);
+ let log=gardenLog({},drink.id,"miss",1000);
+ assert.equal(gardenStatus(log,drink.id).bloom,0);
+ log=gardenLog(log,drink.id,"repair",2000);
+ assert.equal(gardenStatus(log,drink.id).review,true);
+ assert.equal(gardenStatus(gardenLog(log,drink.id,"clear",3000),drink.id).review,true);
+ assert.equal(chooseFocus(pool,log,3000,new Set()),tea);
+ assert.equal(chooseFocus(pool,log,602000,new Set()),drink);
+ assert.equal(chooseFocus(pool,log,602000,new Set([drink.id])),tea);
+ log=gardenLog(log,drink.id,"clear",700000);
+ assert.equal(gardenStatus(log,drink.id).review,false);
+ assert.deepEqual(parseProgress(JSON.stringify({...initial,marks:{[drink.id]:recognized(500)},log:{...log,["tend-"+tea.id]:1}})).log,log);
+ console.log("PASS Sentence garden book coverage, repairs, validation, review timing and backup");
+}
+{
+ const {shift,assess}=require("../app/orders.ts");
+ for(const level of [0,1,2,3,4,6,9,100]){
+   const cards=distinct(entries.slice(0,30)).slice(0,sizes[level]??8);
+   const tickets=shift(cards,level);
+   assert.equal(tickets.length,cards.length);
+   assert.equal(tickets.at(-1).translate,true);
+   assert.deepEqual(new Set(tickets.flatMap(t=>t.words)),new Set(cards));
+   assert.equal(Math.max(...tickets.map(t=>t.words.length)),Math.min(4,2+Math.floor(level/3)));
+ }
+ const [a,b]=entries, history=new Map();
+ const ticket={words:[a,a,b],translate:true};
+ const miss=assess(ticket,[a,b,b],false,history);
+ assert.equal(miss.correct,false);
+ assert.deepEqual(miss.attempts.map(t=>t.result),["miss","clear"]);
+ assert.deepEqual(assess(ticket,ticket.words,false,history),{attempts:[],correct:true});
+ assert.equal(assess({...ticket,retry:true},ticket.words,false,new Map()).attempts.length,0);
+ assert.deepEqual(assess(ticket,ticket.words,true,new Map()).attempts.map(t=>t.result),["hint","hint"]);
+ console.log("PASS Night orders coverage, doubles, hints and listening history");
+}
 const {courses,finishRound,dueList}=require("../app/course.ts");
 const allParts=courses.flatMap(c=>c.flatMap(pack=>pack.parts));
 assert.deepEqual(allParts.flatMap(s=>s.words.map(w=>w.id)).sort(),entries.map(w=>w.id).sort());

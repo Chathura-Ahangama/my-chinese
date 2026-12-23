@@ -15,7 +15,7 @@ function Melody({word}:{word:Entry}){
 
 export function Recall({round,onDone,remember}:Props){
  const {cards,mode,level}=round;
- const spark=mode==="spark",rain=mode==="rain",tray=mode==="tray";
+ const spark=mode==="spark",rain=mode==="rain";
  const [queue,setQueue]=useState<Trial[]>(()=>[
    ...cards.map(word=>({word,reverse:false})),
    ...(spark?cards.map(word=>({word,reverse:true})):[])
@@ -23,40 +23,39 @@ export function Recall({round,onDone,remember}:Props){
  const [options,mix]=useState(round.columns[0]);
  const [typed,type]=useState("");
  const [show,reveal]=useState(false),[paused,pause]=useState(false);
- const [answer,setAnswer]=useState<"right"|"miss"|"late">();
- const [position,step]=useState(0),[misses,miss]=useState(0),[turn,tick]=useState(0);
+ const [answer,setAnswer]=useState<"right"|"wrong"|"late"|"hint">();
+ const [misses,miss]=useState(0),[turn,tick]=useState(0);
  const {word,reverse,retry}=queue[0];
  const total=cards.length*(spark?2:1);
- const order=tray?Array.from({length:Math.min(cards.length,2+Math.floor(level/3),4)},(_,i)=>cards[(cards.indexOf(word)+i)%cards.length]):[word];
- const expected=order[position];
+ const expected=word;
  const available=rain?options.filter(w=>w===word||options.filter(x=>x!==word).slice(0,2).includes(w)):options;
  function check(w?:Entry,hint=false){
    if(answer)return;
    const ok=w===expected;
    const pitch=!ok&&!hint&&spark&&!reverse&&!show?toneError(typed,expected):undefined;
-   if(!retry&&(w||spark))remember({id:expected.id,source:"Arcade",skill:pitch?"tone":rain?"meaning":tray||reverse?"listening":"sound",result:ok?"clear":hint?"hint":"miss",...pitch});
+   if(!retry&&(w||spark))remember({id:expected.id,source:"Arcade",skill:pitch?"tone":rain?"meaning":reverse?"listening":"sound",result:ok?"clear":hint?"hint":"miss",...pitch});
    if(!ok){
-     miss(n=>n+1);setAnswer(rain&&!w?"late":"miss");return;
+     miss(n=>n+1);setAnswer(hint?"hint":rain&&!w?"late":"wrong");return;
    }
 
-   if(position+1<order.length){step(position+1);return}
    setAnswer("right");
  }
  function next(){
    const rest=queue.slice(1);
    if(answer!=="right")rest.splice(Math.min(2,rest.length),0,{...queue[0],retry:true});
    if(!rest.length){onDone(misses);return}
-   type("");setQueue(rest);step(0);setAnswer(undefined);reveal(false);mix(shuffled(cards));tick(turn+1);
+   type("");setQueue(rest);setAnswer(undefined);reveal(false);mix(shuffled(cards));tick(turn+1);
  }
  return <div className="recall">
    <div className="progress-line"><span>{total-queue.length} / {total}</span><div className="meter"><div style={{width:100*(total-queue.length)/total+"%"}}/></div><span>{misses} misses</span></div>
    <div key={turn} className="sparkStage">
    {answer?<div role="status">
-      <div className="eyebrow">{answer==="right"?"✓ You got it":answer==="late"?"It slipped away":"Listen again"}{answer!=="right"&&" · Coming back soon"}</div>
+      <div className="outcomeBadge" data-outcome={answer==="hint"||answer==="late"?"notice":answer}>
+        {answer==="right"?"✓ You got it":answer==="late"?"Time’s up":answer==="hint"?"Here’s the answer":"✕ Not quite"}{answer!=="right"&&" · Coming back soon"}
+      </div>
       <strong lang="zh-Hans">{expected.word}</strong>
       <Melody word={expected}/><p>{gloss(expected)}</p>
       <Hear auto text={soundText(expected)} py={expected.py} label="Replay"/><Hear slow text={soundText(expected)} py={expected.py}/>
-      {tray&&<p>{order.map(w=>w.word).join(" → ")}</p>}
       <div><button className="primary" onClick={next}>{answer==="right"&&queue.length===1?"Finish level":"Continue"} →</button></div>
    </div>:<>
      {spark&&!reverse?<><small>{retry?"One more try":"Picture the sound"}</small><strong lang="zh-Hans">{word.word}</strong>
@@ -67,11 +66,10 @@ export function Recall({round,onDone,remember}:Props){
        <div><button className="primary" onClick={()=>reveal(true)}>Show sound choices →</button></div>
        <button className="quiet" onClick={()=>check(undefined,true)}>Teach me</button></>}</>:
      rain?<><h2>{gloss(word)}</h2><button className="quiet" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?"Resume motion":"Pause motion"}</button></>:
-     <><p>{tray?"Serve the order · "+(position+1)+" / "+order.length:"Which word did you hear?"}</p>
-     <Hear auto text={order.map(soundText).join("\n")} py={order.map(w=>w.py).join("\n")} label="Play again"/>
-     {tray&&<div className="orderLine">{order.map((w,i)=><span key={i}>{i<position?w.word:"·"}</span>)}</div>}</>}
+     <><p>Which word did you hear?</p>
+     <Hear auto text={soundText(word)} py={word.py} label="Play again"/></>}
      {(!spark||reverse||show)&&<div className={rain?"fireRain":"soundOptions"}>
-       {available.map((w,i)=><button key={w.id} disabled={tray&&order.slice(0,position).includes(w)}
+       {available.map((w,i)=><button key={w.id}
          style={rain?{animationPlayState:paused?"paused":"running",animationDuration:Math.max(5,10-level*.5)+"s",animationDelay:i*.12+"s"}:undefined}
          onAnimationEnd={rain&&w===word?()=>check():undefined} onClick={()=>check(w)}>
          {spark&&!reverse?w.py:w.word}</button>)}

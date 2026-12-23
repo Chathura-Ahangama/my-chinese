@@ -10,12 +10,11 @@
 .sparkStage .quiet{display:block;margin:10px auto 0;color:#fff1d9}
 .sparkStage .quiet:hover:not(:disabled){background:#ffffff24}
 .sparkStage .hear{margin:4px}.sparkStage .hear button{color:#122e3b;background:#fff7e9}
-.sparkPitch,.orderLine,.fireRain{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.sparkPitch,.fireRain{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .sparkPitch>div{color:#ffce80;font-size:24px}.sparkPitch svg{display:block;width:48px;margin:auto}.sparkPitch path{stroke-dasharray:1;animation:drawPitch .55s ease-out}
 @keyframes drawPitch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .soundOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
-.soundOptions button,.fireRain button,.orderLine span{color:#132c38;background:#fff1cd;padding:12px;border-radius:14px;font-size:19px;overflow-wrap:anywhere}
-.orderLine{margin:12px auto}.orderLine span{min-width:42px}
+.soundOptions button,.fireRain button{color:#132c38;background:#fff1cd;padding:12px;border-radius:14px;font-size:19px;overflow-wrap:anywhere}
 .fireRain{height:290px;align-items:start;flex-wrap:nowrap;position:relative;border-bottom:4px double #70cec4;margin-top:10px}
 .fireRain button{min-width:0;flex:1;max-width:120px;border-radius:40px;box-shadow:0 0 21px #ffe99288;animation:fireFloat linear both;padding:9px 3px;max-height:120px;font-size:clamp(14px,3vw,22px)}
 @keyframes fireFloat{from{transform:translateY(0)}to{transform:translateY(172px)}}

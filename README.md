@@ -27,13 +27,19 @@ Today's review picks up to eight due entries, prioritizing up to two grammar top
 
 Open **Today → Word library** to look up a word, set your place or study an entry independently. Listen to one word or hide its reading and meaning. **Studied · next** adds it to Games and Practice. **Skip** leaves a new word out. The word bookmark is separate from sentence, scene and grammar activities.
 
-**Games** opens after two distinct studied words. Previously recognized or spoken words count too, including words you explicitly brought in through Set my place. All five levels share the collection. Select a single HSK for a smaller pool. Even the incorrect options come from that pool. Duplicate characters, pinyin or short English clues are kept apart within each round.
+**Games → Sentence garden** opens with one studied word. Grow up to three lotus flowers each round. In Guided, start with shuffled example tiles, then try a translation with hidden tiles and finally make up your own sentence. You can reveal help at any point. Any natural sentence using the focus word counts. In Free build, write your own line with an unused studied word. My words includes all your studied vocabulary across books. Search by Chinese, pinyin or English, filter by level, or use Pick focus to choose a challenge. Type directly or tap tiles at the cursor. Extra helper words and example tiles may include new vocabulary and won’t mark it studied.
+
+**Check sentence** first tries the focus word’s book examples and a small set of beginner patterns locally. With **Ask Gemini about new sentences** enabled (the default), other lines go to Gemini with the focus word, a short gloss and its HSK level. Avoid personal details. The tutor can make mistakes. An unavailable check or an uncertain answer earns no penalty. A repair gives a clue first. Reveal a suggested correction, listen, edit your own line and check it again. After the round, Rebuild tests recall of your exact sentence without grading alternative word orders.
+
+A successful revision earns a bloom. A miss or a revealed solution used for practice puts the word in **Try again**. After ten minutes, these words get priority for new rounds. An independent success after that interval clears the garden reminder. The garden stores word IDs and timestamps in regular progress and first checks in learning memory when enabled. Drafts, tutor replies and the sentence recap stay in the current round. Growing a flower leaves stars, speaking counts, book positions and daily tasks unchanged.
+
+**The eight star games** open after two distinct studied words. Previously recognized or spoken words count too, including words you explicitly brought in through Set my place. All five levels share the collection. Select a single HSK for a smaller pool. Even the incorrect options come from that pool. Duplicate characters, pinyin or short English clues are kept apart within each round.
 
 | Game | How to play |
 | --- | --- |
 | Sound sparks | Say the pronunciation before revealing choices, or type marked pinyin or tone numbers. A second pass asks you to recognise the audio. |
 | Firefly rain | Match a definition to falling hanzi. Pause motion or enable reduced motion for untimed practice. |
-| Night orders | Listen to two to four studied words, then tap them in sequence. |
+| Night orders | Serve two to four spoken words in sequence, including repeats. Special orders use English meanings. Replay freely, check each slot, and retry missed or hinted orders. |
 | Three of a kind | Pick one tile per column to join characters, pinyin and meaning. |
 | Moonlit pairs | Flip two cards to match the characters with a meaning or reading. |
 | Echo pier | Listen to the word and choose its characters. |
@@ -52,7 +58,7 @@ The three new games bring misses back after up to two other prompts. They use re
 
 Keep the numbered GEMINI_API_1, GEMINI_API_2, etc. and DB_URL in the ignored .env file. Restart after changing them. The server rotates unique keys on new requests and temporarily skips invalid credentials. Quotas apply per Google project. A 429 pauses requests for a minute rather than retrying with another key. Check [pricing](https://ai.google.dev/gemini-api/docs/pricing) and project billing in AI Studio. Free-tier availability is not a spending cap.
 
-Each game starts with five levels requiring 2, 3, 4, 6 and 8 distinct words. After that, every additional distinct word unlocks another level once the previous one is cleared. The board blends three recent words and five older ones. Every fifth level starting at 10 has a second round that brings in other studied words. Lantern dash gives at least three seconds per answer. A perfect round earns three stars. Up to half the round size in misses, rounded up, earns two. Other completions earn one. Replays keep the best score, including when merging a backup. Stars are shared across HSK filters and separate from spoken progress.
+Each star game starts with five levels requiring 2, 3, 4, 6 and 8 distinct words. After that, every additional distinct word unlocks another level once the previous one is cleared. The board blends three recent words and five older ones. Every fifth level starting at 10 has a second round that brings in other studied words. Lantern dash gives at least three seconds per answer. A perfect round earns three stars. Up to half the round size in misses, rounded up, earns two. Other completions earn one. Replays keep the best score, including when merging a backup. Stars are shared across HSK filters and separate from spoken progress.
 
 ## Tap and read
 

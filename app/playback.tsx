@@ -43,8 +43,8 @@ async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal){
   return clip;
 }
 
-type Props={text:string;py?:string;slow?:boolean;auto?:boolean;label?:string;onLine?:(i:number)=>void;onEnded?:()=>void;credit?:boolean};
-export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,credit=false}:Props){
+type Props={text:string;py?:string;slow?:boolean;auto?:boolean;label?:string;onLine?:(i:number)=>void;onEnded?:()=>void;credit?:boolean;gapMs?:number};
+export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,credit=false,gapMs=0}:Props){
   const [error,setError]=useState("");
   const [speaker,setSpeaker]=useState("");
   const [state,setState]=useState<"idle"|"loading"|"playing">("idle");
@@ -53,7 +53,9 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
   useEffect(()=>{
     if(!auto)return ()=>{stop.current?.()};
     // Avoid synthesizing a prompt when the learner immediately skips it.
-    const timer=window.setTimeout(()=>{if(!stop.current)button.current?.click()},160);
+    // A manual choice (for example Slow) during the delay takes precedence.
+    const previous=cancelAudio;
+    const timer=window.setTimeout(()=>{if(!stop.current&&(!cancelAudio||cancelAudio===previous))button.current?.click()},160);
     return ()=>{clearTimeout(timer);stop.current?.()};
   },[text,py,auto]);
   function play(){
@@ -62,6 +64,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
     const sound=openPlayer();
     const request=new AbortController();
     const lines=text.split("\n").filter(Boolean);
+    let gapTimer=0;
     let url="";
     function clear(){
       sound.onended=sound.onplaying=sound.onerror=null;
@@ -70,7 +73,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
     }
     function finish(){
       if(request.signal.aborted)return;
-      request.abort();clear();
+      request.abort();clearTimeout(gapTimer);clear();
       window.speechSynthesis?.cancel();
       if(cancelAudio===finish)cancelAudio=undefined;
       stop.current=undefined;setState("idle");onLine?.(-1);
@@ -82,7 +85,12 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
       clear();
       if(i===lines.length){finish();onEnded?.();return}
       onLine?.(i);setState("loading");
-      const end=()=>void next(i+1);
+      const end=()=>{
+        if(request.signal.aborted)return;
+        if(!gapMs||i+1===lines.length)return void next(i+1);
+        onLine?.(-1);
+        gapTimer=window.setTimeout(()=>void next(i+1),gapMs);
+      };
       const fail=(message="Couldn’t play this sound. Tap Listen to retry.")=>{
         if(request.signal.aborted)return;
         setError(message);finish();

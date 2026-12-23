@@ -71,7 +71,14 @@
 .progress-line{display:flex;align-items:center;gap:15px;color:var(--soft);font-size:14px;font-weight:600}
 .progress-line .meter{flex:1;height:8px;margin:0}
 .progress-line .meter>div{background:#268370}
-.board .feedback{min-height:23px;color:var(--green);font-weight:600;margin:10px 0}
+.board,.garden{--game-error-bg:#ffe0df;--game-error:#992033}
+.board [data-outcome=right],.garden [data-outcome=right]{background:var(--mint);color:var(--green)}
+.board [data-outcome=wrong],.garden [data-outcome=wrong]{background:var(--game-error-bg);color:var(--game-error)}
+.board [data-outcome=notice]{background:#ffe7b2;color:#754400}
+.board .feedback,.board .outcomeBadge,.gardenWin h2[data-outcome]{padding:8px 12px;border-radius:12px}
+.board .feedback{min-height:39px;font-weight:600;margin:10px 0}
+.board .outcomeBadge{display:inline-block;font:700 15px/1.4 "Segoe UI",system-ui,sans-serif;margin-bottom:6px}
+.options button[data-outcome=wrong]{opacity:1;border-color:#db8089;box-shadow:none}
 .triples{display:grid;grid-template-columns:1fr 1.04fr 1.35fr;gap:10px}
 .triples small{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:4px}
 .triples button,.options button,.tone-buttons button{border:1px solid #dfd6c6;background:#fffcf6;box-shadow:0 3px #e6ddcf;min-height:61px;overflow-wrap:anywhere;padding:8px;min-width:0;font-size:16px}
@@ -107,7 +114,7 @@
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
 .options button{font-size:18px;min-height:76px}
 .options button[lang],.options span{font-size:27px}
-.result{padding:15px;color:var(--green);border-radius:15px;background:var(--mint);margin-top:22px}
+.result{padding:15px;border-radius:15px;margin-top:22px}
 .result p{color:var(--ink);font-size:17px;margin:5px 0 14px}
 .wick{height:8px;border-radius:10px;background:#f5dfcb;overflow:hidden;flex:1}
 .wick i{display:block;height:100%;background:#db592d;transform-origin:left;animation:wick linear forwards}
