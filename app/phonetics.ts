@@ -1,3 +1,12 @@
+// Give light syllables such as 了 room in connected speech. Keep standalone
+// word drills at their original pace, including four-character words.
+export function speechRate(text:string,slow:boolean,device=false){
+  const count=text.match(/\p{Script=Han}/gu)?.length??0;
+  const sentence=count>=5 || (count>=2 && /[。！？!?，,]/.test(text));
+  if(device)return sentence?(slow ? .55 : .76):(slow ? .61 : .88);
+  return sentence?(slow ? .59 : .74):(slow ? .68 : .9);
+}
+
 // Convert the displayed tone marks to audio-cmn and CC-CEDICT keys.
 export function numbered(reading:string){
   const syllable=reading.toLowerCase().replaceAll("ü","v").replace(/[ǖǘǚǜ]/g,c=>"v"+["\u0304","\u0301","\u030c","\u0300"]["ǖǘǚǜ".indexOf(c)]).normalize("NFD");

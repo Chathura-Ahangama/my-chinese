@@ -1,5 +1,5 @@
 import {pinyin} from "pinyin-pro";
-import {numbered} from "../../phonetics";
+import {numbered,speechRate} from "../../phonetics";
 import {existsSync, readFileSync, openSync, readSync, closeSync} from "node:fs";
 import {join} from "node:path";
 import type { OfflineTts } from "sherpa-onnx-node";
@@ -75,7 +75,10 @@ export async function POST(req:Request){
     if(req.signal.aborted)return new Response(null,{status:499});
     engine??=load();
     const voice=await engine;
-    const {samples,sampleRate}=await voice.generateAsync({text:/[.!?。！？」”]$/.test(body.text)?body.text:body.text+"。",sid:10,speed:body.slow?.68:.9});
+    const {samples,sampleRate}=await voice.generateAsync({
+      text:/[.!?。！？」”]$/.test(body.text)?body.text:body.text+"。",
+      sid:10,speed:speechRate(body.text,body.slow)
+    });
     if(!samples.length)return new Response(null,{status:422});
     return new Response(wave(samples,sampleRate),{headers:{"content-type":"audio/wav","cache-control":"private, no-store"}});
   }catch(error){

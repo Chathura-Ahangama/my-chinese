@@ -232,7 +232,15 @@ console.log("Verified opening and extended game boards, old save migration, lear
 console.log("Verified",entries.length,"entries, 4827 examples,",swaps,"examples with suggested swaps,",routes.flat().length,"scenes, 100 grammar prompts, scheduling and backup validation.");
 
 {
- const {compare}=require("../app/phonetics.ts");
+ const {compare,speechRate}=require("../app/phonetics.ts");
+ for(const device of [false,true]){
+   assert.equal(speechRate("咖啡",false,device),device ? .88 : .9);
+   assert.equal(speechRate("了",true,device),device ? .61 : .68);
+   for(const line of ["我喝了一杯咖啡","我吃了。","我工作了一天，觉得很累。"]){
+     assert.ok(speechRate(line,false,device)<speechRate("咖啡",false,device));
+     assert.ok(speechRate(line,true,device)<speechRate(line,false,device));
+   }
+ }
  assert.match(compare(["nǐ","hǎo"],"ni2 hao3","你好"),/close/);
  assert.match(compare(["wǒ","yào","yì","bēi","chá"],"wo3 yao4 yi1 bei1 cha2","我要一杯茶。"),/close/);
  assert.match(compare(["bú","shì"],"bu4 shi4","不是"),/close/);

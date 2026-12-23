@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 
 import {Analysis} from "./analyze";
+import {speechRate} from "./phonetics";
 
 type Clip={blob:Blob;speaker:string};
 class VoiceError extends Error {
@@ -99,7 +100,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
           return;
         }
         const speech=new SpeechSynthesisUtterance(lines[i]);
-        speech.lang="zh-CN";speech.voice=voice;speech.rate=slow?.61:.88;
+        speech.lang="zh-CN";speech.voice=voice;speech.rate=speechRate(lines[i],slow,true);
         speech.onstart=()=>{setState("playing");setSpeaker("Device voice")};
         speech.onend=end;speech.onerror=()=>{if(!request.signal.aborted)fail()};
         synth.speak(speech);
