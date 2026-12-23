@@ -1,6 +1,7 @@
 import {useState,useRef,useEffect,type Dispatch,type SetStateAction} from "react";
 import {dialogues,recommend,type Dialogue} from "./dialogues";
 import {focusMap,type Attempt,type Skill} from "./memory";
+import {WordLantern} from "./word-lantern";
 import {Ink,River} from "./river";
 import {find,learn,books,hasTarget,rate,type Entry,type Progress} from "./study";
 import {courses,dayKey,dueList,finishRound,type Segment} from "./course";
@@ -188,7 +189,7 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
  </div></>;
 }
 
-export function Today({p,update,now,words,city,act,line,journal,issue,reading}:{reading:()=>void;issue:React.ReactNode;act:(s:Dialogue)=>void;line:(w:Entry)=>void;journal:()=>void;city:()=>void;p:Progress;update:Update;now:number;words:()=>void}){
+export function Today({p,update,now,words,city,act,line,journal,issue,reading,grow}:{grow:(w:Entry)=>void;reading:()=>void;issue:React.ReactNode;act:(s:Dialogue)=>void;line:(w:Entry)=>void;journal:()=>void;city:()=>void;p:Progress;update:Update;now:number;words:()=>void}){
  const level=p.active,course=courses[level-1],parts:Segment[]=course.flatMap(b=>b.parts);
  const today=dayKey(now),due=dueList(p,now);
  const next=parts.find(s=>!p.log[s.id])||parts[0];
@@ -214,7 +215,8 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading}:{
    (numbered ? i+1===Number(term) : pack.title.toLowerCase().includes(term)||pack.words.some(w=>matches.has(w)))
  ):[];
  const story=mail[level-1][Math.floor(Date.UTC(...dateParts(now))/86400000)%mail[level-1].length];
- const known=new Set(books.flat().filter(w=>p.marks[w.id]).map(w=>w.word));
+ const studied=books.flat().filter(w=>p.marks[w.id]);
+ const known=new Set(studied.map(w=>w.word));
  function open(view:typeof page){
    set(view);modal.current?.showModal();if(modal.current)modal.current.scrollTop=0;
  }
@@ -242,7 +244,7 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading}:{
  const spotlight=round?.items.map(w=>dialogues.find(d=>d.id===w.id)).find(Boolean);
  const newCount=next.words.filter(w=>!p.marks[w.id]).length;
  return <section className="dailyHome">
- <River now={now} level={level} log={p.log}/>
+ <River now={now} level={level} log={p.log}>{studied.length>0&&<WordLantern pool={studied} grow={grow}/>}</River>
  <div className="dailyGrid">
  <div className="dailyTasks">
  <div className="pathHeading"><h2>Today’s path</h2><small>{tasks.every(Boolean)?"All three complete":tasks.filter(Boolean).length+" of 3 complete"}</small></div>
@@ -262,8 +264,8 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading}:{
  </div>
  <aside className="surface routeBox">
  <div className="row"><span className="eyebrow">Your course · HSK {level}</span><span className="packIndex">{course.length} packs</span></div>
- <h2><b>{completed}</b> / {total} <small>parts complete</small></h2>
- <div className="meter"><div style={{width:100*completed/total+"%"}}/></div>
+ <div className="courseCount"><span style={{background:"conic-gradient(var(--green) "+100*completed/total+"%, var(--cue) 0)"}}><Ink name="Reading"/></span><h2><b>{completed}</b> / {total} <small>parts complete</small></h2></div>
+ <div className="courseWords"><span>{books[level-1].filter(w=>p.marks[w.id]).length} of {books[level-1].length} words studied</span></div>
  <button className="secondary" onClick={()=>{query("");filter(false);open("road")}}>Browse packs<Ink name="arrow"/></button>
  <div className="shelfLinks"><button className="quiet" onClick={words}>Word library</button><button className="quiet" onClick={journal}>My lanterns</button></div>
  <CityInvitation p={p} open={city}/></aside></div>

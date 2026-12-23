@@ -4,6 +4,16 @@ import { dayKey } from "./course";
 import type { Progress } from "./study";
 
 const strokes = {
+  Words:"M4 19V5q0-2 2-2h13v15H6a2 2 0 1 0 0 4h13M8 7h7M8 11h4M17 18v4",
+  Games:"M7 6h10c3 0 4 6 5 11q0 5-4 2l-3-3H9l-3 3q-4 3-4-2C3 12 4 6 7 6ZM6 11h4m-2-2v4m7-1h.3M18 10h.3",
+  Practice:"M3 10a9 9 0 0 1 15-4l2 2V3m0 5h-5m6 6a9 9 0 0 1-15 4l-2-2v5m0-5h5",
+  search:"M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 5 5",
+  settings:"M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M6 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0m8 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0m-6 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0",
+  moon:"M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11ZM17 3v5m-2.5-2.5h5",
+  lantern:"M8 4h8m-8 15h8m-4 0v3M9 6Q1 11 9 16h6q8-5 0-10ZM11 6q-3 5 0 10m2-10q3 5 0 10",
+  more:"M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z",
+  close:"M6 6l12 12M6 18 18 6",
+  flame:"M12 22C6 22 1 15 7 8q0 3 2 3c2-3 4-5 2-10 6 4 10 10 8 16q-2 5-7 5Zm0 0q-5-2 1-9 4 6-1 9Z",
   Today: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
   Sentences: "M3 5h18M3 12h11M3 19h7m3 1 1-4 6-6 3 3-6 6-4 1Z",
   Scenes: "M3 17V6q0-2 2-2h10q2 0 2 2v6q0 2-2 2H7l-4 3Zm6 0q0 2 2 2h6l4 3V10",
@@ -29,7 +39,7 @@ function checks(log:Progress["log"], date:Date) {
   return activities.map(k=>!!log[k+"-"+dayKey(date.getTime())]);
 }
 
-export function River({now,log,level}:{now:number; log:Progress["log"];level:number}){
+export function River({now,log,level,children}:{children?:React.ReactNode; now:number; log:Progress["log"];level:number}){
   const date=new Date(now), hour=date.getHours();
   const done=checks(log,date).filter(Boolean).length;
   const [zh,py,greeting]=done===3?["太棒了","tài bàng le","Great job!"]:
@@ -45,6 +55,7 @@ export function River({now,log,level}:{now:number; log:Progress["log"];level:num
   function turn(by:number){select(new Date(start.getFullYear(),start.getMonth()+by,1).getTime())}
   return <>
     <div className="river">
+      {children}
       <div className="riverLights" aria-hidden>{Array.from({length:12},(_,i)=><i key={i} style={{left:32+(i*17)%64+"%",bottom:9+(i*31)%49+"%",animationDelay:-i*1.7+"s"}}/>)}</div>
       <div className="eyebrow">HSK {level} <span>◆</span> {dateLabel(date)}</div>
       <h1>{greeting}</h1>

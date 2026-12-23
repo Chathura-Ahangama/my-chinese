@@ -27,8 +27,11 @@ import {searchLines,shelves} from "./patterns";
 import {Today} from "./today";
 import "./today.css";
 import "./studio.css";
-import {Ink} from "./river";
+import {Navigation,type Section,type Launch} from "./navigation";
 import "./river.css";
+import "./shell.css";
+import "./views.css";
+import "./moon.css";
 
 const key="kaikou.progress.v1";
 const levels=[1,2,3,4,5];
@@ -44,6 +47,7 @@ export default function Home(){
   const [queue,setQueue]=useState<string[]>([]);
   const [sample,chooseSample]=useState(0);
   const [tab,setTab]=useState<Tab>("Today");
+  const [launch,launchGame]=useState<Launch|Entry>();
   const [games,setGames]=useState(false);
   const [filter,setFilter]=useState("");
   const [slice,setSlice]=useState(0);
@@ -142,7 +146,8 @@ export default function Home(){
     setP(old=>({...old,active:n}));
   }
   function words(n=level){select(index.get(p.places[n-1])!,"Words")}
-  function play(){
+  function play(mode?:Launch|Entry){
+    launchGame(mode);
     setGames(true);setPractice(false);setQueue([]);setSession(s=>s+1);goTop();
   }
   function room(){
@@ -218,23 +223,27 @@ export default function Home(){
   const scene=dialogues.find(d=>d.id===e.id)||recommend(p,now);
   const position=all.indexOf(e);
   const following=all[position+1];
-  return <main>
-    <header className="top">
-      <button className="brand" onClick={()=>{setGames(false);setPractice(false);setQueue([]);setTab("Today");goTop()}}><i/>Kāikǒu <span lang="zh-Hans">开口</span></button>
-      <nav aria-label="HSK programs">{levels.map(l=><button key={l} aria-pressed={!games&&!practice&&level===l} onClick={()=>switchLevel(l)}>HSK {l}</button>)}</nav>
-      <div className="inline">
-        <button className="play-tab" aria-pressed={games} onClick={play}><span aria-hidden>✦</span> Games</button>
-        <button className="practice" aria-pressed={practice} onClick={room}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg>
-          Practice <b>{wordList.length}</b>
-        </button>
-        <button className="settings" onClick={openSettings} aria-label="Bookmarks and backup" title="Bookmarks and backup">
-          <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
-        </button>
-      </div>
-    </header>
+  const active:Section=games?"Games":practice||tab==="Grammar"?"Practice":tab;
+  function navigate(section:Section){
+    if(section==="Games"){play();return}
+    if(section==="Practice"){room();return}
+    if(section===active){goTop();return}
+    if(section==="Words"){words();return}
+    if(section==="Scenes"){act(recommend(p,now));return}
+    if(section==="Sentences"){
+      if(!games&&!practice)changeView(section);
+      else line(index.get(p.last[li])!);
+      return;
+    }
+    setGames(false);setPractice(false);setQueue([]);setTab(section);goTop();
+  }
+  return <div className="kaikouShell">
+    <Navigation active={active} p={p} words={wordList} now={now} navigate={navigate} play={play}
+      open={w=>w.frame?line(w):select(w,"Words")} settings={openSettings} level={switchLevel}
+      journal={()=>{showPage(0);journal.current?.showModal()}}/>
+    <main id="study" tabIndex={-1}>
     {warning&&<p role="alert">{warning}</p>}
-    {games&&ready?<Arcade now={now} memory={p.memory} log={p.log} onGarden={(id,result)=>{
+    {games&&ready?<Arcade launch={launch} now={now} memory={p.memory} log={p.log} onGarden={(id,result)=>{
       const time=Date.now();
       setP(old=>{
         const updated={...old,log:gardenLog(old.log,id,result,time)};
@@ -258,12 +267,11 @@ export default function Home(){
       </div>
     </div>}
     {!ready?<p className="loading">Opening your books…</p>:<>
-      {!practice&&<nav className="study-tabs" aria-label="Study activities">{(["Today","Sentences","Scenes","Reading","Listening","Think","City","Fun"] as const).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}><Ink name={t}/>{t==="Sentences"?"Patterns":t}</button>)}</nav>}
-      {!daily&&issue}
+      {fun&&issue}
       {lab?<Listening key={tab+level} p={p} update={setP} study={()=>words()} think={tab==="Think"}/>:fun?null:acting?<Studio key={session} d={scene} p={p} open={act} book={()=>line(scene.id==="1-271"?grammar[0][4]:scene.entry)} finish={(branch,clean,text)=>{
         const when=Date.now(),id=scene.id;
         setP(old=>learn({...old,marks:{...old.marks,[id]:rate(old.marks[id],clean,when,text,0)},log:{...old.log,["talk-"+id+"-"+branch]:when}},when,{id,skill:"speaking",source:"Scene",result:clean?"clear":"hint"}));setNow(when);
-      }}/>:city?<City p={p} update={setP} study={()=>words()} play={play}/>:daily?<Today issue={issue} reading={()=>changeView("Reading")} act={act} line={line} journal={()=>{showPage(0);journal.current?.showModal()}} city={()=>changeView("City")} key={level} p={p} update={setP} now={now} words={()=>words()}/>:reading?<Reading support={guidance(p.memory,level).support.includes("reading")} marks={p.marks} key={level} level={level} stamps={p.stamps} saved={p.savedWords}
+      }}/>:city?<City p={p} update={setP} study={()=>words()} play={play}/>:daily?<Today grow={play} issue={issue} reading={()=>changeView("Reading")} act={act} line={line} journal={()=>{showPage(0);journal.current?.showModal()}} city={()=>changeView("City")} key={level} p={p} update={setP} now={now} words={()=>words()}/>:reading?<Reading support={guidance(p.memory,level).support.includes("reading")} marks={p.marks} key={level} level={level} stamps={p.stamps} saved={p.savedWords}
         toggle={key=>setP(old=>({...old,savedWords:old.savedWords.includes(key)?old.savedWords.filter(k=>k!==key):[key,...old.savedWords]}))}
         onWin={(id,n,checks)=>{
           const when=Date.now();
@@ -327,6 +335,7 @@ export default function Home(){
             <button disabled={(page+1)*chunk>=matches.length} aria-label="Next page" onClick={()=>setSlice(page+1)}>→</button></div>}
         </aside>
       </div></>}
+      {(reading||acting)&&issue}
     </>}
     </>}
     <dialog ref={journal} aria-label="Spoken sentences" onClose={()=>showPage(-1)}>
@@ -357,7 +366,7 @@ export default function Home(){
       <p role="status">{notice}</p>
       <small>Private study copy · LingLing Mandarin books 1–5. Book numbers include split readings. Sentence pinyin is generated. Word and syllable recordings by Yue Tan and Chen Wang via <a href="https://github.com/hugolpz/audio-cmn">audio-cmn</a> (CC BY-SA). Neutral le, de, me and ne from <a href="https://www.chinese-lessons.com/sounds/Mandarin_sounds.zip">Chinese Lessons</a> (<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/us/">CC BY-NC-ND 3.0 US</a>). Other audio uses local synthesis or a device voice. Additional definitions adapted from <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a> via MDBG (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</small>
     </dialog>
-  </main>;
+  </main></div>;
 }
 function Saved({entry,mark,open}:{entry:Entry;mark:Mark;open:()=>void}){
   if(!mark.saved)return null;

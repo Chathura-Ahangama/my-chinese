@@ -13,6 +13,19 @@ assert.deepEqual(books.map(w=>w.length),[501,766,962,1005,1066]);
 assert.deepEqual(books.map(rows=>rows.flatMap(w=>w.examples).length),[534,863,1085,1123,1222]);
 const entries=books.flat();
 {
+ const {activity}=require("../app/activity.ts");
+ const noon=new Date(2027,0,2,12).getTime();
+ const log={"learn-2026-12-31":1,"review-2027-1-1":2,"read-2027-1-1":3,"bloom-1-4":4};
+ assert.equal(activity({},noon).streak,0);
+ const a=activity(log,noon);
+ assert.deepEqual(a.week.map(d=>d.count),[0,0,0,0,1,2,0]);
+ assert.equal(a.days,2);
+ assert.equal(a.streak,2);
+ assert.equal(activity({...log,"read-2027-1-2":5},noon).streak,3);
+ assert.equal(activity(log,new Date(2027,0,3,1).getTime()).streak,0);
+ console.log("PASS study streak, week, new year and daily activity scope");
+}
+{
  const {compact,plain,pieces,validLine,validReview,localCheck,gardenStatus,gardenLog,chooseFocus,pickFromLine,searchBank}=require("../app/garden.ts");
  for(const w of entries)for(const [raw] of w.examples){
    const line=plain(raw);

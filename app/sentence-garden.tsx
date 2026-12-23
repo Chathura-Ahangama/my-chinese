@@ -12,7 +12,7 @@ import {
 import "./garden.css";
 
 type Collection={pool:Entry[];log:Scores};
-type Props=Collection&{scope:number;record:(id:string,result:GardenResult)=>void;exit:()=>void};
+type Props=Collection&{focusWord?:Entry;scope:number;record:(id:string,result:GardenResult)=>void;exit:()=>void};
 type Bloom={word:Entry;review:Review;assisted:boolean};
 type Feedback={review:Review;line:string;word:Entry;source:string};
 const up=()=>window.scrollTo({top:0,behavior:"instant"});
@@ -305,9 +305,9 @@ function Rebuild({bloom,close}:{bloom:Bloom;close:()=>void}){
  </div>
 }
 
-export function Garden({pool,scope,log,record,exit}:Props){
+export function Garden({pool,scope,log,record,exit,focusWord}:Props){
  const inScope=pool.filter(w=>!scope||w.level===scope);
- const [word,deal]=useState(()=>chooseFocus(inScope,log,Date.now(),new Set())!);
+ const [word,deal]=useState(()=>focusWord??chooseFocus(inScope,log,Date.now(),new Set())!);
  const [blooms,grow]=useState<Bloom[]>([]);
  const [phase,move]=useState<"play"|"success"|"recap">("play");
  const [online,toggle]=useState(()=>{

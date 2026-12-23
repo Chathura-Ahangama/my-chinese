@@ -1,0 +1,66 @@
+/* Preserve the artwork and the meaning of answer colours in low light. */
+:root.moon{
+ color-scheme:dark;
+ --ink:#f5efdd;--paper:#122f40;--bg:#091e2c;--edge:#2d4b5b;--soft:#b9ced4;--cue:#1b3d4f;
+ --red:#ffa384;--green:#88dec4;--rose:#53362f;--mint:#174b49;--shadow:0 5px 20px #040f1920
+}
+.moon body{background:radial-gradient(ellipse at 70% 0,#12344a,transparent 60%),var(--bg)}
+.moon .rail{background:linear-gradient(#0d2839,#0d2534);border-right:1px solid #284352}
+.moon :focus-visible{outline-color:#ffcf8c}
+.moon :is(.secondary,.toggles button,.examples button,.tools button,.earModes button,.earTask,.earLab details,.earLab select,.sceneBar select,.lookup,.mailLine,.memoryPref select,.gardenModel .hear button,.coachPuzzle button[lang],.dailyRoad button,.packChoices button){border-color:var(--edge)}
+.moon input:not([type=checkbox],[type=file]),.moon textarea,.moon select,.moon .gardenDesk textarea{background:#0c2433;color:var(--ink);border-color:var(--edge)}
+.moon :is(input,textarea)::placeholder{color:#a7c1ce}
+.moon .finderInput input[type=search]{background:none}
+.moon button:where(:not([class]),.secondary,.quiet,.entry,.link):not(:disabled):hover,.moon .import:hover{background-color:var(--cue);color:var(--ink)}
+.moon .primary,.moon .num,.moon .controls .primary{color:#fff5e6}
+.moon .primary{background:#b7412e;box-shadow:0 3px #822916}
+.moon .primary:not(:disabled):hover{background:#c44b32}
+.moon .entry .num{color:var(--ink)}
+.moon .entry[aria-current=true] .num,.moon .steps button[aria-current=step] b{background:#af432d}
+.moon .navStreak:not(.brand){background:#492e25;border-color:#754735;color:#ffca90}
+.moon .studyBar nav button[aria-pressed=true],.moon .allLinks button[aria-current=page],.moon .levels .next{background:#ffdb9f;color:#212f3a}
+.moon .foundRows>div[data-active=true],.moon .foundRows>div>button:hover{background:var(--mint)}
+.moon :is(.translation,.routeBox h2,.routeBox h2 small,.packIndex,.issueStrip small,.issueActions label,.dailyCoach small,.dailyCoach summary,.foxStatus small,.cityStops small,.memoryBook small){color:var(--soft)}
+.moon .routeBox h2 b{color:var(--ink)}
+.moon .meter,.moon .railDaily,.moon .wick{background:#2f4d5e}
+.moon .dailyTasks button:disabled,.moon .dailyTasks button:disabled i{background:var(--cue);color:var(--soft)}
+.moon .dailyTasks button:not(.taskMain):not(:disabled):hover{background:var(--cue)}
+.moon .dailyTasks button:last-child i{color:#ffe09c;background:#553e28}
+.moon .dailyTasks .taskMain,.moon .taskMain small{color:#fff5dd}
+.moon .dailyTasks .taskMain i{background:#fff2e42c}
+.moon .dailyTasks .taskMain:not(:disabled):hover{background:linear-gradient(110deg,#ac3320,#c44424)}
+.moon .issueStrip,.moon .dailyCoach,.moon .funGrid article:not(.phraseCard,.cinema),.moon .earTask,.moon .coachBubble{background:var(--paper);border-color:var(--edge);box-shadow:none}
+.moon :is(.dailySeal b,.dailyCoach .eyebrow,.funGrid .eyebrow,.earModes small,.score,.earned,.mailList small,.arcadePick small){color:#ffbf84}
+.moon .dailySeal{border-color:var(--edge)}
+.moon :is(.packRoom,.packLaunch button,.tilePairs button,.dailyRoad button,.packChoices button,.memoryPlan,.contrastNote,.coachBubble,.earChoices button,.mailList button,.mailLine.clue,.issueQuiz,.packPreview div,.packStrip>div>div,.funComic>div,.gardenFilters button,.gardenWords button,.gardenPages button,.cityStops button,.analysis){background:var(--cue);color:var(--ink);border-color:var(--edge);box-shadow:none}
+.moon :is(.packLaunch button:first-child,.tools button.secondary,.pocket .saveWord,.shelfBar button[aria-pressed=true],.cityStops .lit,.tools button[aria-pressed=true],.gardenFilters button[aria-pressed=true],.gardenBank .row button[aria-pressed=true]){background:#19645e;color:#f1fff7}
+.moon .packRoom{background:var(--paper)}
+.moon .packStrip>div>.familiar,.moon .packRoom .containsMatch{background:var(--mint)}
+.moon .packStrip.current>div>div,.moon .cityStops .openStop{background:var(--rose);border-color:#d68d62}
+.moon .cityStops button span{background:#345468}
+.moon .funGrid .phraseCard,.moon .dailyDialog .sealed,.moon .memoryBand,.moon .cityInvite,.moon .hero-copy,.moon .river .dayLog{color:#fff5d8}
+.moon .issue .phraseCard button.glyph:hover,.moon .cinema button.glyph:hover,.moon .partner .actions button:hover,.moon .talkInvite,.moon .talkInvite small,.moon .talkInvite:hover:not(:disabled){color:var(--ink);background:var(--cue)}
+.moon .partner .actions button{color:var(--ink)}
+.moon .waveBadge{background:#1a655d}
+.moon :is(.analysis small,.gardenWords small,.takeNotes small){color:var(--soft)}
+.moon :is(.mailLine .marked,.mailLine button[aria-expanded=true],.stamp){color:#183342}
+.moon .mailList button[aria-pressed=true]{background:var(--paper);border-color:#edb57d}
+.moon .coachOrder{color:var(--green)}
+.moon .calendarBook button[aria-pressed=true]{color:#0c2736;background:#ffd893}
+.moon .dayChecks .done{color:var(--green)}
+.moon .board,.moon .garden{--game-error-bg:#562a37;--game-error:#ffb0af}
+.moon :is(.triples button,.options button,.tone-buttons button,.syllables [aria-current=step]){background:var(--cue);color:var(--ink);border-color:#345566;box-shadow:0 3px #0d202a}
+.moon :is(.triples button:disabled,.options .right,.pairs .flip-card.solved){background:var(--mint);color:var(--green)}
+.moon .triples button[aria-pressed=true]:not(:disabled){background:#ffda9f;color:#1b3544}
+.moon .options button[data-outcome=wrong]{background:var(--game-error-bg);color:var(--game-error)}
+.moon .nightReceipt .incorrect{background:#ffd8d6}
+.moon .arcade .need,.moon .passport{background:#172f3f;border-color:#b78f68}
+.moon .arcade .need p,.moon .passport strong,.moon .passport p{color:#ffdea4}
+.moon .launch{color:#ffbb9e}
+.moon .launch:not(:disabled):hover{background:#713c30}
+.moon .gardenWords span{color:var(--red)}
+.moon .gardenCorrection{color:#ffdda9;background:#453527}
+.moon .gardenCorrection>small{color:inherit}
+.moon .gardenModel>p:last-child{color:var(--green);background:var(--mint)}
+.moon .earChoices .yes:disabled{background:var(--mint);color:var(--green)}.moon .earChoices .no:disabled{background:#552839;color:#ffbbb9}
+.moon .earLab header small,.moon .earLab header b{color:#ffda92}

@@ -1,3 +1,4 @@
+import {RadioArt} from "./radio-art";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {books,learn,type Progress} from "./study";
 import {distinct,gloss,shuffled,soundText,studied} from "./deck";
@@ -66,7 +67,7 @@ export function Listening({p,update,think,study}:Props){
    set({...round,score,cards,step:round.step+1});pick("");reveal(false);
  }
  return <section className="earLab">
- {!round?<><header><small>{think?"小林的小店  /  NIGHT MARKET":"听力  /  LISTENING"}</small>
+ {!round?<><header><RadioArt market={!!think}/><small>{think?"小林的小店  /  NIGHT MARKET":"听力  /  LISTENING"}</small>
  <h1>{think?"Think in Mandarin":"Listen first"}</h1>
  <p>{think?"See it, say it, serve it. Point to the fruit or hold up the number with your fingers. Try the whole phrase before looking for words.":"Six short listens or fewer. Missed sounds come back after a pause. Replay at either speed, then try the line yourself."}</p>
  <b>{think?["One item","One or two","Mixed orders"][stage]+" · "+(stage<2?"5 of 6 unlocks the next counter":"All counters open"):count+" studied words · all HSK levels"}</b></header>
@@ -86,7 +87,7 @@ export function Listening({p,update,think,study}:Props){
  <div className="earWave" aria-hidden>{[10,23,46,26,16,38,64,33,16,42,25,10].map((n,i)=><i key={i} style={{height:n}}/>)}</div>
  <Hear text={card.text} py={card.py} auto label={serve?"听":"Listen"}/> <Hear text={card.text} py={card.py} slow label={serve?"慢一点":"Slow"}/></>}
  {(!order||show)&&<div className={"earChoices"+(serve?" pics":"")}>{card.options.map(s=><button key={s} disabled={!!guess} className={!guess?"":s===card.answer?"yes":guess===s?"no":""} onClick={()=>answer(s,Date.now())}>{s}</button>)}</div>}
- {guess&&<div className="earCheck" role="status"><b>{guess===card.answer?think?"✓ 对了！":"✓ Got it":think?"再听一次":"Listen once more"}</b>
+ {guess&&<div className="earCheck" data-outcome={guess===card.answer?"right":"wrong"} role="status"><b>{guess===card.answer?think?"✓ 对了！":"✓ Got it":think?"再听一次":"Listen once more"}</b>
  <Chant small text={card.text} show/>{card.meaning&&<p>{card.meaning}</p>}
  <Hear text={card.text} py={card.py} auto={order||guess!==card.answer} label={think?"听":"Replay"}/> <button className="primary" onClick={next}>{think?"继续":"Continue"} →</button>
  <details><summary>{think?"跟我说":"Try it aloud · optional pronunciation check"}</summary><Recorder target={card.text} py={card.py}/></details></div>}

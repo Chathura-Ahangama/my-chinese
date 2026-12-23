@@ -14,5 +14,8 @@ export const metadata: Metadata = {
   }
 };
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{__html:`try{if(localStorage.getItem("kaikou.appearance")==="moon")document.documentElement.classList.add("moon")}catch{}`}}/></head>
+    <body>{children}</body>
+  </html>;
 }

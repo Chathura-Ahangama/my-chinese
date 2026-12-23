@@ -10,7 +10,7 @@ import {Recall} from "./recall";
 import {priority} from "./deck";
 import {Hear,Glyphs} from "./voice";
 
-type Props={onGarden:(id:string,result:GardenResult)=>void;now:number;log:Scores;memory:Memory;remember:(a:Attempt)=>void;marks:Record<string,Mark>;stars:Scores;onWin:(key:string,n:number)=>void;onStudy:(level?:number)=>void};
+type Props={launch?:Mode|"garden"|Entry;onGarden:(id:string,result:GardenResult)=>void;now:number;log:Scores;memory:Memory;remember:(a:Attempt)=>void;marks:Record<string,Mark>;stars:Scores;onWin:(key:string,n:number)=>void;onStudy:(level?:number)=>void};
 type BoardProps={round:Deal;remember:(a:Attempt)=>void;onDone:(misses:number)=>void};
 const columnNames=["Characters","Pinyin","Meaning"];
 
@@ -40,10 +40,10 @@ function Painting({mode}:{mode:Mode}){
   </svg>
 }
 
-export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory,onGarden}:Props){
-  const [garden,setGarden]=useState(false);
+export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory,onGarden}:Props){
+  const [garden,setGarden]=useState(launch==="garden"||typeof launch==="object");
   const [scope,setScope]=useState(0);
-  const [round,setRound]=useState<Deal>();
+
   const [turn,setTurn]=useState(0);
   const [win,setWin]=useState<{points:number;errors:number}>();
   const [pages,page]=useState<Partial<Record<Mode,number>>>({});
@@ -57,16 +57,25 @@ export function Arcade({now,marks,log,remember,stars,onWin,onStudy,memory,onGard
   const ids=new Set(compatible.map(w=>w.id));
   const found=needs(memory,scope||5).find(g=>training[g.skill]&&ids.has(g.id)&&(!g.recovering||now-g.last.at>=600000));
   const suggested=modes.find(m=>found&&m.id===training[found.skill]);
-  function start(id:Mode,l:number,target=""){
+  function makeDeal(id:Mode,l:number,target=""){
     const match:Record<Mode,Skill[]>={tone:["tone"],spark:["sound","tone","listening"],echo:["listening"],tray:["listening"],rain:["meaning"],rush:["meaning"],link:["sound","meaning"],flip:["meaning","sound"]};
     const gaps=focusMap(memory,scope||5,match[id]);
     const adapt=gaps.size>0||["spark","tray","rain"].includes(id);
     const focus=adapt?priority(compatible.filter((w,i)=>l<5||i>=3||gaps.has(w.id)),log,marks,now)
       .sort((a,b)=>Number(b.id===target)-Number(a.id===target)||(gaps.get(b.id)?.weight||0)-(gaps.get(a.id)?.weight||0)):[];
-    saveWave(undefined);setRound(deal(adapt||l>=5?compatible:pool,id,l,focus));setTurn(t=>t+1);setWin(undefined);window.scrollTo(0,0);
+    return deal(adapt||l>=5?compatible:pool,id,l,focus);
+  }
+  const [round,setRound]=useState<Deal|undefined>(()=>{
+    if(!launch||typeof launch==="object"||launch==="garden"||available<2)return;
+    let level=0;
+    while(stars[launch+"-"+level])level++;
+    return makeDeal(launch,Math.min(level,capacity(available)));
+  });
+  function start(id:Mode,l:number,target=""){
+    saveWave(undefined);setRound(makeDeal(id,l,target));setTurn(t=>t+1);setWin(undefined);window.scrollTo(0,0);
   }
   function exit(){setRound(undefined);setWin(undefined);window.scrollTo(0,0)}
-  if(garden)return <Garden pool={studied(books,marks,0).sort((a,b)=>marks[b.id].at-marks[a.id].at)} scope={scope} log={log} record={onGarden} exit={()=>{setGarden(false);window.scrollTo(0,0)}}/>;
+  if(garden)return <Garden focusWord={turn===0&&typeof launch==="object"?launch:undefined} pool={studied(books,marks,0).sort((a,b)=>marks[b.id].at-marks[a.id].at)} scope={scope} log={log} record={onGarden} exit={()=>{setGarden(false);setTurn(t=>t+1);window.scrollTo(0,0)}}/>;
   if(!round)return <section className="arcade">
     <div className="hero theme0"><div className="sky"/><div className="hero-copy"><div className="eyebrow">Games · {total} stars</div><h1>Night arcade</h1>
       <p>Nine games built around your studied words. Grow sentences in the garden or collect stars at the eight booths.</p></div></div>

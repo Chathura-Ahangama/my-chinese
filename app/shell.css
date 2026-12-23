@@ -1,0 +1,136 @@
+/* Shared navigation, finder and progress sheet */
+:root{--rail:clamp(216px,17.2vw,262px);--gutter:clamp(22px,3vw,56px);--bg:#f6f3ec;--paper:#fffdf8;--edge:#e5dfd2;--soft:#596970;--cue:#f2eee6;--shadow:0 2px 3px #36210e05,0 9px 24px #3e291004}
+html{scroll-padding-bottom:24px}
+body{background:radial-gradient(ellipse at 50% 0,#fffdf8,transparent 70%),var(--bg);min-height:100dvh}
+body:has(dialog[open]){overflow:hidden}
+.kaikouShell{margin-left:var(--rail)}
+.kaikouShell main,.studyBar{width:100%;max-width:1280px;margin:0 auto;padding-inline:var(--gutter)}
+#study:focus{outline:0}
+.skipStudy{position:fixed;top:-80px;z-index:50;padding:12px;color:var(--paper);background:var(--ink)}
+.skipStudy:focus{top:12px}
+.rail{position:fixed;z-index:12;left:0;top:0;bottom:0;width:var(--rail);overflow:auto;scrollbar-width:thin;scrollbar-color:#d1aa7455 transparent;background:linear-gradient(175deg,#0f3041,#102d3a 54%,#163b4e);color:#e9ece7;display:flex;flex-direction:column;padding:0 15px}
+.rail .brand,.rail .brand:hover:not(:disabled){padding:0 10px;min-height:87px;justify-content:start;color:#fff4da;gap:10px;font:650 27px "Segoe UI",system-ui,sans-serif;background:none!important;border-bottom:1px solid #fdedce25;border-radius:0}
+.rail .brand i{filter:brightness(0) saturate(100%) invert(76%) sepia(74%) saturate(392%) hue-rotate(328deg) brightness(101%);width:31px}
+.rail .brand span{font-size:13px;color:#ffce87;letter-spacing:.05em}
+.navGroup>div,.finderLabel{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.rail .navGroup>div{margin:clamp(14px,2.5vh,28px) 14px 7px;color:#9ab5bd}
+.rail .navGroup button,.navJournal{justify-content:flex-start;gap:13px;width:100%;padding:8px 14px;min-height:clamp(39px,5.1vh,50px);margin-bottom:2px;color:#e1ebec;font-weight:500;font-size:15px;box-shadow:none;border:0;border-radius:12px;background:none}
+.rail .navGroup small{margin-left:auto;color:#a1b9c0;font-size:12px;letter-spacing:.07em}
+.rail .navGroup .practice small{background:#ffffff14;padding:2px 7px;border-radius:10px;letter-spacing:0;color:#ffdc9f}
+.rail button:not(:disabled):hover{background:#ffffff11;color:white}
+.rail .navGroup button[aria-current=page]{color:#ffe0ab;background:linear-gradient(100deg,#f8c98530,#f9bd7814);font-weight:650;box-shadow:inset 3px 0 #ffbb70}
+.rail .navGroup [aria-current=page] small{color:#ffcf92}
+.rail button:focus-visible{outline-color:#ffda93}
+.railBase{margin-top:auto;padding-top:18px}
+.rail .navJournal{color:#ffcf86;border-top:1px solid #ffffff24;border-radius:0;min-height:50px}
+.navJournal svg:last-child{margin-left:auto;width:16px}
+.railPainting{margin:0 -15px;height:clamp(76px,16vh,196px);background:linear-gradient(180deg,#163b4e,transparent 54%),url(/lanterns.svg) 78% 70%/cover;mask-image:linear-gradient(transparent,black 40%)}
+.studyBar{display:flex;align-items:center;gap:10px;min-height:87px}
+.studyBar .brand,.studyBar select,.dock{display:none}
+.studyBar nav{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:30px;background:var(--paper)}
+.studyBar nav button{padding:6px clamp(9px,1vw,18px);min-height:34px;border-radius:30px;font-size:13px;color:var(--soft)}
+.studyBar nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.studyBar>button:not(.brand){padding:8px;min-width:40px;border-radius:50%;background:var(--paper);border:1px solid var(--edge);color:var(--ink)}
+.studyBar>button:not(.brand):hover{border-color:#b1bdb7;background:var(--cue)}
+.studyBar .navSearch:not(.brand){margin-left:auto;justify-content:flex-start;border-radius:24px;padding-inline:14px 10px;color:var(--soft);min-width:clamp(186px,18vw,310px);font-weight:400}
+.studyBar kbd{margin-left:auto;line-height:20px;font:500 11px "Segoe UI",sans-serif;padding:3px 6px;background:var(--cue);border-radius:6px}
+.studyBar .navStreak:not(.brand){color:#a7421c;background:#ffead4;border-color:#f4d7b7;gap:5px;border-radius:22px;padding:7px 14px;font-weight:700}
+.navStreak svg{color:#d64b1e;fill:#ffca75}
+.studyBar .navSettings span{display:none}
+.navigateSheet{width:min(580px,95vw);max-width:95vw;padding:0;max-height:90dvh;border:1px solid var(--edge)}
+dialog[open]{animation:appear .18s ease-out}
+dialog::backdrop{background:#061c2dcc;backdrop-filter:blur(5px)}
+.sheetInterior{padding:20px 24px 23px}
+.sheetInterior>.row{margin-bottom:16px}
+.sheetInterior>.row>button{background:var(--cue);border-radius:50%;padding:10px}
+.allLinks .navGroup{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.allLinks .navGroup>div{grid-column:1/-1;margin:9px 0 2px;color:var(--soft)}
+.allLinks button,.sheetEnd button{background:var(--cue);border-radius:12px;color:var(--ink);margin:0;padding:12px;justify-content:start;min-height:48px;border:none}
+.allLinks button[aria-current=page]{background:var(--ink);color:var(--paper)}
+.allLinks small{margin-left:auto;color:inherit;opacity:.74}
+.sheetEnd{display:grid;gap:7px;margin-top:18px}
+.sheetEnd button{background:none;color:var(--green);border:1px solid var(--edge)}
+.finderInput{display:flex;align-items:center;gap:10px;padding:0 15px;background:var(--cue);border-radius:14px;color:var(--soft)}
+.finderInput:focus-within{outline:2px solid var(--green)}
+.finderInput input[type=search]{background:none;border:none;color:var(--ink);padding:14px 0;margin:0;font-size:16px;outline:none}
+.finderLabel,.finderFoot{display:block;color:var(--soft);margin-top:18px}
+.foundRows{margin-top:7px;max-height:min(47dvh,450px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.foundRows>div{display:flex;align-items:center;border-radius:12px;padding-right:10px;border-bottom:1px solid var(--edge)}
+.foundRows>div[data-active=true]{background:var(--mint)}
+.foundRows>div>button{flex:1;justify-content:start;text-align:left;min-width:0;gap:12px;padding:11px;outline-offset:-3px}
+.foundRows button span{min-width:0;overflow-wrap:anywhere}
+.foundRows b[lang]{font-size:20px}
+.foundRows small{display:block;font-weight:400}
+.foundRows svg{color:var(--green);flex:none}
+.foundRows .hear button{border-radius:22px;font-size:0;gap:0;min-height:39px;padding:10px}
+.foundRows .hear .sound-error{max-width:115px}
+.finderKnown{color:var(--green);margin-left:auto}
+.weekSky{background:linear-gradient(150deg,#183d4e,#092636);color:#fff7da;border-radius:16px;padding:20px}
+.weekSky>div{display:flex;align-items:center;justify-content:space-between}
+.weekSky b{font:22px var(--serif)}
+.weekDays{text-align:center;margin:16px 0}
+.weekDays>div,.weekSky p,.weekSky span{font-size:13px}
+.dayLantern{display:grid;place-items:center;height:44px;color:#96aeb4}
+.dayLantern svg{width:30px;height:32px}
+.dayLantern.light1{color:#ffc876;filter:drop-shadow(0 0 4px #ff944e)}
+.dayLantern.light2{color:#ffda7a;fill:#b45522;filter:drop-shadow(0 0 6px #ff963f)}
+.dayLantern.light3{color:#fff3af;fill:#ff7a33;filter:drop-shadow(0 0 11px #ffb146)}
+.weekSky p{color:#c4dadb}
+.journeyStats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}
+.journeyStats button{background:var(--cue);display:grid;grid-template-columns:auto 1fr;text-align:left;gap:1px 14px;padding:12px;font-size:13px;font-weight:500}
+.journeyStats svg{grid-row:span 2;color:var(--green);width:24px;height:24px}
+.journeyStats strong{font:26px var(--serif)}
+.sheetInterior h3{font:22px var(--serif);margin:22px 0 12px}
+.shelfMeter{display:grid;align-items:center;grid-template-columns:45px 1fr 80px;font-size:14px;gap:10px;margin-top:10px}
+.shelfMeter .meter{margin:0}.shelfMeter .meter>div{background:var(--green)}.shelfMeter small{text-align:right}
+@media(min-width:1051px) and (max-height:790px){
+ .rail .brand{min-height:68px}.rail .navGroup>div{margin-top:12px}
+ .rail .navGroup button{min-height:36px;padding-block:7px}.railBase{padding-top:8px}
+ .railPainting{height:75px}
+}
+@media(max-width:1050px){
+ :root{--rail:0px;--gutter:18px;--dock:calc(65px + env(safe-area-inset-bottom))}
+ .rail,.studyBar .navSettings{display:none}
+ .studyBar .brand{display:flex;padding:0 5px 0 0;font-size:25px}
+ .studyBar .brand i{width:29px}
+ .studyBar .brand span{display:none}
+ .studyBar,.kaikouShell main{max-width:970px}
+ .studyBar{min-height:74px;gap:7px}
+ .studyBar nav{gap:0}
+ .studyBar nav button{padding:5px 8px}
+ .dock{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:14;justify-content:space-evenly;background:var(--paper);border-top:1px solid var(--edge);padding:4px 6px env(safe-area-inset-bottom);box-shadow:0 -4px 20px #26302609}
+ .dock button{flex-direction:column;gap:4px;min-height:57px;padding:3px 0;flex:1;max-width:130px;font-size:12px;border:none;background:none;position:relative;color:var(--soft)}
+ .dock button[aria-current=page]{color:var(--red);background:var(--rose);border-radius:14px}
+ .dock svg{height:21px;width:21px}
+ .dock small{display:none}
+ .kaikouShell main{padding-bottom:calc(var(--dock) + 20px)}
+ html{scroll-padding-bottom:calc(var(--dock) + 12px)}
+ .kaikouShell:has(:is(textarea,input[type=search],input[type=text]):focus) .dock{display:none}
+}
+@media(max-width:850px){
+ .studyBar nav{display:none}
+ .studyBar select{display:block;width:auto;font-size:14px;font-weight:600;color:var(--green);background:var(--paper);padding:9px;margin:0;border:1px solid var(--edge);border-radius:19px}
+ .studyBar,.kaikouShell main{max-width:780px}
+}
+@media(max-width:590px){
+ :root{--gutter:12px}
+ .studyBar{min-height:65px;gap:4px}
+ .studyBar .brand{font-size:22px;gap:6px}
+ .studyBar .brand i{width:25px}
+ .studyBar .navSearch:not(.brand),.studyBar .navTheme:not(.brand){min-width:38px;justify-content:center;padding:7px;border:0;background:none}
+ .studyBar .navSearch span,.studyBar kbd{display:none}
+ .studyBar .navStreak:not(.brand){min-width:38px;padding-inline:9px;font-size:13px}
+ .studyBar select{padding:8px 5px;font-size:13px}
+ .sheetInterior{padding:16px}.allLinks button{padding:9px;font-size:14px}
+ .weekSky{padding:15px}.weekSky b{font-size:19px}
+ .weekDays>div{font-size:11px}
+ .journeyStats button{gap:0 8px;padding:10px;font-size:12px}
+ .journeyStats svg{width:19px}
+ .foundRows{max-height:min(46dvh,365px)}
+ .finderFoot{font-size:12px}
+}
+@media(max-width:375px){
+ .allLinks small{display:none}.studyBar .brand{font-size:18px;gap:4px}.studyBar .brand i{width:22px}
+ .studyBar .navStreak:not(.brand){padding-inline:6px}
+ .studyBar{gap:2px}.studyBar .navTheme:not(.brand),.studyBar .navSearch:not(.brand){min-width:34px;padding-inline:4px}
+}

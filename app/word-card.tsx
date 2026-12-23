@@ -24,7 +24,7 @@ export function WordCard({entry,known,total,learn,back,skip,games}:{entry:Entry;
       <button className="primary" onClick={known?(skip||games):learn}>{known?(skip?"Next word →":"Play games →"):(skip?"Studied · next →":"Mark studied")}</button>
       {!known&&skip&&<button className="quiet" onClick={skip}>Skip</button>}
     </div>
-    <div className="word-games"><span aria-live="polite">{total===0?"Study two words to start playing.":total===1?"One more word unlocks Games.":total+" studied across your books"}</span>
+    <div className="word-games"><span aria-live="polite">{total===0?"Study a word to open Sentence garden.":total===1?"Sentence garden is ready.":total+" studied across your books"}</span>
       <button className="link" onClick={games}>Games →</button></div>
   </section>
 }
