@@ -100,7 +100,7 @@ function Round({pack,done,leave,next}:{pack:Pack;done:(n:number)=>void;leave:()=
  <div className="inline">{next&&<button className="primary" onClick={next}>{ui("Next pack →")}</button>}<button className="secondary" onClick={leave}>{ui("Done")}</button></div></>:
  <><span className="eyebrow">{test?ui("Fill the gap"):ui("Pick the phrase")}</span><h2>{test?pack.gap:phrase[0]}</h2>
  <div className={"packChoices"+(test?" gapCheck":"")}>{choices.map((x,i)=><button key={x} disabled={answer>=0} className={answer<0?"":i===right?"yes":i===answer?"no":""} onClick={()=>{pick(i);if(test)pass(i===right)}}>{x}</button>)}</div>
- {answer>=0&&<div className="packResult"><b>{good?ui("Exactly!"):ui("Try saying this one")}</b><Chant small show text={test?pack.gap.replace("＿",choices[right]):choices[right]}/><div className="inline"><Hear text={test?pack.gap.replace("＿",choices[right]):choices[right]} auto/><button className="primary" onClick={()=>{if(!test)done(score);advance()}}>{ui("Continue →")}</button></div></div>}</>}
+ {answer>=0&&<div className="packResult" data-outcome={good?"right":"wrong"}><b role="status">{good?"✓ "+ui("Exactly!"):"✕ "+ui("Try saying this one")}</b><Chant small show text={test?pack.gap.replace("＿",choices[right]):choices[right]}/><div className="inline"><Hear text={test?pack.gap.replace("＿",choices[right]):choices[right]} auto/><button className="primary" onClick={()=>{if(!test)done(score);advance()}}>{ui("Continue →")}</button></div></div>}</>}
  </div></div>;
 }
 

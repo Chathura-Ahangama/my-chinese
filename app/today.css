@@ -15,6 +15,7 @@
 .routeBox .meter{margin:0 0 8px}
 .dailyDialog .packRoom{position:relative}
 .dailyDialog .packFace{gap:15px}
+.lessonEndActions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .dailyDialog .packChoices button{font:500 17px/1.35 var(--han);overflow-wrap:anywhere}
 .dailyDialog .packFace h2{font-size:clamp(22px,3vw,33px);overflow-wrap:anywhere}
 .dailyDialog .packFace details{max-width:100%;cursor:pointer}

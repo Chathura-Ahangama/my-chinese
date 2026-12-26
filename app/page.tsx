@@ -9,11 +9,13 @@ import {focusMap,guidance} from "./memory";
 import { learn, books, districts, Entry, find, index, initial, Mark, parseProgress, Progress, rate, recognized, status, titles } from "./study";
 import { Chant, Hear } from "./voice";
 import { WordCard } from "./word-card";
+import { Handwriting } from "./handwriting";
 import {gardenLog} from "./garden";
 import { Arcade } from "./arcade";
 import { combine, studied } from "./deck";
 import {DailyIssue} from "./daily-issue";
 import {dayKey} from "./course";
+import {nextStudyChange} from "./activity";
 import {Reading} from "./reading";
 import "./arcade.css";
 import "./reading.css";
@@ -35,6 +37,7 @@ import "./views.css";
 import "./moon.css";
 import "./evening.css";
 import "./immersion.css";
+import "./handwriting.css";
 
 const key="kaikou.progress.v1";
 const levels=[1,2,3,4,5];
@@ -85,12 +88,23 @@ export default function Home(){
       setReady(true);setNow(Date.now());
     };
     const id=window.setTimeout(start,0);
-    function tick(){if(!document.hidden)setNow(Date.now())}
-    const clock=window.setInterval(tick,30000);
-    document.addEventListener("visibilitychange",tick);
     window.speechSynthesis?.getVoices();
-    return ()=>{clearTimeout(id);clearInterval(clock);document.removeEventListener("visibilitychange",tick)};
+    return ()=>clearTimeout(id);
   },[]);
+  useEffect(()=>{
+    if(!ready)return;
+    let clock:number|undefined;
+    function wake(){
+      clearTimeout(clock);
+      if(!document.hidden)setNow(Date.now());
+    }
+    if(!document.hidden){
+      const dueAt=nextStudyChange(p,now);
+      clock=window.setTimeout(wake,Math.max(0,dueAt-Date.now())+50);
+    }
+    document.addEventListener("visibilitychange",wake);
+    return ()=>{clearTimeout(clock);document.removeEventListener("visibilitychange",wake)};
+  },[p,now,ready]);
   useEffect(()=>{
     if(!ready||!canSave.current)return;
     try{localStorage.setItem(key,JSON.stringify(p))}
@@ -108,13 +122,16 @@ export default function Home(){
   const savedRules=grammar.flat().filter(w=>p.marks[w.id]);
   const lanterns=[...wordList,...savedRules].filter(w=>p.marks[w.id].spoken).sort((a,b)=>p.marks[b.id].at-p.marks[a.id].at);
   const today=lanterns.filter(w=>new Date(p.marks[w.id].at).toDateString()===new Date(now).toDateString()).length;
-  const gaps=focusMap(p.memory);
-  const sorted=[...(tab==="Grammar"?savedRules:wordList)].sort((a,b)=>Number(p.marks[b.id].due<=now)-Number(p.marks[a.id].due<=now)||(gaps.get(b.id)?.weight||0)-(gaps.get(a.id)?.weight||0)||p.marks[a.id].due-p.marks[b.id].due);
-  const pool=sorted.filter(w=>!book||w.level===book);
+  const pool=practice?(tab==="Grammar"?savedRules:wordList).filter(w=>!book||w.level===book):[];
+  if(pool.length){
+    const gaps=focusMap(p.memory);
+    pool.sort((a,b)=>Number(p.marks[b.id].due<=now)-Number(p.marks[a.id].due<=now)||
+      (gaps.get(b.id)?.weight||0)-(gaps.get(a.id)?.weight||0)||p.marks[a.id].due-p.marks[b.id].due);
+  }
   const patterns=!practice&&!games&&tab==="Sentences";
   const list=practice?pool:patterns?shelves[li]:all;
   const matches=patterns?searchLines(list,filter):find(list,filter);
-  const due=matches.filter(w=>p.marks[w.id]?.due<=now);
+  const due=home?matches.filter(w=>p.marks[w.id]?.due<=now):[];
   const chunk=6;
   const page=Math.min(Math.max(0,Math.ceil(matches.length/chunk)-1),slice);
   const shown=matches.slice(page*chunk,page*chunk+chunk);
@@ -163,7 +180,7 @@ export default function Home(){
     setPractice(true);setTab("Words");setQueue([]);setSlice(0);setFilter("");setBook(0);setNow(Date.now());goTop();
   }
   function add(ids:string[]){
-    const when=now;
+    const when=Date.now();
     setP(prev=>{
       const marks={...prev.marks};
       ids.forEach(id=>{marks[id]??=recognized(when)});
@@ -307,6 +324,7 @@ export default function Home(){
                 <div className="actions">
                   {due.length>0&&<button className="primary" onClick={()=>start(due.slice(0,5))}>{ui("Review due ·")} {Math.min(due.length,5)} →</button>}
                   {!!matches.length&&<button className={due.length?"secondary":"primary"} onClick={()=>mixed(matches)}>{book?ui("Practice this level"):ui("Mix my levels")} →</button>}
+                  <Handwriting items={matches}/>
                 </div>
                 {matches[0]&&<Saved entry={matches[0]} mark={p.marks[matches[0].id]} open={()=>select(matches[0])}/>}</>}
           </section>:!practice&&tab==="Words"?<WordCard key={e.id} entry={e} total={wordList.length} known={!!p.marks[e.id]}

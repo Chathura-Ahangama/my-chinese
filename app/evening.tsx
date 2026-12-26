@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react
 import {pinyin} from "pinyin-pro";
 import {dayKey} from "./course";
 import {type Progress,type Entry} from "./study";
-import {type Attempt} from "./memory";
+import {checkpoint,pending,resumeExam,type Checkpoint,type Marking} from "./exam-resume";
 import {compact,mixTiles,split} from "./garden";
 import {gloss,soundText} from "./deck";
 import {Hear,Recorder} from "./voice";
@@ -11,7 +11,6 @@ import {Ink} from "./river";
 import {tutor} from "./coaching";
 import {coverage,dictation,divergence,finishExam,matches,paper,prompt,validPassage,type Paper,type Passage} from "./exam";
 
-type Marking={label:string;result:"clear"|"miss"|"self"|"skip"|"hint";note:string;attempts:Attempt[]};
 type Submit=(mark:Marking)=>void;
 type Task={kind:"write";passage:Passage;entry?:Entry}|{kind:"listen";entry:Entry}|{kind:"say";line:string};
 type Props={p:Progress;update:Dispatch<SetStateAction<Progress>>;now:number;begin:()=>void};
@@ -150,10 +149,14 @@ function Say({line,submit}:{line:string;submit:Submit}){
  </>
 }
 
-function Round({sheet,complete,again,close,remaining}:{sheet:Paper;complete:(marks:Marking[])=>void;again:()=>void;close:()=>void;remaining:number}){
+function Steps({marks,total}:{marks:Marking[];total:number}){
+ return <div className="examSteps">{Array.from({length:total},(_,i)=><i key={i} data-state={marks[i]?.result||(i===marks.length?"here":"waiting")}/>)}</div>
+}
+
+function Round({sheet,initial,save,complete,again,close,remaining}:{sheet:Paper;initial:Marking[];save:(paper:Checkpoint)=>void;complete:(marks:Marking[])=>void;again:()=>void;close:()=>void;remaining:number}){
  const ui=useUI();
  const [tasks,assign]=useState(()=>tasksFor(sheet));
- const [marks,setMarks]=useState<Marking[]>([]);
+ const [marks,setMarks]=useState(initial);
  const [retry,repeat]=useState(false);
  const task=tasks[marks.length];
  const top=useRef<HTMLHeadingElement>(null);
@@ -165,7 +168,9 @@ function Round({sheet,complete,again,close,remaining}:{sheet:Paper;complete:(mar
  function submit(mark:Marking){
    const next=[...marks,mark];
    setMarks(next);
-   if(next.length===tasks.length&&!retry)complete(next);
+   if(retry)return;
+   if(next.length===tasks.length)complete(next);
+   else save({sheet,marks:next});
  }
  const missed=tasks.filter((_,i)=>marks[i]?.result==="miss");
  const score=marks.filter(m=>m.result==="clear").length;
@@ -173,7 +178,7 @@ function Round({sheet,complete,again,close,remaining}:{sheet:Paper;complete:(mar
  return <>
    <div className="examHead"><h3 tabIndex={-1} ref={top}>{retry?ui("Retry"):ui("Day-end exam")} · {task?(marks.length+1)+" / "+tasks.length:ui("Report")}</h3>
     <button onClick={close} aria-label={ui("Close exam")}>✕</button></div>
-   <div className="examSteps">{tasks.map((t,i)=><i key={i} data-state={marks[i]?.result||(i===marks.length?"here":"waiting")}/>)}</div>
+   <Steps marks={marks} total={tasks.length}/>
    {task?<section key={marks.length}>
     {task.kind==="write"?<Write passage={task.passage} entry={task.entry} submit={submit}/>:task.kind==="listen"?<Listen w={task.entry} seed={sheet.seed} submit={submit}/>:<Say line={task.line} submit={submit}/>}
    </section>:<>
@@ -195,16 +200,24 @@ export function Evening({p,update,now,begin}:Props){
  const modal=useRef<HTMLDialogElement>(null);
  const request=useRef<AbortController|null>(null);
  const [sheet,set]=useState<Paper>();
+ const [saved,remember]=useState(()=>resumeExam(p,ui));
+ const paused=saved&&pending(saved.sheet,p)?saved:undefined;
  const [started,start]=useState(false),[busy,wait]=useState(false),[error,warn]=useState("");
  useEffect(()=>()=>request.current?.abort(),[]);
  const {studied,left}=coverage(p);
  const done=studied.length-left.length,finished=p.log["exam-day-"+dayKey(now)];
+ function save(value?:Checkpoint){
+   remember(value);checkpoint(value);
+ }
  function open(){
-   const next=paper(p,Date.now());
+   const next=paused?.sheet??paper(p,Date.now());
    if(!next){begin();return}
    set(next);start(false);warn("");wait(false);
    if(!modal.current?.open)modal.current?.showModal();
    modal.current?.scrollTo(0,0);
+ }
+ function startPaper(next:Paper){
+   set(next);save({sheet:next,marks:[]});start(true);
  }
  function close(){modal.current?.close()}
  async function generate(sheet:Paper){
@@ -214,14 +227,15 @@ export function Evening({p,update,now,begin}:Props){
      const {story}=await tutor({kind:"exam",language:ui.mode,ids:sheet.batch.map(w=>w.id)},controller.signal);
      if(controller.signal.aborted)return;
      if(!validPassage(story))throw Error();
-     set({...sheet,story});start(true);
+     startPaper({...sheet,story});
    }catch{if(!controller.signal.aborted)warn("A fresh story wasn’t available. The local paper is ready.")}
    finally{if(!controller.signal.aborted)wait(false)}
  }
  function complete(marks:Marking[]){
    if(!sheet)return;
+   save();
    const time=Date.now();
-   update(old=>finishExam(old,sheet,marks.flatMap(m=>m.attempts),time));
+   update(old=>pending(sheet,old)?finishExam(old,sheet,marks.flatMap(m=>m.attempts),time):old);
  }
  const nw=sheet?.batch.filter(w=>!w.frame).length||0;
  const rules=sheet?sheet.batch.length-nw:0;
@@ -235,13 +249,23 @@ export function Evening({p,update,now,begin}:Props){
     <path d="M31 33L42 30M31 38L42 35M52 29L60 32M52 34L60 37M52 39L60 42" stroke="#ba543d" strokeWidth="1.7"/>
     <path d="M21 57H77M31 62H59M41 67H50" stroke="#ffcc77" strokeWidth="2" strokeLinecap="round"/>
    </svg>
-   <span><small>{finished?ui("✓ Completed today"):ui("Tonight · 晚间练习")}</small><b>{ui("Day-end exam")}</b>
+   <span><small>{paused?ui.pair("Resume paper","继续测验")+" · "+(paused.marks.length+1)+" / "+(paused.sheet.batch.length+2):finished?ui("✓ Completed today"):ui("Tonight · 晚间练习")}</small><b>{ui("Day-end exam")}</b>
     <span>{studied.length?ui("Translate a paragraph, write by ear and speak."):ui("Study your first words to unlock your paper.")}</span></span>
    <span className="examMeter">{studied.length?done+" / "+studied.length+ui(" covered"):ui("Start a lesson")}<Ink name="arrow"/></span>
   </button>
   <dialog className="exam" ref={modal} aria-label={ui("Day-end exam")} onClose={()=>{request.current?.abort();set(undefined);start(false)}}>
-   {sheet&&(started?<Round sheet={sheet} complete={complete} again={open} close={close} remaining={left.length}/>:<>
+   {sheet&&(started?<Round sheet={sheet} initial={paused?.marks??[]} save={save} complete={complete} again={open} close={close} remaining={left.length}/>:<>
      <div className="examHead"><h3>{ui("HSK 1–5 · Day-end exam")}</h3><button onClick={close} aria-label={ui("Close exam")}>✕</button></div>
+     {paused?<>
+       <h2>{ui(sheet.story.title)}</h2>
+       <p>{ui.pair("Pick up at question "+(paused.marks.length+1)+" of "+(sheet.batch.length+2)+".","共 "+(sheet.batch.length+2)+" 题，从第 "+(paused.marks.length+1)+" 题继续。")}</p>
+       <Steps marks={paused.marks} total={sheet.batch.length+2}/>
+       <div className="examActions">
+         <button className="primary" onClick={()=>start(true)}>{ui.pair("Resume paper →","继续测验 →")}</button>
+         <button className="secondary" onClick={()=>{save();set(paper(p,Date.now()))}}>{ui.pair("Discard and start over","放弃进度，重新开始")}</button>
+       </div>
+       <small>{ui.pair("This tab remembers completed questions. Drafts and recordings are cleared when you leave.","本标签页会保留已完成的题目。退出时会清除草稿和录音。")}</small>
+     </>:<>
      <h2>{ui("One last conversation")}</h2>
      <p>{ui("Work through your collection in short papers. This one covers")} {ui.pair([nw&&count(nw,"word"),rules&&count(rules,"pattern")].filter(Boolean).join(" and "),[nw&&nw+" 个词",rules&&rules+" 个句型"].filter(Boolean).join("和"))}{ui(". Finish it to save your results.")}</p>
      <div className="examCover"><div className="row"><b>{left.length?ui("This collection"):ui("Collection complete")}</b><span>{done} / {studied.length}</span></div>
@@ -252,11 +276,12 @@ export function Evening({p,update,now,begin}:Props){
        {rules>0&&<li>{ui("Use a sentence pattern from your lessons.")}</li>}
        <li>{ui("Speak a line and compare your pronunciation.")}</li></ol>
      <div className="examActions">
-      <button className="primary" disabled={busy} onClick={()=>start(true)}>{ui("Start paper →")}</button>
+      <button className="primary" disabled={busy} onClick={()=>startPaper(sheet)}>{ui("Start paper →")}</button>
       <button disabled={busy} className="secondary" onClick={()=>generate(sheet)}>{busy?ui("Writing…"):ui("New story with Gemini")}</button>
      </div>
      <small>{ui("Start paper works locally. New story sends this paper’s target words and pattern to Gemini. Free-tier requests may be reviewed.")}</small>
      {error&&<p role="alert">{ui(error)}</p>}
+     </>}
    </>)}
   </dialog>
  </>

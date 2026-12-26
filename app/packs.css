@@ -30,6 +30,13 @@ body:has(.packDialog[open]){overflow:hidden}
 .packChoices button.no{background:var(--rose);color:var(--red);opacity:1}
 .packResult{padding:12px;border-radius:16px;background:var(--mint);animation:liftPack .3s both}
 .packResult .inline{margin-top:14px}
+.packResult[data-outcome=right]>b{color:var(--green)}
+.packFace p[data-outcome=wrong]{padding:6px 14px;border-radius:12px}
+.packFace p[data-outcome=wrong],.packResult[data-outcome=wrong]{background:#ffe0df;color:#992033}
+.packResult[data-outcome=notice]{background:#ffedc3;color:#754400}
+.moon .packFace p[data-outcome=wrong],.moon .packResult[data-outcome=wrong]{background:#562a37;color:#ffb0af}
+.moon .packResult[data-outcome=notice]{background:#4c3a26;color:#ffda94}
+.packResult[data-outcome] p{color:var(--ink)}
 .inkPad{background:#fff9ec;touch-action:none;cursor:crosshair;width:min(270px,68vw,38dvh);border:1px solid #d8b68e;border-radius:14px;user-select:none}
 @keyframes liftPack{from{opacity:0;transform:translateY(14px)}}
 @keyframes popSeal{from{opacity:.1;transform:scale(.66) rotate(-17deg)}70%{transform:scale(1.06) rotate(4deg)}}

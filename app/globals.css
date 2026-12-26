@@ -4,9 +4,11 @@
   --serif:Georgia,"Times New Roman",serif;--han:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
 }
 *{box-sizing:border-box}
-/* Keep the page idle between interactions. Leave timed exercises intact. */
-html:not(.motion) :is(.riverLights i,.skyWord svg,.foxTail,.foxHead,.foxBlink,.steam,.gardenFirefly,.art .bob,.talkWave i){animation:none!important}
-html:not(.motion) .riverLights{display:none}
+/* Only active exercises need motion. Firefly Rain uses animationend to score a timeout. */
+html:not(.motion) :not(.fireRain button,.wick i,.radioClock i),
+html:not(.motion) ::before,html:not(.motion) ::after{animation:none!important;transition:none!important}
+html:not(.motion) :is(.riverLights,.confetti,.lantern-burst),
+html:not(.motion) .wax.burst::before{display:none}
 html:not(.motion) .skyWord svg{filter:none}
 html:not(.motion) .river .dayLog,html:not(.motion) dialog::backdrop{backdrop-filter:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}

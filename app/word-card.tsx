@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Entry } from "./study";
 import { soundText } from "./deck";
 import { Hear, Glyphs } from "./voice";
+import { Handwriting } from "./handwriting";
 
 export function WordCard({entry,known,total,learn,back,skip,games}:{entry:Entry;known:boolean;total:number;learn:()=>void;back?:()=>void;skip?:()=>void;games:()=>void}){
  const ui=useUI();
@@ -20,6 +21,7 @@ export function WordCard({entry,known,total,learn,back,skip,games}:{entry:Entry;
         })}</p></>}
     </div>
     <div className="inline centered"><Hear py={entry.py} text={soundText(entry)}/><Hear py={entry.py} text={soundText(entry)} slow/>
+      <Handwriting items={[entry]}/>
       {!hidden&&<button className="quiet" onClick={()=>setHidden(true)}>{ui("Hide hints")}</button>}</div>
     <div className="actions">
       <button className="secondary" disabled={!back} onClick={back}>{ui("← Back")}</button>

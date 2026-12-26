@@ -1,0 +1,65 @@
+.openBrush svg{flex:none}
+.brushDesk{width:648px;max-width:95vw;max-height:94dvh;padding:0;text-align:left;overscroll-behavior:contain}
+.brushDesk .brushHead,.brushFoot,.brushCue,.brushAnswer{display:flex;align-items:center;gap:14px}
+.brushDesk .brushHead{margin:0;padding:20px 25px;background:var(--cue);border-bottom:1px solid var(--edge)}
+.brushHead button{margin-left:auto}
+.brushHead .brushSeal{flex:none;font:32px/1 KaiTi,STKaiti,var(--han);background:#ae3825;color:#fff4dc;border-radius:13% 19% 11%;border:3px double;padding:3px}
+.brushDesk .brushHead h2{font-size:27px;margin:0;text-wrap:pretty}
+.brushHead small{font-variant-numeric:tabular-nums}
+.brushFace{padding:22px clamp(12px,4vw,32px);text-align:center}
+.brushCue,.brushAnswer{justify-content:center;flex-wrap:wrap}
+.brushCue strong{font:25px/1.4 var(--serif);color:var(--green)}
+.brushCue span{overflow-wrap:anywhere}
+.brushCue div span{margin-left:6px}
+.brushDesk .brushFace p{font-size:14px;margin:12px auto 18px}
+.brushGrid{display:grid;grid-template-columns:repeat(2,minmax(0,208px));gap:8px;justify-content:center}
+.brushGrid[data-count="1"]{grid-template-columns:minmax(0,224px)}
+.brushGrid[data-count="3"]{grid-template-columns:repeat(3,1fr)}
+.brushGrid[data-count="4"]{grid-template-columns:repeat(4,1fr)}
+.practiceSquare{container-type:inline-size;position:relative;aspect-ratio:1;border:1px solid #bb7561;background:#fffbf3;color:#dda899;user-select:none}
+.practiceSquare span,.practiceSquare svg{position:absolute;inset:0;width:100%;height:100%}
+.practiceSquare span{font:80cqw/1 KaiTi,STKaiti,"Kaiti SC",var(--han);display:grid;place-items:center;top:-5%}
+.brushGrid[data-compare=false] svg{cursor:crosshair;touch-action:none}
+.brushEdit,.brushAnswer{margin:12px 0 18px}
+.brushEdit button{font-size:13px;color:var(--green)}
+.brushAnswer{padding:10px 15px;border-radius:15px;background:var(--mint)}
+.brushAnswer strong{font:38px/1.3 KaiTi,STKaiti,var(--han)}
+.brushAnswer button[aria-pressed]{padding:4px 10px;border:1px solid var(--green);color:var(--green);flex-wrap:wrap}
+.brushAnswer button[aria-pressed=true]{background:var(--green);color:var(--paper)}
+.brushAnswer div{font-size:18px}
+.brushFoot{border-top:1px solid var(--edge);justify-content:space-between;padding:10px 16px;gap:4px}
+.brushFoot>button{font-size:13px;color:var(--green)}
+.brushFoot div{display:flex;flex:none;gap:4px}
+.brushFoot div button{border:1px solid var(--edge);width:42px;font-size:17px}
+.writingPrint{display:none}
+@media(max-width:540px){
+ .brushDesk .brushHead{padding:14px 16px}
+ .brushDesk .brushHead h2{font-size:22px}
+ [data-ui=both] .brushDesk .brushHead h2{font-size:18px}
+ .brushFace{padding-block:15px}
+ .brushCue,.brushAnswer{gap:5px 10px}
+ .brushGrid:is([data-count="3"],[data-count="4"]){grid-template-columns:repeat(2,minmax(0,132px))}
+ .brushFoot{padding:8px}
+ .brushFoot button{padding-inline:8px}
+}
+@media print{
+ body:has(>.writingPrint){overflow:visible!important;background:white!important;color-scheme:light}
+ body:has(>.writingPrint)>:not(.writingPrint),.brushDesk[open],.packDialog:has(.brushDesk[open]){display:none!important}
+ body:has(>.writingPrint) dialog::backdrop{background:none}
+ .writingPrint{display:block;color:#162d37;max-width:182mm;margin:auto;font:11pt/1.35 "Segoe UI",sans-serif}
+ .writingPrint header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #142a35;margin-bottom:2mm;padding-bottom:2mm}
+ .writingPrint h1,.writingPrint h2{font:18pt/1.3 var(--serif)}
+ .writingPrint h2{font-size:14pt;margin-bottom:1mm}
+ .writingPrint article{margin-top:4mm;break-inside:avoid}
+ .writingPrint article b,.writingPrint footer b{font:16pt/1.3 var(--han)}
+ .writingPrint article strong{margin:0 2mm}
+ .writingPrint .paperSquares{display:grid;grid-template-columns:repeat(12,1fr);border:1px solid #ab6755;border-right:none;margin-top:1mm}
+ .writingPrint .paperSquares span{position:relative;text-align:center;color:#c49385;border-right:1px solid #ab6755;font:12mm/13.5mm KaiTi,STKaiti,var(--han);height:15mm;print-color-adjust:exact}
+ .paperSquares span:before,.paperSquares span:after{content:"";position:absolute;inset:0}
+ .paperSquares span:before{border-top:1px dashed #cbbab4;top:50%}
+ .paperSquares span:after{border-left:1px dashed #cbbab4;left:50%}
+ .writingPrint footer{margin:6mm 0 0}
+ .paperLines{height:21mm;border-bottom:1px solid #90979b}
+ .paperLines:before{display:block;content:"";height:10mm;border-bottom:1px solid #90979b}
+ .paperLines+p{border-top:1px dashed #867c78;margin:6mm 0 2mm;padding-top:2mm;font-size:9pt}
+}

@@ -1,5 +1,26 @@
 import {dayKey} from "./course";
 import type {Progress} from "./study";
+import {practiceSignal} from "./deck";
+
+// Revisit the page clock only when a visible suggestion, greeting or date
+// can change. Calendar boundaries are local, even on a daylight-saving day.
+export function nextStudyChange(p:Progress,now:number){
+ const date=new Date(now);
+ const boundary=[5,12,18,24].find(hour=>hour>date.getHours())!;
+ let next=date.setHours(boundary,0,0,0);
+ function consider(time:number){
+   if(time>now&&time<next)next=time;
+ }
+ for(const [id,mark] of Object.entries(p.marks)){
+   consider(mark.due);
+   consider((p.log["recall-"+id]||0)+86400000);
+   consider(practiceSignal(id,p.log,mark).hit+86400000);
+ }
+ if(!p.memory.paused)for(const event of p.memory.events){
+   if(event.result==="clear"&&event.id)consider(event.at+600000);
+ }
+ return next;
+}
 
 export function activity(log:Progress["log"],now:number){
  const completed=new Map<string,number>();

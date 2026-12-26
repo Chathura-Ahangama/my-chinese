@@ -5,6 +5,7 @@ import {focusMap,type Attempt,type Skill} from "./memory";
 import {WordLantern} from "./word-lantern";
 import {InstructionLesson} from "./instruction-lesson";
 import {Evening} from "./evening";
+import {Handwriting} from "./handwriting";
 import {Ink,River} from "./river";
 import {find,learn,books,hasTarget,rate,type Entry,type Progress} from "./study";
 import {courses,dayKey,dueList,finishRound,type Segment} from "./course";
@@ -45,7 +46,7 @@ function session(items:Entry[],progress:Progress,seg?:Segment):Session{
  items.forEach((word,i)=>{
    if(word.frame){
      if(seg)cards.push({kind:"rule",word,phase:"Pattern"});
-     cards.push({kind:"recall",word,phase:seg?"Pattern":"Review"});
+     cards.push({kind:"recall",word,skill:"pattern",phase:seg?"Pattern":"Review"});
    }else{
      if(seg)cards.push({kind:"teach",word,phase:"Discover"});
      quiz(word,i%2===1,seg?"Discover":"Review");
@@ -55,7 +56,8 @@ function session(items:Entry[],progress:Progress,seg?:Segment):Session{
    // Bring back the exact line associated with a due word, only after
    // the learner has finished that segment. Keep reviews short.
    const due=new Set(words.map(w=>w.id));
-   const lines=courses.flatMap(c=>c.flatMap(pack=>pack.parts)).filter(s=>progress.log[s.id]&&due.has(s.words[0].id));
+   const lines=courses.flatMap(c=>c.flatMap(pack=>pack.parts)).filter(s=>
+     progress.log[s.id]&&due.has(s.words[0].id)&&!cards.some(c=>c.kind==="recall"&&c.audio===s.line));
    for(const line of lines.slice(0,2)){
      cards.push({kind:"recall",phase:"Review",skill:"speaking",word:line.words[0],prompt:line.en,audio:line.line});
    }
@@ -68,7 +70,7 @@ function session(items:Entry[],progress:Progress,seg?:Segment):Session{
    cards.push({kind:"quiz",phase:"Listen",skill:"listening",word:first,prompt:"Which sentence did you hear?",audio:seg.line,correct:en,options:shuffled([en,...shuffled(options.slice(1)).slice(0,3)])});
    const tone=tones(first)[0];
    if(tone)cards.push({kind:"quiz",phase:"Listen",skill:"tone",slot:0,word:first,prompt:"Which pitch starts the word?",audio:soundText(first),py:first.py,correct:labels[tone-1],options:labels});
-   cards.push({kind:"pairs",phase:"Match",word:first},{kind:"say",phase:"Speak",word:first});
+   cards.push({kind:"pairs",phase:"Match",word:first},{kind:"say",phase:"Speak",skill:"speaking",word:first});
  }
  return {items,seg,cards};
 }
@@ -103,7 +105,7 @@ function Pairs({seg,advance}:{seg:Segment;advance:(ids:string[])=>void}){
    if(chosen.slice(1)===x.id)match([...matched,x.id]);
    else{show(true);miss([...missed,x.id.replace("-line",""),chosen.slice(1).replace("-line","")])}
    choose("");
- }}>{c?x.b:x.a}</button>)}</div>)}</div><p role="status">{error?ui("Try that pair again."):ui("Pick one from each side.")}</p></>;
+ }}>{c?x.b:x.a}</button>)}</div>)}</div><p role="status" data-outcome={error?"wrong":undefined}>{error?"✕ "+ui("Try that pair again."):ui("Pick one from each side.")}</p></>;
 }
 
 const prompts:Record<string,string>={
@@ -135,7 +137,7 @@ function hint(w:Entry){
  return "Listen for the dictionary tones in "+w.py+" · "+contour.map(t=>names[t]).join(" → ")+". Then try the book example.";
 }
 
-function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:number,total:number,said:boolean,attempts:Attempt[])=>void}){
+function Lesson({round,onFinish}:{round:Session;onFinish:(misses:string[],right:number,total:number,said:boolean,attempts:Attempt[],time:number)=>void}){
  const ui=useUI();
  const {seg,cards}=round;
  const attempts=useRef<Attempt[]>([]);
@@ -144,6 +146,8 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
  const [uncover,reveal]=useState(false);
  const card=cards[i],w=card.word;
  const [zh,en]=w.examples[0];
+ const speaking=card.kind==="say"?seg:undefined;
+ const model=speaking?.line||card.audio||zh;
  const question=card.kind==="quiz";
  const correct=guess===card.correct;
  const checks=cards.filter(c=>c.kind!=="teach"&&c.kind!=="rule");
@@ -153,16 +157,23 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
    const timer=setTimeout(()=>setFocus(""),650);return ()=>clearTimeout(timer);
  },[focus]);
  function advance(misses:string[]=[],skip=false,said=false){
-   const skill=card.skill||(w.frame&&card.kind==="recall"?"pattern":undefined);
-   if(skill&&!skip&&!attempts.current.some(a=>a.id===w.id&&a.skill===skill)){
+   function rememberCheck(id:string,skill:Skill,result:Attempt["result"]){
+     // One result per skill per round. A later miss still needs practice,
+     // and an immediate retry must not erase an earlier mistake.
+     const previous=attempts.current.find(a=>a.id===id&&a.skill===skill);
+     if(previous){
+       if(previous.result==="clear"||result==="miss")previous.result=result;
+       return;
+     }
      const choice=labels.indexOf(guess)+1;
-     attempts.current.push({id:w.id,source:seg?"Lesson":"Review",skill,
-       result:!misses.length?"clear":guess&&guess!=="?"?"miss":"hint",
+     attempts.current.push({id,source:seg?"Lesson":"Review",skill,result,
        ...(skill==="tone"&&choice?{tone:labels.indexOf(card.correct!)+1,choice,slot:card.slot||0}:{})});
    }
+   if(card.skill&&!skip)rememberCheck(w.id,card.skill,!misses.length?"clear":guess&&guess!=="?"?"miss":"hint");
+   if(card.kind==="pairs")for(const id of new Set(misses))rememberCheck(id,"meaning","miss");
    const all=[...wrong,...misses];
    const right=points+Number(!skip&&checks.includes(card)&&misses.length===0);
-   if(i+1===cards.length){finish([...new Set(all)],right,checks.length-Number(skip),said,attempts.current);return}
+   if(i+1===cards.length){onFinish([...new Set(all)],right,checks.length-Number(skip),said,attempts.current,Date.now());return}
    earn(right);
    if(cards[i+1].phase!==card.phase)setFocus(cards[i+1].phase);
    miss(all);pick("");reveal(false);step(i+1);
@@ -178,19 +189,19 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
  <button className="primary" onClick={()=>advance()}>{ui("Quick check →")}</button></>:question?<>
  <h2>{ui(card.prompt)}</h2>{card.audio&&<Hear text={card.audio} py={card.py} auto/>}
  <div className="packChoices">{card.options!.map((option,i)=><button key={option} disabled={!!guess} className={!guess?"":option===card.correct?"yes":option===guess?"no":""} onClick={()=>pick(option)}>{card.skill==="tone"&&<Pitch i={i}/>}{card.skill==="tone"?(i===0?ui.pair("Level","一声"):ui(option)):option}</button>)}</div>
- {!guess?<button className="quiet" onClick={()=>pick("?")}>{ui("I don’t know yet")}</button>:<div className="packResult"><b>{correct?ui("Exactly!"):ui("Let’s hear it again")}</b>
+ {!guess?<button className="quiet" onClick={()=>pick("?")}>{ui("I don’t know yet")}</button>:<div className="packResult" data-outcome={correct?"right":guess==="?"?"notice":"wrong"}><b role="status">{correct?"✓ "+ui("Exactly!"):guess==="?"?ui("Here’s the answer"):"✕ "+ui("Let’s hear it again")}</b>
  <p>{card.audio||w.word} · {card.audio?card.skill==="tone"?(card.correct==="Level"?ui.pair("Level","一声"):ui(card.correct)):card.correct:w.py+" · "+gloss(w)}</p>
  <div className="inline"><Hear text={card.audio||soundText(w)} py={card.audio?card.py:w.py} auto={!card.audio}/><button className="primary" onClick={()=>advance(correct?[]:[w.id])}>{ui("Continue")}</button></div></div>}</>:
  card.kind==="rule"?<><h2>{w.word}</h2><p>{ui(w.meaning)}</p><Chant text={zh} show small/><p>{en}</p><Hear text={zh} auto/><button className="primary" onClick={()=>advance()}>{ui("Try the pattern →")}</button></>:
  card.kind==="pairs"?<Pairs seg={seg!} advance={advance}/>:<>
- <span className="eyebrow">{seg?ui("Say it your way"):w.frame?ui("Remember the pattern"):ui("Remember the phrase")}</span><h2>{seg?seg.en:ui(card.prompt)||en}</h2>
- {!seg&&w.frame&&<p>{w.word} · {w.frame?.replace(/\[.+?\]/,"＿＿")}</p>}
- {seg&&<Recorder key={seg.line} target={seg.line}/>}
+ <span className="eyebrow">{speaking?ui("Say it your way"):w.frame?ui("Remember the pattern"):ui("Remember the phrase")}</span><h2>{speaking?.en||card.prompt||en}</h2>
+ {w.frame&&<p>{w.word} · {w.frame.replace(/\[.+?\]/,"＿＿")}</p>}
+ {speaking&&<Recorder key={model} target={model}/>}
  {!uncover?<button className="primary" onClick={()=>reveal(true)}>{ui("Reveal")}</button>:<>
- <Chant text={seg?.line||card.audio||zh} show/><Hear text={seg?.line||card.audio||zh} auto/>
- {!seg&&w.frame&&<p>{ui(w.meaning)}</p>}
- <div className="inline"><button className="secondary" onClick={()=>advance([w.id])}>{ui("Still learning")}</button>{seg&&card.kind==="say"?<><button className="primary" onClick={()=>advance([],false,true)}>{ui("I said it")}</button><button className="quiet" onClick={()=>advance([],true)}>{ui("Just listened")}</button></>:<button className="primary" onClick={()=>advance()}>{ui("Got it")}</button>}</div></>}
- {seg&&!uncover&&<button className="quiet" onClick={()=>advance([],true)}>{ui("Skip speaking")}</button>}</>}
+ <Chant text={model} show/><Hear text={model} auto/>
+ {w.frame&&<p>{ui(w.meaning)}</p>}
+ <div className="inline"><button className="secondary" onClick={()=>advance([w.id])}>{ui("Still learning")}</button>{speaking?<><button className="primary" onClick={()=>advance([],false,true)}>{ui("I said it")}</button><button className="quiet" onClick={()=>advance([],true)}>{ui("Just listened")}</button></>:<button className="primary" onClick={()=>advance()}>{ui("Got it")}</button>}</div></>}
+ {speaking&&!uncover&&<button className="quiet" onClick={()=>advance([],true)}>{ui("Skip speaking")}</button>}</>}
  </div></>;
 }
 
@@ -233,9 +244,9 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading,gr
    if(!items.length)return;
    start(session(items,p,seg));open("session");
  }
- function finish(ids:string[],right:number,total:number,said:boolean,attempts:Attempt[]){
+ function finish(ids:string[],right:number,total:number,said:boolean,attempts:Attempt[],time:number){
    score({right,total});
-   const time=now,seg=round!.seg;
+   const seg=round!.seg;
    update(old=>{
      const result=finishRound(old,round!.items,ids,time,seg);
      const word=seg?.words.find(w=>hasTarget(w,seg.line));
@@ -300,14 +311,14 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading,gr
  {pack.parts.map(s=><div className={"packStrip"+(s===selected?" current":"")} key={s.id}><small>{ui(s===selected?"This lesson":s.part<selected.part?"Earlier":"Later")} · {s.rule?ui("Grammar · "):""}{s.line}</small>
  <div>{s.words.map((w,j)=><div key={w.id} style={{animationDelay:j*90+"ms"}} className={p.marks[w.id]?"familiar":""}><small>{p.marks[w.id]?ui("✓ Studied"):ui("New")}</small><b>{w.word}</b>{w.py}<span>{gloss(w)}</span></div>)}</div></div>)}
  <button className="primary" onClick={()=>study(selected)}>{ui("Start learning →")}</button></div>:
- page==="session"&&round?<Lesson round={round} finish={finish}/>:
+ page==="session"&&round?<Lesson round={round} onFinish={finish}/>:
  page==="result"&&round?<div className="packFace"><div className="wax burst">✓</div><h2>{round.seg?ui("Part complete"):ui("Review complete")}</h2>
  <div className="dailyScore"><b>{stats.right} / {stats.total}</b><span>{ui("checks passed")}</span></div>
  <p>{round.items.length} {ui("studied ·")} {misses.length} {ui("to revisit")}</p>
  {misses.length>0&&<b>{round.items.filter(w=>misses.includes(w.id)).map(w=>w.word).join(" · ")}</b>}
  {round.seg&&<button className="primary" onClick={()=>{close();if(spotlight)act(spotlight);else line(round.seg!.rule||round.seg!.words[0])}}>{spotlight?ui("Try a scene · ")+ui(spotlight.title):ui("Make the sentence yours")} →</button>}
  {round.seg&&later&&<button className="quiet" onClick={()=>{start(null);preview(later)}}>{ui("Next ·")} {ui(later.title)} · {later.part+1}/3 →</button>}
- <button className="secondary" onClick={close}>{ui("Done for now")}</button></div>:
+ <div className="lessonEndActions"><Handwriting items={round.items}/><button className="secondary" onClick={close}>{ui("Done for now")}</button></div></div>:
  page==="story"?<Shelf.Provider value={{known,saved:p.savedWords,toggle:key=>update(old=>({...old,savedWords:old.savedWords.includes(key)?old.savedWords.filter(x=>x!==key):[key,...old.savedWords]}))}}>
  <div className="dailyStory"><h2>{ui(story.title)}</h2><div className="inline tools"><Hear text={story.lines.map(l=>l[0]).join("\n")} label={ui("Read aloud")}/><button aria-pressed={py} onClick={()=>pinyin(!py)}>{ui("Pinyin")}</button><button aria-pressed={english} onClick={()=>translate(!english)}>{ui("English")}</button></div>
  <small>{ui("Green marks familiar words. Tap to listen or save.")}</small>

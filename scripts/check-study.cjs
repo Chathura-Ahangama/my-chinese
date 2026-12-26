@@ -83,8 +83,16 @@ const entries=books.flat();
  console.log("PASS day-end exam, cumulative coverage, tone corrections, 100 patterns and backup");
 }
 {
- const {activity}=require("../app/activity.ts");
+ const {activity,nextStudyChange}=require("../app/activity.ts");
  const noon=new Date(2027,0,2,12).getTime();
+ const evening=new Date(2027,0,2,18).getTime();
+ assert.equal(nextStudyChange(initial,noon),evening);
+ assert.equal(nextStudyChange(initial,evening),new Date(2027,0,3).getTime());
+ const scheduled={...initial,marks:{"1-1":recognized(noon+2000)}};
+ assert.equal(nextStudyChange(scheduled,noon),noon+2000);
+ assert.equal(nextStudyChange(scheduled,noon+2000),evening);
+ assert.equal(nextStudyChange({...scheduled,log:{"recall-1-1":noon-86400000+500}},noon),noon+500);
+ assert.equal(nextStudyChange({...scheduled,memory:{events:[{id:"1-1",at:noon-599000,result:"clear"}]}},noon),noon+1000);
  const log={"learn-2026-12-31":1,"review-2027-1-1":2,"read-2027-1-1":3,"bloom-1-4":4};
  assert.equal(activity({},noon).streak,0);
  const a=activity(log,noon);
@@ -94,6 +102,30 @@ const entries=books.flat();
  assert.equal(activity({...log,"read-2027-1-2":5},noon).streak,3);
  assert.equal(activity(log,new Date(2027,0,3,1).getTime()).streak,0);
  console.log("PASS study streak, week, new year and daily activity scope");
+}
+{
+ const {paper,finishExam}=require("../app/exam.ts");
+ const {checkpoint,resumeExam}=require("../app/exam-resume.ts");
+ const stamp=Date.now()-100;
+ const p={...initial,marks:{"1-1":recognized(stamp),"g1-1":recognized(stamp)}};
+ const sheet=paper(p,stamp);
+ const store=new Map();
+ global.sessionStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const marks=[{result:"self",note:"sensitive feedback",attempts:[]},
+   {result:"miss",note:"ài",attempts:[{id:"1-1",skill:"meaning",result:"clear"},{id:"1-1",skill:"tone",result:"miss",tone:4,choice:3,slot:0}]}];
+ checkpoint({sheet,marks});
+ const raw=store.get("kaikou.exam.v1");
+ assert.ok(!raw.includes("sensitive feedback"));
+ const saved=resumeExam(p,s=>s);
+ assert.deepEqual(saved.sheet,sheet);
+ assert.equal(saved.marks[1].attempts[1].choice,3);
+ assert.equal(resumeExam(finishExam(p,sheet,[],stamp),s=>s),undefined);
+ store.set("kaikou.exam.v1",raw.replace("1-1","invalid"));
+ assert.equal(resumeExam(p,s=>s),undefined);
+ checkpoint();
+ assert.equal(store.size,0);
+ delete global.sessionStorage;
+ console.log("PASS interrupted exam, private feedback, invalid and already completed papers");
 }
 {
  const {compact,plain,pieces,validLine,validReview,localCheck,gardenStatus,gardenLog,chooseFocus,pickFromLine,searchBank}=require("../app/garden.ts");

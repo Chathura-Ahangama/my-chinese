@@ -49,10 +49,10 @@ export function River({now,log,level,children}:{children?:React.ReactNode; now:n
     hour<12?["早上好","zǎo shang hǎo","Good morning"]:
     hour<18?["下午好","xià wǔ hǎo","Good afternoon"]:["晚上好","wǎn shang hǎo","Good evening"];
   const modal=useRef<HTMLDialogElement>(null);
-  const [selected,select]=useState(now);
-  const picked=new Date(selected);
+  const [selected,select]=useState<number>();
+  const picked=new Date(selected??now);
   const start=new Date(picked.getFullYear(),picked.getMonth(),1);
-  const days=Array.from({length:new Date(start.getFullYear(),start.getMonth()+1,0).getDate()},(_,i)=>new Date(start.getFullYear(),start.getMonth(),i+1));
+  const days=selected===undefined?[]:Array.from({length:new Date(start.getFullYear(),start.getMonth()+1,0).getDate()},(_,i)=>new Date(start.getFullYear(),start.getMonth(),i+1));
   const locale=level>=3?"zh-CN":"en-US";
   const dateLabel=(d:Date)=>d.toLocaleDateString(locale,{weekday:"long",month:"long",day:"numeric"});
   const month=start.toLocaleDateString(locale,{month:"long",year:"numeric"});
@@ -70,7 +70,7 @@ export function River({now,log,level,children}:{children?:React.ReactNode; now:n
         <Ink name="arrow"/>
       </button>
     </div>
-    <dialog className="calendarBook" ref={modal} aria-label={ui("Study calendar")}>
+    <dialog className="calendarBook" ref={modal} aria-label={ui("Study calendar")} onClose={()=>select(undefined)}>
       <div className="row"><span className="eyebrow">{ui("Study calendar · All levels")}</span><button onClick={()=>modal.current?.close()} aria-label={ui("Close calendar")}>✕</button></div>
       <div className="row"><button aria-label={ui("Previous month")} onClick={()=>turn(-1)}>←</button><h2 aria-live="polite">{month}</h2>
         <button aria-label={ui("Next month")} disabled={start.getMonth()===date.getMonth()&&start.getFullYear()===date.getFullYear()} onClick={()=>turn(1)}>→</button>

@@ -17,6 +17,12 @@ The active HSK level controls navigation and instructions. In HSK 1 and 2, open 
 
 HSK 1 keeps English first. HSK 2 leads with Chinese in navigation and familiar actions. HSK 3 pairs Chinese and English. HSK 4 and 5 use simplified Chinese for the interface. English remains available for learning material such as translation questions, vocabulary definitions and meaning choices. Pinyin still supports pronunciation. Switching levels leaves the earlier instruction cards available when you return.
 
+## Handwriting
+
+Select **Handwriting** on a word card, in a lesson or review report, or in **Practice → All words**. Practice follows your search and level filters, with the same review order as the list. Use a finger, pen or mouse to trace the pale characters. **Write from memory** gives you fresh squares. **Compare** shows the book example and lets you overlay the guide on your handwriting. This is a visual self-check. It leaves course marks and review dates alone. Moving to another word or closing the desk clears the ink.
+
+**Print / PDF** opens the browser print dialog for the current group of up to five words. Each page includes writing grids and an English sentence to translate. Fold the answer under before you start. Worksheets contain private study material, so keep them with your books.
+
 ## Day-end exam
 
 Open **Today → Day-end exam** after a lesson. Each paper picks up to four words and one pattern from your studied entries across HSK 1–5. Weak spots and recently studied items come first. The coverage meter counts entries practiced, including mistakes. **Next paper** draws from the remaining entries until you finish the collection. You can continue another day. A new pass starts when you take another paper after full coverage.
@@ -25,11 +31,13 @@ Translate the English paragraph, then practice the selected words by ear and wri
 
 The local paragraph uses a related situation or a book example with some connecting vocabulary. Every selected entry gets an individual exercise. Local translation comparison ignores punctuation and spaces. A different wording can be valid. **Ask Gemini** shares the translation, prompt, model and applicable pattern for an optional check. **New story with Gemini** shares the selected vocabulary and pattern for a new paragraph. AI feedback may be wrong. Free-tier requests may be reviewed.
 
-Finishing a paper saves coverage and a daily completion timestamp. First attempts on words and patterns contribute to learning memory when enabled. The exam leaves your bookmarks, daily three checks and scheduled reviews alone. Drafts, reports and recordings are temporary. Closing an unfinished paper discards it.
+Finishing a paper saves coverage and a daily completion timestamp. First attempts on words and patterns contribute to learning memory when enabled. The exam leaves your bookmarks, daily three checks and scheduled reviews alone.
+
+If you close a paper or reload the same tab, choose **Resume paper** to return to the current question. **Discard and start over** clears the unfinished paper. The paper and completed checks stay in this tab’s session storage under `kaikou.exam.v1` until you finish or discard it. Typed answers, recordings, translation feedback and retry rounds are temporary. Closing the tab can lose your place.
 
 ## Low power mode
 
-**Bookmarks and backup → Low power mode** is on by default. It disables decorative loops and backdrop blur while keeping exercise timers and speech controls available. The preference is stored in this browser under `kaikou.motion`. The sidebar illustration stays still in either mode.
+**Bookmarks and backup → Low power mode** is on by default. It stops decorative CSS animations, transitions and backdrop blur while keeping exercise timers and speech controls available. The preference is stored in this browser under `kaikou.motion`. The sidebar illustration stays still in either mode. The page clock sleeps in hidden tabs and updates for changes such as a new review becoming due, the next greeting or midnight.
 
 ## Xiaolin’s learning memory
 
