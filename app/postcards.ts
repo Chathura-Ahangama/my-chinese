@@ -1,4 +1,5 @@
 import {extras} from "./letters";
+import {moreStories} from "./more-stories";
 export type Question=[prompt:string,options:string[],answer:number,clue:number];
 export type Letter={id:string;title:string;lines:[string,string][];questions:Question[];stamp:string};
 export const mail:Letter[][]=[
@@ -104,8 +105,14 @@ export const mail:Letter[][]=[
 ]
 ];
 
-mail.forEach((group,i)=>group.push(...extras.slice(i*3,i*3+3)));
+mail.forEach((group,i)=>group.push(...extras.slice(i*3,i*3+3),...moreStories[i]));
 export const bookCounts=[51,77,97,101,107];
+export function validSeriesKey(key:string){
+ const m=key.match(/^imm-([1-5])-(radio|transcript|clock|price|where|basket|later|memory)-(0|[1-9]\d{0,2})$/);
+ if(!m)return false;
+ const level=+m[1]-1;
+ return +m[3]<(m[2]==="radio"?mail[level].length:m[2]==="transcript"?bookCounts[level]:1);
+}
 const valid=new Set([...mail.flat().map(l=>l.id),...bookCounts.flatMap((n,l)=>Array.from({length:n},(_,i)=>"book-"+(l+1)+"-"+i))]);
 export function mailScores(value:unknown){
  const scores:Record<string,number>={};

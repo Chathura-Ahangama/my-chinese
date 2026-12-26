@@ -333,7 +333,40 @@ assert.equal(mail.length,5);
 const {drills}=require("../app/book-reading.ts");
 assert.deepEqual(drills.map(g=>g.length),require("../app/postcards.ts").bookCounts);
 const library=[...mail.flat(),...drills.flat()];
-assert.equal(new Set(library.map(l=>l.id)).size,463);
+assert.deepEqual(mail.map(s=>s.length),[12,12,12,12,12]);
+assert.equal(new Set(library.map(l=>l.id)).size,493);
+{
+ const {challenges,seriesSize,seriesKey,nextSeries,thinking,listening}=require("../app/immersion.ts");
+ const {chineseFor}=require("../app/interface.ts");
+ const recorded={};
+ for(let level=1;level<=5;level++){
+   for(const story of mail[level-1].slice(6)){
+     for(const label of [story.title,...story.questions.map(q=>q[0])])assert.match(chineseFor(label),/[一-鿿]/,label);
+   }
+   for(const mode of [...listening,...thinking]){
+     const n=seriesSize(mode,level);
+     for(let i=0;i<(n===1?35:n);i++){
+       const cards=challenges(mode,level,i%n);
+       assert.equal(cards.length,mode==="radio"?2:mode==="transcript"?4:6);
+       for(const c of cards){
+         assert.ok(c.explanation&&c.answer&&c.text&&!c.text.includes("undefined"),mode);
+         assert.ok(c.options.includes(c.answer)&&c.options.length>=3);
+         assert.equal(new Set(c.options).size,c.options.length);
+         if(mode==="radio")assert.ok(c.audio.includes(c.text)&&c.prompt);
+         if(mode==="memory")assert.equal(c.preview.split(" ").length,level+2);
+         if(mode==="transcript")assert.equal(c.answer,c.text);
+         if(mode==="later"||mode==="clock")assert.match(c.answer,/^\d{1,2}:[0-5]\d$/);
+       }
+       recorded[seriesKey(mode,level,i%n)]=100+i;
+     }
+     assert.equal(nextSeries(mode,level,recorded).done,n);
+   }
+ }
+ const log={...recorded,"imm-1-radio-12":42,"imm-1-transcript-51":1,"imm-4-basket-1":1};
+ assert.deepEqual(parseProgress(JSON.stringify({...initial,log})).log,recorded);
+ assert.equal(nextSeries("radio",1,{"imm-1-radio-0":9}).index,1);
+ console.log("PASS 60 story recordings, 433 listening packs, generated daily tasks and level-specific save validation");
+}
 for(const letter of library){
   assert.ok(parseProgress(JSON.stringify({...oldSave,stamps:{[letter.id]:2}})).stamps[letter.id]===2);
   assert.ok(letter.lines.every(([zh,en])=>zh&&en));
@@ -352,6 +385,39 @@ assert.deepEqual(tones(books[0][3]),[4,5]);
 assert.deepEqual(tones(books[0][1]),[4,4]);
 assert.equal(distinct([entries[0],{...entries[1],py:entries[0].py}]).length,1);
 const pool=entries.slice(2,34);
+{
+ const {delivery,ponds,extend,adjacent}=require("../app/festival.ts");
+ const cards=distinct(pool).slice(0,8);
+ for(let test=0;test<120;test++){
+   const set=cards.slice(0,sizes[test%5]);
+   const letter=delivery(set[test%set.length],set,test%8,test);
+   const matches=letter.guests.filter(g=>letter.tested.every(t=>g.features[t]===letter.target.features[t]));
+   assert.ok(matches.length>=2);
+   assert.deepEqual(matches.filter(g=>g.word===letter.word),[letter.target]);
+   assert.equal(letter.guests.filter(g=>g.word===letter.word).length,2);
+   assert.equal(new Set(letter.guests.map(g=>g.animal)).size,letter.guests.length);
+   const boards=ponds(set);
+   assert.deepEqual(new Set(boards.flatMap(b=>b.routes.map(r=>r.word))),new Set(set));
+   for(const {n,routes} of boards){
+     const used=new Set();
+     assert.ok(routes.length>=2&&routes.length<=4);
+     for(const {start,goal,solution} of routes){
+       assert.ok(solution.length>=3&&!adjacent(start,goal,n));
+       let path=[start];
+       for(const cell of solution.slice(1))path=extend(path,cell,n,used);
+       assert.deepEqual(path,solution);
+       assert.equal(path.at(-1),goal);
+       for(const c of path){assert.ok(!used.has(c));used.add(c)}
+     }
+   }
+ }
+ assert.deepEqual(extend([0,1,2],1,4,new Set()),[0,1]);
+ assert.deepEqual(extend([3],4,4,new Set()),[3]);
+ assert.deepEqual(extend([0],1,4,new Set([1])),[0]);
+ const stars={"post-0":3,"koi-3":1,"tray-5":2};
+ assert.deepEqual(parseProgress(JSON.stringify({...initial,stars})).stars,stars);
+ console.log("PASS unique recipients, solvable ponds, blocked paths, undo and star backups");
+}
 for(const mode of modes)for(const [level,size] of sizes.entries()){
   const round=deal(pool,mode.id,level);
   assert.equal(round.cards.length,size);

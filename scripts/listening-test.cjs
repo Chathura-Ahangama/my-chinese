@@ -39,7 +39,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   await click("Record myself");await page.waitForTimeout(850);await click("Stop recording");
   await q(".analysis").waitFor();assert.equal(sent,0);
   await click("Analyze pronunciation");await q(".analysis p").first().waitFor();assert.equal(sent,1);await fits();
-  await click("Exit exercise");await q(".earLab select").selectOption("original");await q(".earModes button").last().click();
+  await click("Exit exercise");await q(".earLab>label select").selectOption("original");await q(".earModes button").last().click();
   await page.waitForResponse("**/api/say",{timeout:30000});assert.equal(voice.voice,"original");
   await q(".earChoices button").first().click();await fits();
   await click("Think");await q(".earModes button").last().click();

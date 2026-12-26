@@ -1,6 +1,8 @@
 import type { Entry, Mark } from "./study";
 
 export const modes = [
+  {id:"post",title:"Fox post",hint:"A secret password. A crowd of lookalikes. Who gets the letter?",task:"Match the Mandarin description and the password on the envelope to a recipient’s badge."},
+  {id:"koi",title:"Koi crossing",hint:"Wake the koi and weave paths to the lotus flowers.",task:"Pick the word, then guide its koi to the marked lotus. Paths can’t cross."},
   {id:"spark",title:"Sound sparks",hint:"See it. Say it. Hear it come back.",task:"Try the sound before revealing any clues. Then listen for the same word in reverse."},
   {id:"rain",title:"Firefly rain",hint:"Catch the falling character for each meaning.",task:"Catch the right light before it reaches the river. Pause motion whenever you like."},
   {id:"tray",title:"Night orders",hint:"Run a midnight stall. Hear Mandarin and serve words or meanings.",task:"Fill the tray in the order you hear. Replay freely. Hints and mistakes cost a retry."},

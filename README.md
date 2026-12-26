@@ -56,7 +56,7 @@ In **Browse packs**, search the current level by pack number, title, Chinese, pi
 
 **Today** opens with a lesson, a spaced review and a reading. Each HSK has its own course. The three daily checks are shared across levels and reset at local midnight. Complete one part for your lesson check. Further parts are optional. **Browse packs** lets you choose a starting point. Today suggests the earliest unfinished part. A part saves when you reach its report. Exiting earlier leaves it unfinished.
 
-The 433 packs cover all 4,300 vocabulary entries across 1,299 parts. The first 20 HSK 1 packs group related words. Remaining groups follow the books. Each part introduces two to four entries, includes a line for listening and optional speaking, and adds those entries to Practice and Games on completion. All 100 grammar topics appear in selected third parts. The daily reading rotates through six original postcards per level. Marking it read is separate from winning a stamp in Reading.
+The 433 packs cover all 4,300 vocabulary entries across 1,299 parts. The first 20 HSK 1 packs group related words. Remaining groups follow the books. Each part introduces two to four entries, includes a line for listening and optional speaking, and adds those entries to Practice and Games on completion. All 100 grammar topics appear in selected third parts. The daily reading rotates through twelve original postcards per level. Marking it read is separate from winning a stamp in Reading.
 
 Today's review picks up to eight due entries, prioritizing up to two grammar topics. Completed lesson lines can return alongside their first word. Newly studied words are available for immediate review. An item missed in review comes back after ten minutes. Successful reviews progress from one day to three, seven, fourteen and thirty days. Review does not count as a spoken attempt. You can always use Practice independently.
 
@@ -70,10 +70,12 @@ Open **Today → Word library** to look up a word, set your place or study an en
 
 A successful revision earns a bloom. A miss or a revealed solution used for practice puts the word in **Try again**. After ten minutes, these words get priority for new rounds. An independent success after that interval clears the garden reminder. The garden stores word IDs and timestamps in regular progress and first checks in learning memory when enabled. Drafts, tutor replies and the sentence recap stay in the current round. Growing a flower leaves stars, speaking counts, book positions and daily tasks unchanged.
 
-**The eight star games** open after two distinct studied words. Previously recognized or spoken words count too, including words you explicitly brought in through Set my place. All five levels share the collection. Select a single HSK for a smaller pool. Even the incorrect options come from that pool. Duplicate characters, pinyin or short English clues are kept apart within each round.
+**The ten star games** open after two distinct studied words. Previously recognized or spoken words count too, including words you explicitly brought in through Set my place. All five levels share the collection. Select a single HSK for a smaller pool. The word choices come from that pool. Duplicate characters, pinyin or short English clues are kept apart within each round.
 
 | Game | How to play |
 | --- | --- |
+| Fox post | Match the scarf, glasses or hat and the password on the badge. Two guests share each password. Later deliveries mix meanings and pinyin and give two clues. **Listen first** hides the text and plays the whole message. **Reveal clue** brings the text back. Missed letters return in a new lineup. Only the first badge choice affects word memory. |
+| Koi crossing | Wake the koi by tapping the word for the clue. Tap or drag through adjacent squares to its ringed lotus. Avoid other routes. Tap an earlier square to backtrack. **Show safe path** reroutes previous crossings and marks a way through. Only word mistakes affect stars and learning memory. |
 | Sound sparks | Say the pronunciation before revealing choices, or type marked pinyin or tone numbers. A second pass asks you to recognise the audio. |
 | Firefly rain | Match a definition to falling hanzi. Pause motion or enable reduced motion for untimed practice. |
 | Night orders | Serve two to four spoken words in sequence, including repeats. Special orders use English meanings. Replay freely, check each slot, and retry missed or hinted orders. |
@@ -83,7 +85,7 @@ A successful revision earns a bloom. A miss or a revealed solution used for prac
 | Tone trails | Tap the printed tones in order. Light means neutral. |
 | Lantern dash | Choose a meaning in 12 down to 3 seconds. Use No timer for a relaxed round. |
 
-The three new games bring misses back after up to two other prompts. They use recent hits, misses and due dates to choose extra practice words when room allows. A manual reveal counts as a miss. The pitch marks show dictionary tones, which can change in connected speech.
+Sound sparks, Firefly rain and Night orders bring misses back after up to two other prompts. They use recent hits, misses and due dates to choose extra practice words when room allows. A manual reveal counts as a miss. The pitch marks show dictionary tones, which can change in connected speech.
 
 **City** follows Xiaolin and the fox Xiǎodēng through ten chapters. Each chapter has two dialogue branches. Choose a response, put the phrases in order and try saying your line. The optional recorder is for self-comparison. “I said it” confirms completion without grading the microphone. City lanterns and the fox’s gifts are shared across HSK programs. They stay separate from vocabulary marks and daily tasks.
 
@@ -103,7 +105,7 @@ Tap a character on a word card, a lesson line, a saved sentence, a game recap or
 
 In Reading the compact card plays the selected word first. Open Character for the individual syllable. Selection uses browser segmentation plus a small set of hand-picked phrases. Copy sends the Chinese text to the clipboard. Save adds it to the Reading shelf across levels and includes it in browser backups. Saved words stay separate from Games and Practice. Paste text accepts up to 2,500 characters, with word lookup, pinyin and local playback. A pasted passage is temporary and is cleared when leaving the reader or switching levels.
 
-**Reading → Midnight Post** has six original short postcards in each HSK program. Book practice adds one exercise per pack (51, 77, 97, 101 and 107 respectively). These use four separate examples and two meaning checks. The suggested unfinished pack prioritizes familiar vocabulary, then recent study. Stamps are counted per shelf and level. Difficulty increases across the five books. These are informal practice stories, without a strict vocabulary whitelist. Choose **Read aloud** for the full passage or the speaker beside one line for a replay. Pinyin and English can be revealed independently. Finish both questions to earn the stamp. Each question with a mistake costs one star and highlights a clue. Best scores merge into backups independently of Games, Practice and speaking. This reader does not score your voice.
+**Reading → Midnight Post** has twelve original short postcards in each HSK program. Book practice adds one exercise per pack (51, 77, 97, 101 and 107 respectively). These use four separate examples and two meaning checks. The suggested unfinished pack prioritizes familiar vocabulary, then recent study. Stamps are counted per shelf and level. Difficulty increases across the five books. These are informal practice stories, without a strict vocabulary whitelist. Choose **Read aloud** for the full passage or the speaker beside one line for a replay. Pinyin and English can be revealed independently. Finish both questions to earn the stamp. Each question with a mistake costs one star and highlights a clue. Best scores merge into backups independently of Games, Practice and speaking. This reader does not score your voice.
 
 ## Optional speaking sessions
 
@@ -164,6 +166,15 @@ All 4,827 vocabulary examples have a free editor. The app suggests substitutions
 
 ## Listening, Think and voice feedback
 
-**Listening** draws from studied vocabulary across the books. Catch the word tests sound to character recall. Follow the sentence uses book examples, which can include unfamiliar words. Only the first answer counts for memory. Missed prompts return once. **Think** uses a separate six-item starter menu with picture and audio prompts. Get five first tries right to unlock more quantities. Choosing a picture or phrase does not mark new HSK words learned.
+Each level has six **Listening** activities and six **Think** activities. The first four on each page are available before studying any vocabulary. Choose an HSK level to change the stories, book recordings, difficulty of the clues and length of the sequences.
+
+- **Story radio** plays one of 12 stories from Reading at your level. Listen for two details. After each answer you can hear the supporting sentence and see its translation.
+- **Find the line** plays four sentences per book pack. Pick the matching Chinese text. The 433 packs correspond to Reading → Book practice.
+- **Station clock** and **At the till** generate new rounds of departure times and prices. Later levels include changed departures and discounted prices.
+- **Catch the word** and **Follow the sentence** use studied entries across all five books. Study at least two distinct words to unlock them.
+- **Where is it?**, **Fill the basket**, **Change of plans** and **Memory shelf** give you tasks in Mandarin. Use position clues, quantities, revised times and recall of a hidden row of objects.
+- **Night market** retains the two original roles. Five correct first attempts out of six unlock more quantities, up to three per item.
+
+In the new activities a check mark means a completed round. Missed items return once. Only first attempts in Listening count towards learning memory. Story radio and Find the line suggest an unfinished item, then the least recently finished item. The selectors let you revisit any story or pack. Completion history is saved per level in progress and backups, separately from reading stamps. These activities leave vocabulary marks and review dates alone.
 
 **Record myself** captures up to 12 seconds locally. **Analyze pronunciation** explicitly sends the selected take as mono WAV to Google Gemini via the private tutor route. The expected phrase stays in the browser during this check. Gemini estimates the spoken syllables and tones and the app compares them locally. An estimate can miss tone errors or mishear speech. No grades, recordings or transcripts from this check are saved in learner memory or backups. To practice privately, use only playback and self-comparison. No Google voice conversation is opened.

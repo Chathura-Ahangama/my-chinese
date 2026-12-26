@@ -1,5 +1,5 @@
 import {readMemory,remember,freshMemory,type Memory,type Attempt} from "./memory";
-import {mailScores} from "./postcards";
+import {mailScores,validSeriesKey} from "./postcards";
 import level1 from "../study-data/hsk1.json";
 import level2 from "../study-data/hsk2.json";
 import level3 from "../study-data/hsk3.json";
@@ -113,6 +113,7 @@ export function parseProgress(raw:string):Progress {
   }
   const log:Record<string,number>={};
   if(s.log&&typeof s.log==="object")for(const [k,v] of Object.entries(s.log)){
+    if(validSeriesKey(k)&&typeof v==="number"&&Number.isSafeInteger(v)&&v>0)log[k]=v;
     const exam=k.match(/^exam-(g?[1-5]-\d{1,4}[a-z]?)$/);
     if((exam&&s.marks[exam[1]]||k==="exam-cycle"||/^exam-day-\d{4}-\d\d?-\d\d?$/.test(k))&&typeof v==="number"&&Number.isSafeInteger(v)&&v>0)log[k]=v;
     const garden=k.match(/^(?:bloom|tend)-([1-5]-\d{1,4}[a-z]?)$/);

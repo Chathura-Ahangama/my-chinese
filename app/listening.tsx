@@ -1,5 +1,6 @@
 import {useUI} from "./interface";
 import {RadioArt} from "./radio-art";
+import {ActivityBank} from "./immersion-bank";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {books,learn,type Progress} from "./study";
 import {distinct,gloss,shuffled,soundText,studied} from "./deck";
@@ -50,6 +51,7 @@ export function Listening({p,update,think,study}:Props){
  function start(mode:Mode){
    const cards=think?market(mode==="order",stage):shelf(p,mode==="lines");
    pick("");reveal(false);set({mode,cards,total:cards.length,score:0,step:0});
+   window.scrollTo({top:0,behavior:"instant"});
  }
  const card=round?.cards[0],order=round?.mode==="order",serve=round?.mode==="serve";
  function answer(choice:string,when:number){
@@ -69,17 +71,19 @@ export function Listening({p,update,think,study}:Props){
    set({...round,score,cards,step:round.step+1});pick("");reveal(false);
  }
  return <section className="earLab">
- {!round?<><header><RadioArt market={!!think}/><small>{think?ui("小林的小店  /  NIGHT MARKET"):ui("听力  /  LISTENING")}</small>
+ {!round?<ActivityBank p={p} update={update} think={think} header={<header><RadioArt market={!!think}/><small>HSK {p.active}　·　{ui.pair("6 activities","六种练习")}</small>
  <h1>{think?ui("Think in Mandarin"):ui("Listen first")}</h1>
- <p>{think?ui("See it, say it, serve it. Point to the fruit or hold up the number with your fingers. Try the whole phrase before looking for words."):ui("Six short listens or fewer. Missed sounds come back after a pause. Replay at either speed, then try the line yourself.")}</p>
- <b>{think?ui(["One item","One or two","Mixed orders"][stage])+" · "+(stage<2?ui("5 of 6 unlocks the next counter"):ui("All counters open")):count+ui(" studied words · all HSK levels")}</b></header>
+ <p>{think?ui.pair("Picture a shelf, pack a basket or work out a new meeting time. Try each task in Mandarin.","记住货架上的物品，装好购物篮，算出新的见面时间。用中文试一试。"):ui("Six short listens or fewer. Missed sounds come back after a pause. Replay at either speed, then try the line yourself.")}</p>
+ <b>{ui.pair("Switch HSK levels for new challenges.","切换级别，练习不同的内容。")}</b></header>}>
+ <div className="bankDivider"><h2>{think?ui.pair("Night market","小林的小店"):ui.pair("From your collection","我的词库")}</h2>
+ <small>{think?ui(["One item","One or two","Mixed orders"][stage])+" · "+(stage<2?ui("5 of 6 unlocks the next counter"):ui("All counters open")):count+ui(" studied words · all HSK levels")}</small></div>
  {think&&<details><summary>{ui("Meet the menu · picture warm-up")}</summary><div className="menuGrid">{goods.map(([pic,noun])=><div key={pic}>{pic}<Chant text={"一"+noun} small show/><Hear text={"一"+noun}/></div>)}</div><p>{ui("一 · one　两 · two　 三 · three. Listen for the measure word between the number and the item. These starter phrases stay separate from your HSK collection.")}</p></details>}
  <div className="earModes">{(think?["serve","order"] as const:["words","lines"] as const).map((m,i)=><button key={m} disabled={!think&&count<2} onClick={()=>start(m)}>
  <small>0{i+1}　{think?ui(headings[m]):i?"句子":"词语"}</small><strong>{think?i?ui("Place an order"):ui("Serve the customer"):ui(headings[m])} →</strong>
  <span>{ui((think?["Hear an order and tap the matching picture.","Name the picture aloud. Reveal the choices and finish the sentence."]:["Hear Mandarin and find the characters.","Listen to a book example and choose its meaning."])[i])}</span></button>)}</div>
  {!think&&count<2&&<button className="primary" onClick={study}>{ui("Study two different words first →")}</button>}
  <label>{ui("Playback across the app")}　<select value={voice} onChange={e=>{quiet();select(e.target.value);localStorage.setItem("kaikou.voice",e.target.value)}}><option value="low">{ui("Lower voice")}</option><option value="original">{ui("Original recordings")}</option></select></label>
- <small>{ui("Some readings need a different speaker. Your choice stays on this device.")}</small></>:
+ <small>{ui("Some readings need a different speaker. Your choice stays on this device.")}</small></ActivityBank>:
  !card?<div className="earTask"><small>✦　{think?"收工啦！":ui("Session complete")}</small><h1>{round.score} / {round.total}</h1>
  <p>{ui("First try ·")} {round.step-round.total} {ui("retries")}</p>
  <button className="primary" onClick={()=>start(think?order?"serve":"order":round.mode)}>{think?ui("Switch roles"):ui("Another round")} →</button> <button className="secondary" onClick={()=>set(undefined)}>{ui("Done")}</button></div>:

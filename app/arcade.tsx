@@ -7,6 +7,9 @@ import {focusMap,needs,labels,type Attempt,type Skill,type Memory} from "./memor
 import {Garden,GardenBooth} from "./sentence-garden";
 import type {GardenResult} from "./garden";
 import {NightOrders} from "./night-orders";
+import {FoxPost,KoiCrossing} from "./festival-games";
+import {PostArt,KoiArt} from "./festival-art";
+import "./festival.css";
 import {Recall} from "./recall";
 import {priority} from "./deck";
 import {Hear,Glyphs} from "./voice";
@@ -26,7 +29,9 @@ function Painting({mode}:{mode:Mode}){
     <circle cx="116" cy="70" r="66" stroke="#ffe1a7" opacity=".22"/>
     <path d="M0 106Q44 80 90 107T180 98T240 103V130H0" fill="#0b2735" opacity=".23"/>
     {[[37,34],[189,55],[57,85],[170,18],[205,88],[78,18]].map(([x,y],i)=><path key={x} transform={`translate(${x} ${y}) scale(${i%2?.68:1})`} d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z" fill="#ffe6a4"/>)}
-    <g className="bob">
+    {mode==="post"&&<PostArt/>}
+    {mode==="koi"&&<KoiArt/>}
+    <g className={mode==="post"||mode==="koi"?undefined:"bob"}>
     {mode==="spark"&&<g><circle cx="115" cy="60" r="41" fill="#ffcd79"/><circle cx="115" cy="60" r="34" fill="#fff5dc"/><text x="115" y="74" fontSize="40" fill="#903345" textAnchor="middle">音</text>{[0,1,2].map(i=><path key={i} d={"M"+(165+8*i)+" "+(48-i*4)+"q12 "+(12+4*i)+" 0 "+(24+8*i)} stroke="#ffe8b1" strokeWidth="4" strokeLinecap="round"/>)}</g>}
     {mode==="rain"&&[0,1,2].map(i=><g key={i} transform={"translate("+(69+i*46)+" "+[62,82,48][i]+")"}><path d="M0-36V0" stroke="#bafce9" strokeDasharray="3 4"/><circle r="22" fill="#d6ff98" opacity=".18"/><circle r="14" fill="#ffed95"/><text y="6" fontSize="17" fill="#174253" textAnchor="middle">{"水火风"[i]}</text></g>)}
     {mode==="tray"&&<g><path d="M70 57H160Q154 109 115 103Q76 109 70 57" fill="#fff2ce"/><path d="M65 57H165M78 78H152M91 94H139" stroke="#ef855d" strokeWidth="6"/>{[94,115,136].map(x=><path key={x} d={"M"+x+" 46q-10-9 0-16t0-14"} stroke="#ffdd97" strokeWidth="4"/>)}</g>}
@@ -62,9 +67,9 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
   const found=needs(memory,scope||5).find(g=>training[g.skill]&&ids.has(g.id)&&(!g.recovering||now-g.last.at>=600000));
   const suggested=modes.find(m=>found&&m.id===training[found.skill]);
   function makeDeal(id:Mode,l:number,target=""){
-    const match:Record<Mode,Skill[]>={tone:["tone"],spark:["sound","tone","listening"],echo:["listening"],tray:["listening"],rain:["meaning"],rush:["meaning"],link:["sound","meaning"],flip:["meaning","sound"]};
+    const match:Record<Mode,Skill[]>={post:["meaning","sound","listening"],koi:["meaning"],tone:["tone"],spark:["sound","tone","listening"],echo:["listening"],tray:["listening"],rain:["meaning"],rush:["meaning"],link:["sound","meaning"],flip:["meaning","sound"]};
     const gaps=focusMap(memory,scope||5,match[id]);
-    const adapt=gaps.size>0||["spark","tray","rain"].includes(id);
+    const adapt=gaps.size>0||["post","koi","spark","tray","rain"].includes(id);
     const focus=adapt?priority(compatible.filter((w,i)=>l<5||i>=3||gaps.has(w.id)),log,marks,now)
       .sort((a,b)=>Number(b.id===target)-Number(a.id===target)||(gaps.get(b.id)?.weight||0)-(gaps.get(a.id)?.weight||0)):[];
     return deal(adapt||l>=5?compatible:pool,id,l,focus);
@@ -82,7 +87,7 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
   if(garden)return <Garden focusWord={turn===0&&typeof launch==="object"?launch:undefined} pool={studied(books,marks,0).sort((a,b)=>marks[b.id].at-marks[a.id].at)} scope={scope} log={log} record={onGarden} exit={()=>{setGarden(false);setTurn(t=>t+1);window.scrollTo(0,0)}}/>;
   if(!round)return <section className="arcade">
     <div className="hero theme0"><div className="sky"/><div className="hero-copy"><div className="eyebrow">{ui("Games ·")} {total} {total===1?ui("star"):ui("stars")}</div><h1>{ui("Night arcade")}</h1>
-      <p>{ui("Nine games built around your studied words. Grow sentences in the garden or collect stars at the eight booths.")}</p></div></div>
+      <p>{ui("Deliver secret letters, guide koi through the pond or grow a sentence. Every game uses words you’ve studied.")}</p></div></div>
     <div className="row arcade-tools"><div><h2>{ui("Choose a game")}</h2><small>{pool.length} {ui("studied ·")} {available} {ui("distinct matches")}</small></div>
       <select aria-label={ui("Game word pool")} value={scope} onChange={ev=>{setScope(+ev.target.value);page({})}}>
         <option value={0}>{ui("All HSK levels")}</option>{books.map((_,i)=><option key={i} value={i+1}>HSK {i+1}</option>)}
@@ -146,7 +151,7 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
   const recap=Array.from(new Set([...(firstWave?.cards??[]),...cards]));
   const errorLabel=mode==="tray"?(win?.errors===1?"order repeated":"orders repeated"):(win?.errors===1?"missed attempt":"missed attempts");
   return <div className="play-zone" key={turn}>
-    <div className="row board-nav"><button onClick={exit}>{ui("← Games")}</button><span className="eyebrow">{ui("Level")} {level+1}{waves(level)>1&&" · "+ui.pair("Round","轮次")+" "+(firstWave?2:1)+"/2"}</span><button onClick={()=>start(mode,level)}>{ui("Deal again")}</button></div>
+    <div className="row board-nav"><button onClick={exit}>{ui("← Games")}</button><span className="eyebrow">{ui.pair("Level "+(level+1),"第 "+(level+1)+" 关")}{waves(level)>1&&" · "+ui.pair("Round","轮次")+" "+(firstWave?2:1)+"/2"}</span><button onClick={()=>start(mode,level)}>{ui("Deal again")}</button></div>
     <section className="surface board">
       {win?<div className="victory" role="status">
         <div className="prize"><Medals n={win.points}/>
@@ -162,7 +167,7 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
         <div className="recap">{recap.map(w=><div key={w.id}><strong lang="zh-Hans"><Glyphs text={w.word} entry={w}/></strong><span>{w.py}</span><span>{gloss(w)}</span></div>)}</div>
       </div>:<>
         <h2>{ui(game.title)}</h2><p>{ui(game.task)}</p>
-        {mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
+        {mode==="post"?<FoxPost {...props}/>:mode==="koi"?<KoiCrossing {...props}/>:mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
       </>}
     </section>
   </div>

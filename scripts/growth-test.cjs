@@ -41,7 +41,7 @@ const words=require("../study-data/hsk1.json");
  }
  await q(".victory").waitFor();await fit();await click("All games");
  await click("HSK 1");await click("Reading");
- assert.equal(await q(".mailList button").count(),6);
+ assert.equal(await q(".mailList button").count(),12);
  await click("Book practice");await q(".bookPick select").selectOption("0");await fit();
  await q(".answerList button").nth(0).click();await click("Next question →");
  await q(".answerList button").nth(2).click();await q(".collected").waitFor();

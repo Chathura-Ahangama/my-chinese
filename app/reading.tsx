@@ -32,6 +32,7 @@ export function Reading({level,marks,stamps,onWin,saved,toggle,support}:{support
   const pick=suggested(level,marks,stamps);
   const [slot,setSlot]=useState(()=>Math.max(0,letters.findIndex(l=>!stamps[l.id])));
   const [attempt,reset]=useState(0);
+  const storyStart=useRef<HTMLDivElement>(null);
   const [py,showPy]=useState(support);
   const [en,showEn]=useState(false);
   const letter=letters[slot];
@@ -41,14 +42,15 @@ export function Reading({level,marks,stamps,onWin,saved,toggle,support}:{support
   const lines=personal.match(/[^。！？\n]{1,140}[。！？]?/g)?.filter(l=>/[一-鿿]/.test(l))||[];
   function open(n:number){
     setSlot(n);reset(old=>old+1);
-    window.scrollTo({top:0,behavior:"instant"});
+    if(storyStart.current)storyStart.current.scrollIntoView({block:"start",behavior:"instant"});
+    else window.scrollTo({top:0,behavior:"instant"});
   }
   return <Shelf.Provider value={{saved,toggle}}><section className="post">
     <div className="postHead"><div><div className="eyebrow">{ui("Reading · HSK")} {level}</div><h1>{ui("Midnight Post")}</h1></div>
       <div className="mailCount">{letters.filter(l=>stamps[l.id]).length} / {letters.length} {ui("stamps")}</div></div>
     <div className="inline shelfBar">
-      <button aria-pressed={!drawer&&!book} onClick={()=>{setDrawer(null);if(book){choose(false);open(Math.max(0,mail[level-1].findIndex(l=>!stamps[l.id])))}}}>{ui("Stories")}</button>
-      <button aria-pressed={!drawer&&book} onClick={()=>{setDrawer(null);if(!book){choose(true);open(pick)}}}>{ui("Book practice")}</button>
+      <button aria-pressed={!drawer&&!book} onClick={()=>{setDrawer(null);if(book){choose(false);setSlot(Math.max(0,mail[level-1].findIndex(l=>!stamps[l.id])))}}}>{ui("Stories")}<span aria-hidden> · {mail[level-1].length}</span></button>
+      <button aria-pressed={!drawer&&book} onClick={()=>{setDrawer(null);if(!book){choose(true);setSlot(pick)}}}>{ui("Book practice")}<span aria-hidden> · {drills[level-1].length}</span></button>
       <button aria-pressed={drawer==="paste"} onClick={()=>setDrawer("paste")}>{ui("Paste text")}</button>
       <button aria-pressed={drawer==="saved"} onClick={()=>setDrawer("saved")}>{ui("Saved ·")} {saved.length}</button>
     </div>
@@ -77,9 +79,10 @@ export function Reading({level,marks,stamps,onWin,saved,toggle,support}:{support
       <small>{drills[level-1].length} {ui("packs ·")} {courses[level-1][slot].words.filter(w=>marks[w.id]).length} {ui("words studied in this pack")}</small>
     </div>:<nav aria-label={ui("Reading exercises")} className="mailList">{letters.map((l,i)=>
       <button key={l.id} aria-pressed={i===slot} onClick={()=>{if(i!==slot)open(i)}}>
-        <span>{stamps[l.id]?"✓":"0"+(i+1)}</span>{ui(l.title)}
+        <span>{stamps[l.id]?"✓":String(i+1).padStart(2,"0")}</span>{ui(l.title)}
         {stamps[l.id]&&<small aria-label={stamps[l.id]+ui(" stars")}>{"★".repeat(stamps[l.id])}</small>}
       </button>)}</nav>}
+    <div ref={storyStart} className="storyStart"/>
     <Exercise key={letter.id+attempt} {...{level,letter,py,en,onWin}} best={stamps[letter.id]}
       pinyin={()=>showPy(!py)} english={()=>showEn(!en)} replay={()=>open(slot)} next={()=>open((slot+1)%letters.length)}/>
     </>}
@@ -140,7 +143,7 @@ function Exercise({level,letter,py,en,pinyin,english,onWin,best,replay,next}:{
       </div>:<>
       <div className="row"><div className="eyebrow">{ui("Question")} {step+1} / {letter.questions.length}</div>
         <span className="earned" aria-label={stars+ui(" stars left")}>{"★".repeat(stars)}{"☆".repeat(3-stars)}</span></div>
-      <h2>{ui(prompt)}</h2>
+      <h2>{letter.id.startsWith("book-")?ui.pair(prompt,"第 "+(clue+1)+" 句是什么意思？"):ui(prompt)}</h2>
       <div className="answerList">
         {choices.map((choice,i)=><button className={right&&answer===i?"correct":""} key={choice}
           disabled={right||misses.includes(i)} onClick={()=>choose(i)}><i>{"ABC"[i]}</i><span lang="zh-Hans">{choice}</span>{right&&answer===i?"✓":misses.includes(i)?"×":""}</button>)}
