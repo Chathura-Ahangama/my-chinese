@@ -414,9 +414,32 @@ const pool=entries.slice(2,34);
  assert.deepEqual(extend([0,1,2],1,4,new Set()),[0,1]);
  assert.deepEqual(extend([3],4,4,new Set()),[3]);
  assert.deepEqual(extend([0],1,4,new Set([1])),[0]);
- const stars={"post-0":3,"koi-3":1,"tray-5":2};
+ const stars={"post-0":3,"koi-3":1,"tray-5":2,"tea-4":2};
  assert.deepEqual(parseProgress(JSON.stringify({...initial,stars})).stars,stars);
  console.log("PASS unique recipients, solvable ponds, blocked paths, undo and star backups");
+}
+{
+ const {reviewWeek}=require("../app/activity.ts");
+ const noon=new Date(2026,11,31,12).getTime(),midnight=new Date(2027,0,1).getTime();
+ const week=reviewWeek({today:{due:midnight-1},past:{due:0},future:{due:midnight},last:{due:new Date(2027,0,7).getTime()-1},later:{due:new Date(2027,0,7).getTime()}},noon);
+ assert.deepEqual(week.map(d=>d.ids),[["past","today"],["future"],[],[],[],[],["last"]]);
+ const {flights,fits,describe}=require("../app/tea.ts");
+ const permutations=items=>items.length?items.flatMap(x=>permutations(items.filter(y=>y!==x)).map(arr=>[x,...arr])):[[]];
+ for(let level=0;level<=9;level++)for(let i=0;i<10;i++){
+   const cards=deal(pool,"tea",level).cards,trays=flights(cards,level);
+   assert.deepEqual(new Set(trays.flatMap(t=>t.choices)),new Set(cards));
+   for(const {clues,choices,order} of trays){
+     assert.ok(choices.length>=2&&choices.length<=4);
+     const possibilities=permutations(choices);
+     assert.deepEqual(possibilities.filter(list=>clues.every(c=>fits(list,c))),[order]);
+     for(const clue of clues){
+       assert.ok(describe(clue,"zh").includes(clue.a.word));
+       assert.ok(describe(clue,"zh",true).includes(clue.a.py));
+       assert.ok(possibilities.filter(list=>clues.every(c=>c===clue||fits(list,c))).length>1);
+     }
+   }
+ }
+ console.log("PASS local review dates and unique Tea house solutions");
 }
 for(const mode of modes)for(const [level,size] of sizes.entries()){
   const round=deal(pool,mode.id,level);

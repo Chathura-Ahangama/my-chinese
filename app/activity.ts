@@ -2,6 +2,23 @@ import {dayKey} from "./course";
 import type {Progress} from "./study";
 import {practiceSignal} from "./deck";
 
+// A snapshot of the next due date for each word and pattern. Group overdue
+// items with today, then use local midnights rather than fixed 24-hour steps.
+export function reviewWeek(marks:Progress["marks"],now:number){
+ const start=new Date(now);
+ start.setHours(0,0,0,0);
+ const week=Array.from({length:7},()=>{
+   const date=new Date(start);
+   const end=start.setDate(start.getDate()+1);
+   return {date,end,ids:[] as string[]};
+ });
+ for(const [id,mark] of Object.entries(marks)){
+   week.find(day=>mark.due<day.end)?.ids.push(id);
+ }
+ for(const day of week)day.ids.sort((a,b)=>marks[a].due-marks[b].due);
+ return week;
+}
+
 // Revisit the page clock only when a visible suggestion, greeting or date
 // can change. Calendar boundaries are local, even on a daylight-saving day.
 export function nextStudyChange(p:Progress,now:number){

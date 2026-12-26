@@ -49,9 +49,9 @@ if(!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(url)) throw Error("Use a l
  await click("Show a hint");await click(/Check my reply/);assert.equal(await btn("I said it unaided").count(),0);
  await click("I needed help");await click(/Next turn/);await check(".over","1 left");await click(/Check my reply/);await click("I said it unaided");
  await click(/Open Practice/);await wait(".room");await shot("practice");await page.reload();await click("Word library");await wait(".lesson");
- await click("My lanterns");await check("dialog[open]","门票");await check("dialog[open]","周末");await click("Close journal");
+ await click("My lanterns");await check("dialog[open]","门票");await check("dialog[open]","周末");await click("Close settings");
  assert.equal(Object.keys(await marks()).length,2);console.log("PASS recording, self-rating, mixed Practice, saved progress");
- await click("HSK 1");await click("Bookmarks and backup");await page.locator("dialog input:not([type])").fill("6");
+ await click("HSK 1");await click("Settings");await click("Bookmarks");await page.locator("dialog input:not([type])").fill("6");
  await page.locator('dialog input[type=checkbox]').check();await click(/Start here/);await check(".word-face","白");
  await check(".practice","7");assert.equal((await marks())["1-2"].spoken,0);
  await page.locator("input[type=search]").fill("#1");await page.locator(".entry").first().click();await click("Patterns");await click("Example 2");await check(".translation","My love");
@@ -60,12 +60,12 @@ if(!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(url)) throw Error("Use a l
  assert.equal((await marks())["1-1"].saved,"我很爱爸爸。");
  await page.getByLabel("Jump to a pattern").selectOption("g1-1");await check(".focus","量词");await click(/Make it yours/);await click(/Hide & speak/);await click(/Check my reply/);await click("I needed help");
  assert.ok((await marks())["g1-1"].helped);console.log("PASS placement, multi-example, custom text, grammar");
- await click("Bookmarks and backup");const pending=page.waitForEvent("download");await click("Export");const download=await pending;
+ await click("Settings");await click("Backup & sync");const pending=page.waitForEvent("download");await click("Export");const download=await pending;
  const phone=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
  phone.on("pageerror",e=>errors.push(e.message));await phone.goto(url);await phone.getByRole("button",{name:"Word library",exact:true}).click();await phone.waitForSelector(".lesson");
- await phone.locator(".settings").click();await phone.locator('input[type=file]').setInputFiles(await download.path());
+ await phone.locator(".studyBar .navSettings").click();await phone.locator("[data-section=backup]").click();await phone.locator('input[type=file]').setInputFiles(await download.path());
  await phone.getByText(/Progress merged/).waitFor({timeout:4000});
- await phone.getByRole("button",{name:"Close",exact:true}).click();assert.ok((await phone.locator(".practice").innerText()).includes("7"));
+ await phone.getByRole("button",{name:"Close settings",exact:true}).click();assert.ok((await phone.locator(".practice").innerText()).includes("7"));
  await phone.getByRole("button",{name:/Practice 7/}).click();await phone.waitForSelector(".room");assert.equal(await phone.evaluate(()=>document.body.scrollWidth),375);
  await phone.close();console.log("PASS desktop to mobile backup");
  await click("Close");

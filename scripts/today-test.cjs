@@ -39,13 +39,13 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  await shot("today-done");
  await q(".dayLog").click();
  assert.equal(await p.locator(".dayChecks .done").count(),3);
- await click("Close calendar");
+ await click("Close settings");
  await click("Browse packs");await click("Part 3");await click("Start learning →");
  for(let j=0;j<4;j++){await click("Quick check →");await click("I don’t know yet");await click("Continue")}
  await click("Try the pattern →");await click("Reveal");await click("Got it");await click("Leave daily practice");
  assert.equal(Object.keys((await state()).marks).length,2);
  for(const level of [2,3,4,5]){
-   await click("HSK "+level);await check();await q(".taskMain").click();await click("Open pack →");await check();await click("Leave daily practice");
+   await q(".studyBar select").selectOption(String(level));await check();await q(".taskMain").click();await q(".packFace .primary").click();await check();await q(".dailyDialog header button").click();
  }
  await p.setViewportSize({width:1280,height:900});await shot("today-wide");
  assert.deepEqual(errors,[]);console.log("PASS Today 3/3, pair challenge, review, reading, grammar, exit, level changes and persistence");

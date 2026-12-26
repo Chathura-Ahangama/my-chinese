@@ -9,6 +9,7 @@ import type {GardenResult} from "./garden";
 import {NightOrders} from "./night-orders";
 import {FoxPost,KoiCrossing} from "./festival-games";
 import {PostArt,KoiArt} from "./festival-art";
+import {TeaHouse,TeaArt} from "./tea-house";
 import "./festival.css";
 import {Recall} from "./recall";
 import {priority} from "./deck";
@@ -31,7 +32,8 @@ function Painting({mode}:{mode:Mode}){
     {[[37,34],[189,55],[57,85],[170,18],[205,88],[78,18]].map(([x,y],i)=><path key={x} transform={`translate(${x} ${y}) scale(${i%2?.68:1})`} d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z" fill="#ffe6a4"/>)}
     {mode==="post"&&<PostArt/>}
     {mode==="koi"&&<KoiArt/>}
-    <g className={mode==="post"||mode==="koi"?undefined:"bob"}>
+    {mode==="tea"&&<TeaArt/>}
+    <g className={mode==="post"||mode==="koi"||mode==="tea"?undefined:"bob"}>
     {mode==="spark"&&<g><circle cx="115" cy="60" r="41" fill="#ffcd79"/><circle cx="115" cy="60" r="34" fill="#fff5dc"/><text x="115" y="74" fontSize="40" fill="#903345" textAnchor="middle">音</text>{[0,1,2].map(i=><path key={i} d={"M"+(165+8*i)+" "+(48-i*4)+"q12 "+(12+4*i)+" 0 "+(24+8*i)} stroke="#ffe8b1" strokeWidth="4" strokeLinecap="round"/>)}</g>}
     {mode==="rain"&&[0,1,2].map(i=><g key={i} transform={"translate("+(69+i*46)+" "+[62,82,48][i]+")"}><path d="M0-36V0" stroke="#bafce9" strokeDasharray="3 4"/><circle r="22" fill="#d6ff98" opacity=".18"/><circle r="14" fill="#ffed95"/><text y="6" fontSize="17" fill="#174253" textAnchor="middle">{"水火风"[i]}</text></g>)}
     {mode==="tray"&&<g><path d="M70 57H160Q154 109 115 103Q76 109 70 57" fill="#fff2ce"/><path d="M65 57H165M78 78H152M91 94H139" stroke="#ef855d" strokeWidth="6"/>{[94,115,136].map(x=><path key={x} d={"M"+x+" 46q-10-9 0-16t0-14"} stroke="#ffdd97" strokeWidth="4"/>)}</g>}
@@ -67,9 +69,9 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
   const found=needs(memory,scope||5).find(g=>training[g.skill]&&ids.has(g.id)&&(!g.recovering||now-g.last.at>=600000));
   const suggested=modes.find(m=>found&&m.id===training[found.skill]);
   function makeDeal(id:Mode,l:number,target=""){
-    const match:Record<Mode,Skill[]>={post:["meaning","sound","listening"],koi:["meaning"],tone:["tone"],spark:["sound","tone","listening"],echo:["listening"],tray:["listening"],rain:["meaning"],rush:["meaning"],link:["sound","meaning"],flip:["meaning","sound"]};
+    const match:Record<Mode,Skill[]>={tea:["sound","meaning"],post:["meaning","sound","listening"],koi:["meaning"],tone:["tone"],spark:["sound","tone","listening"],echo:["listening"],tray:["listening"],rain:["meaning"],rush:["meaning"],link:["sound","meaning"],flip:["meaning","sound"]};
     const gaps=focusMap(memory,scope||5,match[id]);
-    const adapt=gaps.size>0||["post","koi","spark","tray","rain"].includes(id);
+    const adapt=gaps.size>0||["tea","post","koi","spark","tray","rain"].includes(id);
     const focus=adapt?priority(compatible.filter((w,i)=>l<5||i>=3||gaps.has(w.id)),log,marks,now)
       .sort((a,b)=>Number(b.id===target)-Number(a.id===target)||(gaps.get(b.id)?.weight||0)-(gaps.get(a.id)?.weight||0)):[];
     return deal(adapt||l>=5?compatible:pool,id,l,focus);
@@ -167,7 +169,7 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
         <div className="recap">{recap.map(w=><div key={w.id}><strong lang="zh-Hans"><Glyphs text={w.word} entry={w}/></strong><span>{w.py}</span><span>{gloss(w)}</span></div>)}</div>
       </div>:<>
         <h2>{ui(game.title)}</h2><p>{ui(game.task)}</p>
-        {mode==="post"?<FoxPost {...props}/>:mode==="koi"?<KoiCrossing {...props}/>:mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
+        {mode==="tea"?<TeaHouse {...props}/>:mode==="post"?<FoxPost {...props}/>:mode==="koi"?<KoiCrossing {...props}/>:mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
       </>}
     </section>
   </div>

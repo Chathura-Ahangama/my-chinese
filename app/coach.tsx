@@ -1,4 +1,5 @@
 import {useUI} from "./interface";
+import {useDevice} from "./device";
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
 import {guidance,focusMap} from "./memory";
 import {learn,books,index,type Entry,type Progress} from "./study";
@@ -21,7 +22,7 @@ export function Coach({p,now,update,line}:Props){
  const request=useRef<AbortController|null>(null);
  const [lesson,set]=useState<Challenge>(),[busy,wait]=useState(false),[error,report]=useState("");
  const [finished,finish]=useState(false);
- const [enabled,enable]=useState(false);
+ const {coach:enabled}=useDevice();
  useEffect(()=>{
    const timer=setTimeout(()=>{
      try{
@@ -30,7 +31,6 @@ export function Coach({p,now,update,line}:Props){
       if(saved?.day===day&&word&&p.marks[word.id]&&validExchange(saved.exchange,word.word)){
        set({word,exchange:saved.exchange,challenge:saved.challenge,reason:saved.reason});finish(!!saved.done);
       }
-      enable(localStorage.getItem("kaikou.daily.coach")==="yes");
      }catch{/* Local caching is optional. */}
    },0);
    return ()=>{clearTimeout(timer);request.current?.abort()};
@@ -85,12 +85,6 @@ export function Coach({p,now,update,line}:Props){
  </>}
  {!lesson&&!enabled&&<small>{ui("Uses your studied words and grammar with Gemini. Free-tier requests may be reviewed.")}</small>}
  {error&&<p role="status">{ui(error)} <button className="secondary" onClick={()=>line(current.word)}>{ui("Book example")}</button></p>}
- <details><summary>{ui("Daily coaching")} {enabled?ui("on"):ui("off")}</summary>
- <small>{ui("Gemini receives selected study words, a grammar cue and difficulty. Google may review free-tier requests. Auto-create runs once per level per day when you visit Today.")}</small>
- <label><input type="checkbox" checked={enabled} onChange={e=>{
-   const on=e.target.checked;enable(on);
-   try{localStorage.setItem("kaikou.daily.coach",on?"yes":"no")}catch{}
- }}/> {ui("Auto-create my daily exchange")}</label></details>
  </section>;
 }
 

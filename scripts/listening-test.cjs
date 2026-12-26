@@ -18,14 +18,14 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  page.setDefaultTimeout(12000);
  async function fits(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Overflow")}
  try{
-  await page.goto("http://127.0.0.1:3211");await q(".notebook").waitFor();
-  await click("Listening");await fits();assert.equal(await q(".earModes button:disabled").count(),2);
+  await page.goto("http://127.0.0.1:3211");await q(".river").waitFor();
+  await click("More");await q(".allLinks button").filter({hasText:"Listening"}).click();await fits();assert.equal(await q(".earModes button:disabled").count(),2);
   await page.evaluate(()=>{
    const key="kaikou.progress.v1",p=JSON.parse(localStorage.getItem(key)),t=Date.now();
    for(const n of [230,138,146,271,380,425])p.marks["1-"+n]={at:t,due:t,streak:0,spoken:0,helped:false};
    localStorage.setItem(key,JSON.stringify(p));
   });
-  await page.reload();await click("Listening");
+  await page.reload();await click("More");await q(".allLinks button").filter({hasText:"Listening"}).click();
   await page.screenshot({path:"../tmp/listen.png",fullPage:true});
   await q(".earModes button").first().click();
   await page.waitForResponse("**/api/say",{timeout:30000});assert.equal(voice.voice,"low");
@@ -42,14 +42,14 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   await click("Exit exercise");await q(".earLab>label select").selectOption("original");await q(".earModes button").last().click();
   await page.waitForResponse("**/api/say",{timeout:30000});assert.equal(voice.voice,"original");
   await q(".earChoices button").first().click();await fits();
-  await click("Think");await q(".earModes button").last().click();
+  await click("More");await q(".allLinks button").filter({hasText:"Think"}).click();await q(".earModes button").last().click();
   const menu={"🍎":"一个苹果","🍌":"一根香蕉","🥚":"一个鸡蛋","🍞":"一片面包","🥛":"一杯牛奶","🍵":"一杯茶"};
   for(let i=0;i<6;i++){
    const pic=await q(".orderPic").innerText();await click("我说好了 →");await click(menu[pic]);await fits();await click("继续 →");
   }
   await q(".earTask h1").waitFor();assert.equal(await q(".earTask h1").innerText(),"6 / 6");
   await click("Switch roles →");await q(".pics button").first().click();await fits();await click("继续 →");
-  await page.reload();await click("Think");assert.match(await q(".earLab header b").innerText(),/One or two/);
+  await page.reload();await click("More");await q(".allLinks button").filter({hasText:"Think"}).click();assert.match(await q(".bankDivider small").innerText(),/One or two/);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("kaikou.progress.v1")).memory.events.filter(e=>e.source==="Listening").length),2);
   await page.setViewportSize({width:1200,height:920});await fits();
   assert.deepEqual(errors,[]);console.log("PASS both listening modes, speaker choice, mock mic and opt-in Google request, Think roles, unlock, persistence and layout");

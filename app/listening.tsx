@@ -1,4 +1,5 @@
 import {useUI} from "./interface";
+import {useDevice} from "./device";
 import {RadioArt} from "./radio-art";
 import {ActivityBank} from "./immersion-bank";
 import {useState,type Dispatch,type SetStateAction} from "react";
@@ -45,7 +46,7 @@ const headings={words:"Catch the word",lines:"Follow the sentence",serve:"听一
 export function Listening({p,update,think,study}:Props){
  const ui=useUI();
  const [round,set]=useState<Round>(),[guess,pick]=useState(""),[show,reveal]=useState(false);
- const [voice,select]=useState(()=>localStorage.getItem("kaikou.voice")||"low");
+ const {original,change}=useDevice();
  const stage=Math.min(2,[1,2].filter(i=>p.log["market-"+i]).length);
  const count=distinct(studied(books,p.marks,0)).length;
  function start(mode:Mode){
@@ -82,7 +83,7 @@ export function Listening({p,update,think,study}:Props){
  <small>0{i+1}　{think?ui(headings[m]):i?"句子":"词语"}</small><strong>{think?i?ui("Place an order"):ui("Serve the customer"):ui(headings[m])} →</strong>
  <span>{ui((think?["Hear an order and tap the matching picture.","Name the picture aloud. Reveal the choices and finish the sentence."]:["Hear Mandarin and find the characters.","Listen to a book example and choose its meaning."])[i])}</span></button>)}</div>
  {!think&&count<2&&<button className="primary" onClick={study}>{ui("Study two different words first →")}</button>}
- <label>{ui("Playback across the app")}　<select value={voice} onChange={e=>{quiet();select(e.target.value);localStorage.setItem("kaikou.voice",e.target.value)}}><option value="low">{ui("Lower voice")}</option><option value="original">{ui("Original recordings")}</option></select></label>
+ <label>{ui("Playback across the app")}　<select value={original?"original":"low"} onChange={e=>{quiet();change("original",e.target.value==="original")}}><option value="low">{ui("Lower voice")}</option><option value="original">{ui("Original recordings")}</option></select></label>
  <small>{ui("Some readings need a different speaker. Your choice stays on this device.")}</small></ActivityBank>:
  !card?<div className="earTask"><small>✦　{think?"收工啦！":ui("Session complete")}</small><h1>{round.score} / {round.total}</h1>
  <p>{ui("First try ·")} {round.step-round.total} {ui("retries")}</p>

@@ -1,4 +1,5 @@
 import {useUI} from "./interface";
+import {useDevice} from "./device";
 import {useEffect,useRef,useState} from "react";
 import {pinyin} from "pinyin-pro";
 import {hasTarget,wordForms,type Entry} from "./study";
@@ -318,13 +319,8 @@ export function Garden({pool,scope,log,record,exit,focusWord}:Props){
  const [word,deal]=useState(()=>focusWord??chooseFocus(inScope,log,Date.now(),new Set())!);
  const [blooms,grow]=useState<Bloom[]>([]);
  const [phase,move]=useState<"play"|"success"|"recap">("play");
- const [online,toggle]=useState(()=>{
-   try{return localStorage.getItem("kaikou.garden.tutor")!=="off"}catch{return false}
- });
- function toggleOnline(){
-   toggle(!online);
-   try{localStorage.setItem("kaikou.garden.tutor",online?"off":"on")}catch{/* Session only. */}
- }
+ const {garden:online,change}=useDevice();
+ function toggleOnline(){change("garden",!online)}
  const [free,setFree]=useState(false);
  const [rebuild,setRebuild]=useState<Bloom>();
  const total=Math.min(3,inScope.length);

@@ -1,4 +1,5 @@
 import {useUI} from "./interface";
+import {useDevice} from "./device";
 import {useEffect,useRef,useState} from "react";
 
 import {Analysis} from "./analyze";
@@ -23,8 +24,7 @@ function openPlayer(){
   return player;
 }
 
-async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal){
-  const voice=localStorage.getItem("kaikou.voice")==="original"?"original":"low";
+async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal,voice:"original"|"low"){
   const id=JSON.stringify([text,py,slow,voice]);
   const cached=clips.get(id);
   if(cached)return cached;
@@ -47,6 +47,7 @@ async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal){
 type Props={text:string;py?:string;slow?:boolean;auto?:boolean;label?:string;onLine?:(i:number)=>void;onEnded?:()=>void;credit?:boolean;gapMs?:number};
 export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,credit=false,gapMs=0}:Props){
  const ui=useUI();
+ const {original}=useDevice();
   const [error,setError]=useState("");
   const [speaker,setSpeaker]=useState("");
   const [state,setState]=useState<"idle"|"loading"|"playing">("idle");
@@ -116,7 +117,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
         synth.speak(speech);
       }
       try{
-        const clip=await getClip(lines[i],py.includes("\n")?(py.split("\n")[i]||""):py,slow,request.signal);
+        const clip=await getClip(lines[i],py.includes("\n")?(py.split("\n")[i]||""):py,slow,request.signal,original?"original":"low");
         if(request.signal.aborted)return;
         setSpeaker(clip.speaker);
         url=URL.createObjectURL(clip.blob);

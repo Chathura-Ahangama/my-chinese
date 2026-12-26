@@ -1,6 +1,7 @@
 import type { Entry, Mark } from "./study";
 
 export const modes = [
+  {id:"tea",title:"Tea house",hint:"Arrange the tea cups using clues in Mandarin.",task:"Read the clues. Tap the cups to place them from left to right. Tap a placed cup to take it back."},
   {id:"post",title:"Fox post",hint:"A secret password. A crowd of lookalikes. Who gets the letter?",task:"Match the Mandarin description and the password on the envelope to a recipient’s badge."},
   {id:"koi",title:"Koi crossing",hint:"Wake the koi and weave paths to the lotus flowers.",task:"Pick the word, then guide its koi to the marked lotus. Paths can’t cross."},
   {id:"spark",title:"Sound sparks",hint:"See it. Say it. Hear it come back.",task:"Try the sound before revealing any clues. Then listen for the same word in reverse."},

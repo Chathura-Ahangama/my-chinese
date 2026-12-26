@@ -205,7 +205,7 @@ function Lesson({round,onFinish}:{round:Session;onFinish:(misses:string[],right:
  </div></>;
 }
 
-export function Today({p,update,now,words,city,act,line,journal,issue,reading,grow}:{grow:(w:Entry)=>void;reading:()=>void;issue:React.ReactNode;act:(s:Dialogue)=>void;line:(w:Entry)=>void;journal:()=>void;city:()=>void;p:Progress;update:Update;now:number;words:()=>void}){
+export function Today({p,update,now,words,city,act,line,journal,issue,reading,grow,calendar,focus}:{calendar:()=>void;focus:()=>void;grow:(w:Entry)=>void;reading:()=>void;issue:React.ReactNode;act:(s:Dialogue)=>void;line:(w:Entry)=>void;journal:()=>void;city:()=>void;p:Progress;update:Update;now:number;words:()=>void}){
  const ui=useUI();
  const level=p.active,course=courses[level-1],parts:Segment[]=course.flatMap(b=>b.parts);
  const today=dayKey(now),due=dueList(p,now);
@@ -261,7 +261,7 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading,gr
  const spotlight=round?.items.map(w=>dialogues.find(d=>d.id===w.id)).find(Boolean);
  const newCount=next.words.filter(w=>!p.marks[w.id]).length;
  return <section className="dailyHome">
- <River now={now} level={level} log={p.log}>{studied.length>0&&<WordLantern pool={studied} grow={grow}/>}</River>
+ <River onCalendar={calendar} now={now} level={level} log={p.log}>{studied.length>0&&<WordLantern pool={studied} grow={grow}/>}</River>
  <div className="dailyGrid">
  <div className="dailyTasks">
  <div className="pathHeading"><h2>{ui("Today’s path")}</h2><small>{tasks.every(Boolean)?ui("All three complete"):tasks.filter(Boolean).length+" / 3 "+ui.pair("complete","已完成")}</small></div>
@@ -289,7 +289,7 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading,gr
  <Evening p={p} update={update} now={now} begin={()=>preview(next)}/>
  {level<3&&<InstructionLesson key={level}/>}
  {issue}
- <Notebook p={p} update={update} now={now} reading={reading}/>
+ <Notebook p={p} practice={focus} now={now} reading={reading}/>
  <Coach key={level+"-"+today} p={p} update={update} now={now} line={line}/>
  <button className="talkInvite" onClick={()=>act(suggested)}><span className="waveBadge" aria-hidden>◖))</span><span><small>{ui("Optional · two replies")}</small><b>{ui(suggested.title)}</b></span><span>{ui("Speak →")}</span></button>
  <dialog ref={modal} className="packDialog dailyDialog" aria-label={ui("Daily practice")} onClose={()=>{start(null);set("closed")}}>

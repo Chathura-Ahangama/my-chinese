@@ -11,7 +11,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  await page.route("**/api/tutor",r=>{sent=r.request().postDataJSON();return r.fulfill({status:503,json:{error:"test"}})});
  page.setDefaultTimeout(7500);
  try{
-  await page.goto("http://127.0.0.1:3211");await q(".notebook").waitFor();
+  await page.goto("http://127.0.0.1:3211");await q(".river").waitFor();
   await page.evaluate(()=>{
    const key="kaikou.progress.v1",p=JSON.parse(localStorage.getItem(key)),t=Date.now()-300000;
    delete p.memory;
@@ -29,7 +29,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   await click(/Games/);assert.match(await q(".arcadePick").innerText(),/Tone trails/);
   await click(/Try this game/);
   assert.ok((await q(".quiz").innerText()).includes("Tone")||await q(".melody").isVisible());
-  await page.reload();await click("View memory");await q(".memoryPref select").selectOption("Mystery");
+  await page.reload();await click("Settings");await click("Learning memory");await q(".memoryPref select").selectOption("Mystery");
   await q(".memoryPlan button").first().click();await q(".focusOptions button").nth(tone-1).click();
   await click(/Finish round/);await click("See my memory →");
   const profile=await state();
@@ -40,15 +40,15 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
    assert.ok(await q(".memoryBook").evaluate(node=>node.scrollWidth<=node.clientWidth));
    if(width===390&&process.env.KAIKOU_SHOTS)await page.screenshot({path:process.env.KAIKOU_SHOTS+"/memory.png"});
   }
-  await click("Close memory");await click("Create today’s issue");await q(".issueStrip [role=alert]").waitFor();
+  await click("Close settings");await click("Create today’s issue");await q(".issueStrip [role=alert]").waitFor();
   assert.equal(sent.guide.style,"Mystery");assert.ok(!sent.memory&&!sent.events);
   await click(/Review 6 items/);await q(".packFace").waitFor();
   assert.ok((await q(".packFace").innerText()).includes("Which tone for syllable"));
   await click("Leave daily practice");
-  await click("View memory");await click("Pause memory");await page.reload();
-  await q(".notebook").waitFor();assert.equal((await state()).memory.paused,true);
-  await click("View memory");await click("Resume memory");await click("Reset memory");await click("Forget learning checks");
-  await page.reload();await q(".notebook").waitFor();
+  await click("Settings");await click("Learning memory");await click("Pause memory");await page.reload();
+  await q(".river").waitFor();assert.equal((await state()).memory.paused,true);
+  await click("Settings");await click("Learning memory");await click("Resume memory");await click("Reset memory");await click("Forget learning checks");
+  await page.reload();await q(".river").waitFor();
   assert.equal((await state()).memory.events.length,0);
   assert.equal(Object.keys((await state()).marks).length,6);
   assert.deepEqual(errors,[]);

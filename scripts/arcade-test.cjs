@@ -72,7 +72,7 @@ const assert=require("node:assert/strict");
   await get(".arcade select").selectOption("1");
   assert.ok(await button(/Three of a kind level 2/).isDisabled());
   console.log("PASS all five wins, game gates, clean word marks, saved stars and mixed HSK");
-  await click("HSK 1");await click("Bookmarks and backup");
+  await click("HSK 1");await click("Settings");await click("Bookmarks");
   await get("dialog input:not([type])").fill("15");await get("dialog input[type=checkbox]").check();await click(/Start here/);
   await page.evaluate(()=>{const key="kaikou.progress.v1",p=JSON.parse(localStorage.getItem(key));for(let i=0;i<4;i++)for(const g of ["link","flip","echo","rush","tone"])p.stars[g+"-"+i]=3;localStorage.setItem(key,JSON.stringify(p))});
   await page.reload();await click("Word library");await get(".single").waitFor();

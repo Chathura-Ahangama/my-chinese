@@ -6,6 +6,8 @@ import {grammar} from "./grammar";
 import {distinct,gloss,modes,type Mode} from "./deck";
 import {searchBank} from "./garden";
 import {activity} from "./activity";
+import {useDevice} from "./device";
+import {settingsKeywords,settingsPages,type Panel} from "./preferences";
 import {Hear} from "./voice";
 
 const groups=[
@@ -20,14 +22,14 @@ export type Launch=Mode|"garden";
 type Props={
  active:Section;p:Progress;words:Entry[];now:number;
  navigate:(s:Section)=>void;level:(n:number)=>void;open:(w:Entry)=>void;
- play:(mode:Launch)=>void;settings:()=>void;journal:()=>void;
+ play:(mode:Launch)=>void;settings:(panel:Panel)=>void;
 };
 const vocabulary=books.flat();
 const rules=grammar.flat();
 const dock:Section[]=["Today","Words","Practice","Games"];
-type Choice={name:string;detail:string;icon:Section;run:()=>void;word?:Entry};
+type Choice={name:string;detail:string;icon:Section|"settings";run:()=>void;word?:Entry;keywords?:string};
 
-function Finder({navigate,play,open,words,p,close}:Props&{close:()=>void}){
+function Finder({navigate,play,open,words,p,settings,close}:Props&{close:()=>void}){
  const ui=useUI();
  const [value,setValue]=useState("");
  const [cursor,point]=useState(0);
@@ -45,11 +47,15 @@ function Finder({navigate,play,open,words,p,close}:Props&{close:()=>void}){
  });
  const item=(w:Entry):Choice=>({name:w.word,detail:(w.frame?ui(w.meaning):w.py+(ui.level>=4?"":" · "+gloss(w)))+" · HSK "+w.level,word:w,icon:w.frame?"Sentences":"Words",run:()=>open(w)});
  const bookmarks=[item(vocabulary.find(w=>w.id===p.places[p.active-1])!)];
+ const preferences:Choice[]=[
+   {name:"Settings",icon:"settings",detail:"Preferences",run:()=>settings("menu")},
+   ...settingsPages.map(({name,id})=>({name,icon:"settings" as const,detail:"Settings",keywords:settingsKeywords[id],run:()=>settings(id)}))
+ ];
  const results=q?[
-   ...[...activities,...games].filter(x=>match(x.name)||match(chineseFor(x.name))||match(chinese[x.icon])),
+   ...[...activities,...games,...preferences].filter(x=>match(x.name)||match(chineseFor(x.name))||(x.icon!=="settings"&&match(chinese[x.icon]))||(x.keywords&&match(x.keywords))),
    ...searchBank(vocabulary,value).slice(0,16).map(item),
    ...rules.filter(w=>match(w.word)||match(w.meaning)).slice(0,5).map(item)
- ]:[...bookmarks,...games.slice(0,4),...activities,...games.slice(4)];
+ ]:[...bookmarks,...games.slice(0,4),...activities,...games.slice(4),preferences[0]];
  function choose(choice:Choice){
    close();choice.run();
  }
@@ -83,68 +89,20 @@ function Finder({navigate,play,open,words,p,close}:Props&{close:()=>void}){
  </>
 }
 
-type Destination=Section|"garden";
-function Journey({p,words,now,go}:{p:Progress;words:Entry[];now:number;go:(s:Destination)=>void}){
- const ui=useUI();
- const {week,days,streak}=activity(p.log,now);
- const stats: [Destination,number,string][]=[
-   ["Words",words.length,"Words studied"],["Games",Object.values(p.stars).reduce((a,b)=>a+b,0),"Arcade stars"],
-   ["Reading",Object.keys(p.stamps).length,"Reading stamps"],["garden",words.filter(w=>p.log["bloom-"+w.id]).length,"Words in bloom"]
- ];
- return <>
-  <div className="weekSky">
-    <div><b>{ui.pair(streak+" day"+(streak===1?"":"s")+" in a row","连续学习 "+streak+" 天")}</b><span>{ui.pair(days+" study "+(days===1?"day":"days"),"共 "+days+" 天")}</span></div>
-    <div className="weekDays">{week.map(({date,count},i)=>
-     <div key={+date} aria-label={date.toLocaleDateString(ui.level>=3?"zh-CN":"en")+", "+count+ui(" of 3")} title={date.toLocaleDateString(ui.level>=3?"zh-CN":"en")+", "+count+ui(" of 3")}>
-       <span className={"dayLantern light"+count}><Ink name="lantern"/></span>
-       {i===6?ui("Today"):date.toLocaleDateString(ui.level>=3?"zh-CN":"en",{weekday:"short"})}
-     </div>)}</div>
-    <p>{ui("Complete a lesson, review or daily reading to light a lantern. Each extra check makes it brighter.")}</p>
-  </div>
-  <div className="journeyStats">{stats.map(([section,total,label])=><button key={label} onClick={()=>go(section)}>
-   <Ink name={section}/><strong>{total.toLocaleString()}</strong>{ui(label)}
-  </button>)}</div>
-  <h3>{ui("My word collection")}</h3>
-  {books.map((book,i)=>{
-    const count=book.filter(w=>p.marks[w.id]).length;
-    return <div className="shelfMeter" key={i}>HSK {i+1}<div className="meter"><div style={{width:100*count/book.length+"%"}}/></div><small>{count} / {book.length}</small></div>
-  })}
- </>
-}
-
 export function Navigation(props:Props){
  const ui=useUI();
- const {active,p,words,now,navigate,settings,journal}=props;
- const [panel,setPanel]=useState<"more"|"search"|"journey">();
- const [dark,theme]=useState(false);
- const [compact,setCompact]=useState(false);
+ const {active,p,words,now,navigate,settings}=props;
+ const [panel,setPanel]=useState<"more"|"search">();
+ const {moon:dark,compact,change}=useDevice();
  const sidebarAction=compact?"Expand sidebar":"Collapse sidebar";
- function toggleSidebar(){
-   const next=document.documentElement.classList.toggle("compactRail");
-   setCompact(next);
-   try{localStorage.setItem("kaikou.sidebar",next?"compact":"full")}catch{/* Session only. */}
- }
  const modal=useRef<HTMLDialogElement>(null);
  const search=useRef<HTMLButtonElement>(null);
  const {streak}=activity(p.log,now);
  function open(name:NonNullable<typeof panel>){setPanel(name);modal.current?.showModal()}
- function close(){modal.current?.close()}
- function go(s:Destination){
-   close();
-   if(s==="garden"){
-     if(words.length)props.play("garden");
-     else navigate("Words");
-   }else navigate(s);
- }
- function toggle(){
-   document.documentElement.classList.toggle("moon",!dark);theme(!dark);
-   try{localStorage.setItem("kaikou.appearance",dark?"paper":"moon")}catch{/* Session only. */}
- }
+ // A queued native close event can arrive after Ctrl K has reopened the finder.
+ function close(){modal.current?.close();setPanel(undefined)}
+ function go(s:Section){close();navigate(s)}
  useEffect(()=>{
-   const timer=window.setTimeout(()=>{
-     theme(document.documentElement.classList.contains("moon"));
-     setCompact(document.documentElement.classList.contains("compactRail"));
-   },0);
    function shortcut(e:KeyboardEvent){
      if(e.isComposing||e.defaultPrevented||document.querySelector("dialog[open]"))return;
      if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")||
@@ -153,7 +111,7 @@ export function Navigation(props:Props){
      }
    }
    document.addEventListener("keydown",shortcut);
-   return ()=>{clearTimeout(timer);document.removeEventListener("keydown",shortcut)};
+   return ()=>{document.removeEventListener("keydown",shortcut)};
  },[]);
  const brand=<button className="brand" onClick={()=>go("Today")} aria-label={ui("Kāikǒu home")}><i/>{ui.level>=4?"开口":<>Kāikǒu <span lang="zh-Hans">开口</span></>}</button>;
  function link(s:Section){
@@ -166,13 +124,13 @@ export function Navigation(props:Props){
  const menu=groups.map(g=><div key={g.title} className="navGroup">
    <div>{ui(g.title)}</div>{g.items.map(link)}
  </div>);
- const lanterns=<button className="navJournal" title={ui("My lanterns")} onClick={()=>{close();journal()}}><Ink name="lantern"/><span>{ui("My lanterns")}</span><Ink name="arrow"/></button>;
- const preferences=<button className="navSettings" onClick={()=>{close();settings()}} title={ui("Bookmarks and backup")} aria-label={ui("Bookmarks and backup")}><Ink name="settings"/><span>{ui("Bookmarks and backup")}</span></button>;
+ const lanterns=<button className="navJournal" title={ui("My lanterns")} onClick={()=>{close();settings('journal')}}><Ink name="lantern"/><span>{ui("My lanterns")}</span><Ink name="arrow"/></button>;
+ const preferences=<button className="navSettings" onClick={()=>{close();settings('menu')}} title={ui("Settings")} aria-label={ui("Settings")}><Ink name="settings"/><span>{ui("Settings")}</span></button>;
  return <>
   <a href="#study" className="skipStudy">{ui("Skip to study")}</a>
   <aside className="rail">
    <div className="railTop">{brand}
-    <button className="railToggle" onClick={toggleSidebar} title={ui(sidebarAction)} aria-label={ui(sidebarAction)} aria-expanded={!compact} aria-controls="studyLinks">
+    <button className="railToggle" onClick={()=>change("compact",!compact)} title={ui(sidebarAction)} aria-label={ui(sidebarAction)} aria-expanded={!compact} aria-controls="studyLinks">
      <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
       <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/><path className="railChevron" d="m16.5 9-3 3 3 3"/>
      </svg>
@@ -190,20 +148,20 @@ export function Navigation(props:Props){
    <button className="navSearch" ref={search} aria-label={ui("Search words and activities")} title={ui("Search words and activities (Ctrl K)")} onClick={()=>open("search")}>
     <Ink name="search"/><span>{ui("Find anything")}</span><kbd>Ctrl K</kbd>
    </button>
-   <button className="navStreak" onClick={()=>open("journey")} aria-label={ui("My progress, ")+streak+ui(" day streak")} title={ui("My progress")}><Ink name="flame"/>{streak}</button>
-   <button className="navTheme" title={dark?ui("Use paper theme"):ui("Use moonlight theme")} aria-label={dark?ui("Use paper theme"):ui("Use moonlight theme")} onClick={toggle}><Ink name={dark?"Today":"moon"}/></button>
+   <button className="navStreak" onClick={()=>settings("progress")} aria-label={ui("My progress, ")+streak+ui(" day streak")} title={ui("My progress")}><Ink name="flame"/>{streak}</button>
+   <button className="navTheme" title={dark?ui("Use paper theme"):ui("Use moonlight theme")} aria-label={dark?ui("Use paper theme"):ui("Use moonlight theme")} onClick={()=>change("moon",!dark)}><Ink name={dark?"Today":"moon"}/></button>
    {preferences}
   </header>
   <nav className="dock" aria-label={ui("Quick navigation")}>{dock.map(link)}
     <button aria-current={!dock.includes(active)?"page":undefined} onClick={()=>open("more")}><Ink name="more"/>{ui.level===2||ui.level===3?<><span>更多</span><small lang="en">More</small></>:ui("More")}</button>
   </nav>
-  <dialog className="navigateSheet" ref={modal} aria-label={panel==="more"?ui("All activities"):panel==="journey"?ui("My progress"):ui("Find anything")}
-   onClick={e=>{if(e.target===modal.current)close()}} onClose={()=>setPanel(undefined)}>
+  <dialog className="navigateSheet" ref={modal} aria-label={panel==="more"?ui("All activities"):ui("Find anything")}
+   onClick={e=>{if(e.target===modal.current)close()}} onCancel={close}>
    <div className="sheetInterior">
-    <div className="row"><h2>{panel==="more"?ui("All activities"):panel==="search"?ui("Find anything"):ui("My progress")}</h2>
+    <div className="row"><h2>{panel==="more"?ui("All activities"):ui("Find anything")}</h2>
      <button onClick={close} aria-label={ui("Close panel")}><Ink name="close"/></button></div>
     {panel==="more"?<><nav className="allLinks" aria-label={ui("All activities")}>{menu}</nav>
-     <div className="sheetEnd">{lanterns}{preferences}</div></>:panel==="search"?<Finder {...props} close={close}/>:panel==="journey"?<Journey p={p} now={now} words={words} go={go}/>:null}
+     <div className="sheetEnd">{lanterns}{preferences}</div></>:panel==="search"?<Finder {...props} close={close}/>:null}
    </div>
   </dialog>
  </>

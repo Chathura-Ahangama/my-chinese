@@ -1,4 +1,5 @@
 import {useUI} from "./interface";
+import {useDevice} from "./device";
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
 import {learn,books,index,rate,type Progress} from "./study";
 import {guidance} from "./memory";
@@ -14,7 +15,6 @@ import "./issue.css";
 type Saved={brief:Brief;issue:Issue};
 type Props={p:Progress;update:Dispatch<SetStateAction<Progress>>;date:string;view:string;fun:()=>void};
 const pending=new Map<string,Promise<Saved>>();
-const setting="kaikou.daily.issue.auto";
 const backoff=new Map<string,number>();
 const storageKey=(level:number)=>"kaikou.issue.v1."+level;
 function loadIssue(brief:Brief){
@@ -34,7 +34,8 @@ function loadIssue(brief:Brief){
 
 export function DailyIssue({p,update,date,view,fun}:Props){
  const ui=useUI();
- const [saved,save]=useState<Saved>(),[auto,toggle]=useState(false),[busy,wait]=useState(false),[error,report]=useState("");
+ const [saved,save]=useState<Saved>(),[busy,wait]=useState(false),[error,report]=useState("");
+ const {issue:enabled}=useDevice();
  const [screen,open]=useState<"read"|"scene"|null>(null),modal=useRef<HTMLDialogElement>(null);
  const level=p.active,brief=briefFor(p,date);
  const support=guidance(p.memory,level).support;
@@ -44,15 +45,13 @@ export function DailyIssue({p,update,date,view,fun}:Props){
  useEffect(()=>{
   let active=true;
   async function restore(){
-   let cached:Saved|undefined,enabled=false;
+   let cached:Saved|undefined;
    try{
-    enabled=localStorage.getItem(setting)==="yes";
     cached=JSON.parse(localStorage.getItem(storageKey(level))||"null");
     if(cached&&(!cached.brief||cached.brief.level!==level||!sayings[cached.brief.idiom]||
       !Array.isArray(cached.brief.ids)||!cached.brief.ids.every(id=>p.marks[id])||!validIssue(cached.issue,cached.brief)))cached=undefined;
    }catch{cached=undefined}
    if(!active)return;
-   toggle(enabled);
    if(!brief)return;
    if(cached?.brief.date===date){save(cached);return}
    if(!enabled&&!pending.has(storageKey(level)+"."+date))return;
@@ -70,7 +69,7 @@ export function DailyIssue({p,update,date,view,fun}:Props){
   return ()=>{active=false;clearTimeout(timer)};
   // Freeze the day's plan as soon as there is study history. Changes during an exercise apply tomorrow.
   // eslint-disable-next-line react-hooks/exhaustive-deps
- },[date,level,available]);
+ },[date,level,available,enabled]);
  function problem(e:unknown){
    return e instanceof Error&&e.message.includes("quota")?e.message:"Today’s issue couldn’t load. Your books and Fun cards still work.";
  }
@@ -80,11 +79,6 @@ export function DailyIssue({p,update,date,view,fun}:Props){
    try{save(await loadIssue(brief))}
    catch(e){backoff.set(storageKey(level),Date.now()+300000);report(problem(e))}
    finally{wait(false)}
- }
- function enable(yes:boolean){
-   toggle(yes);
-   try{localStorage.setItem(setting,yes?"yes":"no")}catch{}
-   if(yes&&!content&&!busy)void generate();
  }
  function show(next:"read"|"scene"){
    open(next);modal.current?.showModal();if(modal.current)modal.current.scrollTop=0;
@@ -107,7 +101,6 @@ export function DailyIssue({p,update,date,view,fun}:Props){
  {content?<>{view!=="Scenes"&&<button className="primary" onClick={()=>show("read")}>{p.log[readKey]?"✓ ":""}{ui("Read story")}</button>}
  {view!=="Reading"&&<button className="secondary" onClick={()=>show("scene")}>{p.log[sceneKey]?"✓ ":""}{ui("Play scene")}</button>}</>:available&&
  <button disabled={busy} className="primary" onClick={()=>void generate()}>{busy?ui("Preparing…"):error?ui("Try again"):ui("Create today’s issue")}</button>}
- {available&&<label><input type="checkbox" checked={auto} onChange={e=>enable(e.target.checked)}/> {ui("Auto-create daily")}</label>}
  </div></div>
  {play&&<Fun key={content?.title||"base"} day={serial(date)} topic={topic} issue={content}/>}
  <dialog className="issueModal" ref={modal} onClose={()=>open(null)} aria-label={ui("Daily exercise")}>
