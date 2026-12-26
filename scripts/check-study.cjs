@@ -13,6 +13,76 @@ assert.deepEqual(books.map(w=>w.length),[501,766,962,1005,1066]);
 assert.deepEqual(books.map(rows=>rows.flatMap(w=>w.examples).length),[534,863,1085,1123,1222]);
 const entries=books.flat();
 {
+ const {language,lessons,chineseFor,readSteps}=require("../app/interface.ts");
+ assert.deepEqual(readSteps("bad"),[0,0]);
+ assert.deepEqual(readSteps("[2,5]"),[2,5]);
+ assert.deepEqual(readSteps("[1000,0]"),[0,0]);
+ for(const key of lessons.flat())assert.match(chineseFor(key),/[一-鿿]/,key);
+ const beginner=language(1,[0,0]);
+ assert.equal(beginner("Listen"),"Listen · 听");
+ assert.equal(beginner("Continue"),"Continue");
+ assert.equal(language(1,[4,0])("Continue"),"Continue · 继续");
+ assert.equal(language(2,[0,0])("Continue"),"继续 · Continue");
+ assert.equal(language(3,[0,0])("Day-end exam"),"晚间测验 · Day-end exam");
+ for(const n of [4,5]){
+   const ui=language(n,[0,0]);
+   for(const label of ["Words","Reading","Listening","Patterns","Games","Day-end exam","Check translation","Show reply",
+    ...modes.flatMap(m=>[m.title,m.hint,m.task]),...grammar.slice(2).flat().map(g=>g.meaning)]){
+     assert.match(ui(label),/[一-鿿]/,label);
+     assert.ok(!ui(label).includes(label),label);
+   }
+   assert.equal(ui("我喜欢喝茶。"),"我喜欢喝茶。");
+ }
+ console.log("PASS interface progression, 32 instruction cards, navigation, games and grammar prompts");
+}
+{
+ const {paper,coverage,finishExam,validPassage,dictation,matches,divergence,prompt}=require("../app/exam.ts");
+ const {validExam}=require("../app/api/tutor/exam.ts");
+ const t=new Date(2026,11,30,21).getTime();
+ assert.equal(paper(initial,t),undefined);
+ const love=entries[0];
+ assert.ok(matches("我 爱 你！","我爱你。"));
+ assert.ok(!matches("我不爱你","我爱你"));
+ assert.equal(divergence("我不爱你","我爱你").next,"爱");
+ assert.deepEqual(dictation(love,"爱","ai3").pitch,{tone:4,choice:3,slot:0});
+ assert.equal(dictation(love,"爱","ai4").sound,true);
+ assert.equal(dictation(love,"爱","ai").sound,false);
+ for(const w of entries){
+   const r=dictation(w,w.word,w.py);
+   assert.ok(r.written&&r.sound,w.id);
+ }
+ const items=[...entries.slice(0,11),...entries.slice(-3),...grammar.flat().slice(0,3),grammar[4][19]];
+ const marks=Object.fromEntries(items.map(w=>[w.id,recognized(t)]));
+ let progress={...initial,marks};
+ const seen=new Set();
+ while(coverage(progress).left.length){
+   const sheet=paper(progress,t);
+   assert.ok(validPassage(sheet.story));
+   assert.ok(sheet.batch.length>0&&sheet.batch.length<=5);
+   for(const w of sheet.batch){assert.ok(!seen.has(w.id));seen.add(w.id)}
+   const attempts=[{id:sheet.batch[0].id,skill:"sound",result:"miss",source:"Exam"}];
+   progress=parseProgress(JSON.stringify(finishExam(progress,sheet,attempts,t)));
+   assert.equal(progress.memory.events.at(-1).source,"Exam");
+   assert.equal(progress.log["exam-day-2026-12-30"],t);
+ }
+ assert.equal(seen.size,items.length);
+ assert.deepEqual(progress.marks,marks);
+ const next=paper(progress,t);
+ assert.equal(coverage(finishExam(progress,next,[],t)).left.length,items.length-next.batch.length);
+ const newWord=entries[17];
+ const added={...progress,marks:{...marks,[newWord.id]:recognized(t)}};
+ assert.deepEqual(paper(added,t).batch,[newWord]);
+ assert.ok(validExam({kind:"exam",ids:["1-1","g1-1"]}));
+ assert.ok(!validExam({kind:"exam",ids:["missing"]}));
+ assert.ok(!validExam({kind:"exam",ids:["1-1","1-1"]}));
+ assert.ok(!validExam({kind:"translation",passage:next.story,line:"爱".repeat(351)}));
+ for(const rule of grammar.flat()){
+   const passage=prompt(rule,0);
+   assert.ok(validExam({kind:"translation",passage,line:passage.zh,pattern:rule.id}),rule.id);
+ }
+ console.log("PASS day-end exam, cumulative coverage, tone corrections, 100 patterns and backup");
+}
+{
  const {activity}=require("../app/activity.ts");
  const noon=new Date(2027,0,2,12).getTime();
  const log={"learn-2026-12-31":1,"review-2027-1-1":2,"read-2027-1-1":3,"bloom-1-4":4};

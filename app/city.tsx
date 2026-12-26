@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
 import {learn,books,type Progress} from "./study";
 import {shuffled,studied} from "./deck";
@@ -7,7 +8,8 @@ import {context,tutor} from "./coaching";
 import {episodes,type Episode} from "./episodes";
 
 function Fox({rank}:{rank:number}){
- return <svg className="cityFox" viewBox="0 0 190 180" role="img" aria-label="Xiǎodēng the fox">
+ const ui=useUI();
+ return <svg className="cityFox" viewBox="0 0 190 180" role="img" aria-label={ui("Xiǎodēng the fox")}>
  <ellipse cx="93" cy="164" rx="78" ry="9" fill="#0b2034" opacity=".4"/>
  <g className="foxTail"><path d="M93 149Q124 85 181 84Q173 164 93 157" fill="#ed793d"/><path d="M149 91L150 110L165 105L170 125Q182 107 181 84Z" fill="#fff0cb"/></g>
  <path d="M53 157Q46 100 89 81Q133 101 122 157Z" fill="#e26136"/>
@@ -45,6 +47,7 @@ function Skyline(){
 }
 
 function Tutor({episode,p}:{episode:Episode;p:Progress}){
+ const ui=useUI();
  const [ready,setReady]=useState<boolean>(),[lines,setLines]=useState<string[]>([]);
  const [draft,write]=useState(""),[pending,wait]=useState(false),[error,warn]=useState(false);
 
@@ -68,17 +71,18 @@ function Tutor({episode,p}:{episode:Episode;p:Progress}){
    setLines([...lines,text,answer]);write("");
   }catch(err){if(!controller.signal.aborted){report(err instanceof Error?err.message:"No reply");warn(true)}}finally{wait(false)}
  }
- return <section className="surface localChat"><div className="eyebrow">Free conversation · HSK {p.active}</div><h2>Talk with Xiaolin</h2>
- {ready?<><p><small>Gemini · Google receives your messages, recent words and scene. Free-tier chats may be reviewed. Avoid personal details.</small></p>
- {lines.map((line,i)=><div className="chatLine" key={i}><small>{i%2?"Xiaolin":"You"}</small><Chant small show={false} text={line}/>{!!(i%2)&&<Hear text={line}/>}</div>)}
- <form onSubmit={e=>{e.preventDefault();void send()}}><input value={draft} maxLength={140} placeholder="你好！" aria-label="Message Xiaolin" onChange={e=>write(e.target.value)} disabled={pending}/><button className="primary" disabled={!draft.trim()||pending}>{pending?"Thinking…":"Send"}</button></form>
- {pending&&<><p role="status">{status}</p><button onClick={()=>request.current?.abort()}>Cancel</button></>}
- {error&&<p role="alert">{status}</p>}
- </>:<p>{ready===false?"Gemini is unavailable. Guided conversation still works.":"Checking Gemini…"}</p>}
+ return <section className="surface localChat"><div className="eyebrow">{ui("Free conversation · HSK")} {p.active}</div><h2>{ui("Talk with Xiaolin")}</h2>
+ {ready?<><p><small>{ui("Gemini · Google receives your messages, recent words and scene. Free-tier chats may be reviewed. Avoid personal details.")}</small></p>
+ {lines.map((line,i)=><div className="chatLine" key={i}><small>{i%2?ui("Xiaolin"):ui("You")}</small><Chant small show={false} text={line}/>{!!(i%2)&&<Hear text={line}/>}</div>)}
+ <form onSubmit={e=>{e.preventDefault();void send()}}><input value={draft} maxLength={140} placeholder="你好！" aria-label={ui("Message Xiaolin")} onChange={e=>write(e.target.value)} disabled={pending}/><button className="primary" disabled={!draft.trim()||pending}>{pending?ui("Thinking…"):ui("Send")}</button></form>
+ {pending&&<><p role="status">{ui(status)}</p><button onClick={()=>request.current?.abort()}>{ui("Cancel")}</button></>}
+ {error&&<p role="alert">{ui(status)}</p>}
+ </>:<p>{ready===false?ui("Gemini is unavailable. Guided conversation still works."):ui("Checking Gemini…")}</p>}
  </section>
 }
 
 function Mission({episode,p,complete,back}:{episode:Episode;p:Progress;complete:(helped:boolean)=>void;back:()=>void}){
+ const ui=useUI();
  const [branch,choose]=useState<0|1>(),[tiles,deal]=useState<string[]>([]),[built,build]=useState<string[]>([]);
  const [hint,help]=useState(false),[said,speak]=useState(false),[wrong,miss]=useState(false);
  const needed=useRef(false);
@@ -90,34 +94,36 @@ function Mission({episode,p,complete,back}:{episode:Episode;p:Progress;complete:
   needed.current=false;choose(n);deal(mix);build([]);speak(false);miss(false);
  }
  return <div className="missionGrid"><article className="surface cityMission">
- <div className="row"><button className="quiet" onClick={back}>← Map</button><button aria-pressed={hint} onClick={()=>help(!hint)}>Pinyin & English</button></div>
- <h2>{episode[0]}</h2><p>{episode[3]}</p>
- <div className="friendLine"><small>Xiaolin</small><Chant text={episode[4]} show={hint} small/><Hear text={episode[4]}/>{hint&&<p>{episode[5]}</p>}</div>
- {branch===undefined?<><h3>Choose your reply</h3>{([0,1] as const).map(n=><button className="cityChoice" key={n} onClick={()=>start(n)}>{episode[n?11:7]} →</button>)}</>:
- <div key={branch}><small>You · {episode[branch?11:7]}</small>
- {!ready?<><h3>Build your line</h3>
+ <div className="row"><button className="quiet" onClick={back}>{ui("← Map")}</button><button aria-pressed={hint} onClick={()=>help(!hint)}>{ui("Pinyin & English")}</button></div>
+ <h2>{ui(episode[0])}</h2><p>{ui(episode[3])}</p>
+ <div className="friendLine"><small>{ui("Xiaolin")}</small><Chant text={episode[4]} show={hint} small/><Hear text={episode[4]}/>{hint&&<p>{episode[5]}</p>}</div>
+ {branch===undefined?<><h3>{ui("Choose your reply")}</h3>{([0,1] as const).map(n=><button className="cityChoice" key={n} onClick={()=>start(n)}>{ui(episode[n?11:7])} →</button>)}</>:
+ <div key={branch}><small>{ui("You ·")} {ui(episode[branch?11:7])}</small>
+ {!ready?<><h3>{ui("Build your line")}</h3>
  <div className="orderLine">{target.map((_,i)=><span key={i}>{built[i]||"…"}</span>)}</div>
  <div className="inline">{tiles.map(word=><button className="secondary" key={word} disabled={built.includes(word)} onClick={()=>{
  if(word!==target[built.length]){needed.current=true;miss(true);return}miss(false);build([...built,word]);
- }}>{word}</button>)}</div>{wrong&&<p>Try starting the next part with {target[built.length][0]}.</p>}</>:
+ }}>{word}</button>)}</div>{wrong&&<p>{ui("Try starting the next part with")} {target[built.length][0]}.</p>}</>:
  <><Chant text={target.join("")} show={hint} small/><Hear text={target.join("")}/>
- {said?<><div className="friendLine"><small>Xiaolin</small><Chant text={episode[branch?12:8]} show={hint} small/><Hear auto text={episode[branch?12:8]}/>{hint&&<p>{episode[branch?13:9]}</p>}</div>
- <p role="status">✦ Lantern lit · Mission complete</p><button className="primary" onClick={back}>Back to the city</button></>:
- <><p>Say your reply aloud. Record and compare if you like.</p><Recorder key={target.join("")} target={target.join("")}/><button className="primary" onClick={()=>{speak(true);complete(needed.current)}}>I said it →</button></>}</>}
- <button className="quiet" onClick={()=>choose(undefined)}>Change reply</button></div>}
+ {said?<><div className="friendLine"><small>{ui("Xiaolin")}</small><Chant text={episode[branch?12:8]} show={hint} small/><Hear auto text={episode[branch?12:8]}/>{hint&&<p>{episode[branch?13:9]}</p>}</div>
+ <p role="status">{ui("✦ Lantern lit · Mission complete")}</p><button className="primary" onClick={back}>{ui("Back to the city")}</button></>:
+ <><p>{ui("Say your reply aloud. Record and compare if you like.")}</p><Recorder key={target.join("")} target={target.join("")}/><button className="primary" onClick={()=>{speak(true);complete(needed.current)}}>{ui("I said it →")}</button></>}</>}
+ <button className="quiet" onClick={()=>choose(undefined)}>{ui("Change reply")}</button></div>}
  </article><Tutor episode={episode} p={p}/></div>
 }
 
 export function CityInvitation({p,open}:{p:Progress;open:()=>void}){
+ const ui=useUI();
  const count=episodes.filter((_,i)=>p.log["city-"+i]).length;
  const next=episodes[count],words=studied(books,p.marks,0).length;
  const gap=next?next[2]-words:0;
  return <button className="cityInvite" onClick={open}><Fox rank={[1,3,6,10].filter(n=>count>=n).length}/>
- <span><b>{next?next[0]:"Island of lights"}</b><small>{gap>0?gap+" more "+(gap===1?"word":"words")+" to unlock":"Lantern City · "+count+" / 10 lit"}</small></span>
+ <span><b>{next?ui(next[0]):ui("Island of lights")}</b><small>{gap>0?gap+ui(" more ")+(gap===1?ui("word"):ui("words"))+ui(" to unlock"):ui("Lantern City · ")+count+ui(" / 10 lit")}</small></span>
  <span aria-hidden>→</span></button>
 }
 
 export function City({p,update,study,play}:{p:Progress;update:Dispatch<SetStateAction<Progress>>;study:()=>void;play:()=>void}){
+ const ui=useUI();
  const [visit,enter]=useState<number>();
  const words=studied(books,p.marks,0).length;
  const lit=episodes.filter((_,i)=>p.log["city-"+i]).length;
@@ -129,13 +135,13 @@ export function City({p,update,study,play}:{p:Progress;update:Dispatch<SetStateA
  const now=Date.now();update(old=>learn({...old,log:{...old.log,["city-"+visit]:now}},now,{skill:"pattern",id:"",source:"City",result:helped?"miss":"clear"}))
  }}/>;
  return <section className="cityHome">
- <header className="cityBanner"><Skyline/><div><div className="eyebrow">Season one · {lit} / 10 lanterns</div><h1>Lantern City</h1><p>{next<0?"The island is glowing. Try another ending.":gap?"Study "+gap+" more "+(gap===1?"word":"words")+" to reach "+episodes[next][0]+".":"Xiaolin is waiting at "+episodes[next][0]+"."}</p>
- <button onClick={()=>gap?study():go(Math.max(0,next))}>{gap?"Study words":next<0?"Play again":"Continue the story"} →</button></div><Fox rank={rank}/></header>
- <div className="row foxStatus"><div><b>小灯 · Xiǎodēng</b><small>{["First steps","Jade scarf","Moon mark","Golden bell","Island crown"][rank]} · {rank===4?"All gifts earned":"Next gift at "+[1,3,6,10][rank]+" lit"}</small></div><button className="secondary" onClick={play}>Games ↗</button></div>
+ <header className="cityBanner"><Skyline/><div><div className="eyebrow">{ui("Season one ·")} {lit} {ui("/ 10 lanterns")}</div><h1>{ui("Lantern City")}</h1><p>{next<0?ui("The island is glowing. Try another ending."):gap?ui.pair("Study "+gap+" more words to reach "+episodes[next][0]+".","再学 "+gap+" 个词就能到达"+episodes[next][1]+"。"):ui.pair("Xiaolin is waiting at "+episodes[next][0]+".","小林在"+episodes[next][1]+"等你。")}</p>
+ <button onClick={()=>gap?study():go(Math.max(0,next))}>{gap?ui("Study words"):next<0?ui("Play again"):ui("Continue the story")} →</button></div><Fox rank={rank}/></header>
+ <div className="row foxStatus"><div><b>{ui("小灯 · Xiǎodēng")}</b><small>{ui(["First steps","Jade scarf","Moon mark","Golden bell","Island crown"][rank])} · {rank===4?ui("All gifts earned"):ui("Next gift at ")+[1,3,6,10][rank]+ui(" lit")}</small></div><button className="secondary" onClick={play}>{ui("Games ↗")}</button></div>
  <div className="cityStops">{episodes.map(([name,zh,need],i)=>{
  const done=!!p.log["city-"+i],locked=!done&&(i!==next||words<need);
- return <button key={name} disabled={locked} className={done?"lit":locked?"":"openStop"} onClick={()=>go(i)}><span>{done?"✓":i+1}</span><div><small>{zh}</small><b>{name}</b><small>{done?"Replay":locked?(words<need?need+" studied words":"Finish chapter "+i):"Speak with Xiaolin →"}</small></div></button>
+ return <button key={name} disabled={locked} className={done?"lit":locked?"":"openStop"} onClick={()=>go(i)}><span>{done?"✓":i+1}</span><div>{ui.level<3&&<small>{zh}</small>}<b>{ui(name)}</b><small>{done?ui("Replay"):locked?(words<need?ui.pair(need+" studied words","学会 "+need+" 个词"):ui.pair("Finish chapter "+i,"完成第 "+i+" 章")):ui("Speak with Xiaolin →")}</small></div></button>
  })}</div>
- <p>{words} words studied across HSK 1–5. Each chapter needs the previous lantern. Tap new characters to hear them.</p>
+ <p>{words} {ui("words studied across HSK 1–5. Each chapter needs the previous lantern. Tap new characters to hear them.")}</p>
  </section>
 }

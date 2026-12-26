@@ -1,6 +1,7 @@
 /* Preserve the artwork and the meaning of answer colours in low light. */
 :root.moon{
  color-scheme:dark;
+ --button-hover:#254858;
  --ink:#f5efdd;--paper:#122f40;--bg:#091e2c;--edge:#2d4b5b;--soft:#b9ced4;--cue:#1b3d4f;
  --red:#ffa384;--green:#88dec4;--rose:#53362f;--mint:#174b49;--shadow:0 5px 20px #040f1920
 }
@@ -40,6 +41,7 @@
 .moon .cityStops button span{background:#345468}
 .moon .funGrid .phraseCard,.moon .dailyDialog .sealed,.moon .memoryBand,.moon .cityInvite,.moon .hero-copy,.moon .river .dayLog{color:#fff5d8}
 .moon .issue .phraseCard button.glyph:hover,.moon .cinema button.glyph:hover,.moon .partner .actions button:hover,.moon .talkInvite,.moon .talkInvite small,.moon .talkInvite:hover:not(:disabled){color:var(--ink);background:var(--cue)}
+.moon .partner{color:#fff5d8}
 .moon .partner .actions button{color:var(--ink)}
 .moon .waveBadge{background:#1a655d}
 .moon :is(.analysis small,.gardenWords small,.takeNotes small){color:var(--soft)}
@@ -60,6 +62,12 @@
 .moon .launch:not(:disabled):hover{background:#713c30}
 .moon .gardenWords span{color:var(--red)}
 .moon .gardenCorrection{color:#ffdda9;background:#453527}
+.moon .gardenCorrection[data-outcome=wrong]{color:var(--game-error);background:var(--game-error-bg)}
+.moon .gardenLink:not(:disabled):hover,.moon .gardenIdea .row button:hover,.moon .gardenBank .row button:hover{background:var(--cue);color:var(--green)}
+.moon .gardenWords button:not(:disabled):hover{background:#254e5e}
+.moon .gardenTabs button[aria-pressed=true]{background:#24675e}
+.moon .gardenChips button:not(:disabled):hover{color:#55311e;background:#ffda9f}
+.moon .gardenWin h2[data-outcome=right]{color:var(--green);background:var(--mint)}
 .moon .gardenCorrection>small{color:inherit}
 .moon .gardenModel>p:last-child{color:var(--green);background:var(--mint)}
 .moon .earChoices .yes:disabled{background:var(--mint);color:var(--green)}.moon .earChoices .no:disabled{background:#552839;color:#ffbbb9}

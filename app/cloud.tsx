@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
 import {parseProgress,type Mark,type Progress} from "./study";
 import {mergeMemory} from "./memory";
@@ -18,6 +19,7 @@ export function mergeProgress(p:Progress,other:Progress){
  return {...other,memory:mergeMemory(p.memory,other.memory),marks,log:combine(p.log,other.log),packBest:combine(p.packBest,other.packBest),savedWords:[...new Set([...other.savedWords,...p.savedWords])],stamps:combine(p.stamps,other.stamps),stars:combine(p.stars,other.stars)};
 }
 export function Cloud({p,update,ready}:{p:Progress;update:Dispatch<SetStateAction<Progress>>;ready:boolean}){
+ const ui=useUI();
  const [enabled,toggle]=useState(false),[message,report]=useState(""),[attempt,retry]=useState(0);
  const rev=useRef<number|null>(null),synced=useRef("");
  useEffect(()=>{
@@ -69,9 +71,9 @@ export function Cloud({p,update,ready}:{p:Progress;update:Dispatch<SetStateActio
    rev.current=null;synced.current="";toggle(next);report(next?"Connecting…":"Paused on this browser.");
   }catch{report("Allow browser storage to sync.")}
  }
- return <section className="cloudBox"><b>Neon · personal backup</b>
- <p>Merge and back up progress, learning memory, bookmarks and saved sentences. Audio and chat transcripts stay out of this database.</p>
- <button className="secondary" onClick={()=>connect(!enabled)}>{enabled?"Pause sync":"Connect this browser"}</button>
- {enabled&&<button className="quiet" onClick={()=>{rev.current=null;retry(i=>i+1)}}>Sync now</button>}
- <p role="status">{message}</p></section>
+ return <section className="cloudBox"><b>{ui("Neon · personal backup")}</b>
+ <p>{ui("Merge and back up progress, learning memory, bookmarks and saved sentences. Audio and chat transcripts stay out of this database.")}</p>
+ <button className="secondary" onClick={()=>connect(!enabled)}>{enabled?ui("Pause sync"):ui("Connect this browser")}</button>
+ {enabled&&<button className="quiet" onClick={()=>{rev.current=null;retry(i=>i+1)}}>{ui("Sync now")}</button>}
+ <p role="status">{ui(message)}</p></section>
 }

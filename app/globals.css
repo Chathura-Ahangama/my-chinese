@@ -4,12 +4,17 @@
   --serif:Georgia,"Times New Roman",serif;--han:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
 }
 *{box-sizing:border-box}
+/* Keep the page idle between interactions. Leave timed exercises intact. */
+html:not(.motion) :is(.riverLights i,.skyWord svg,.foxTail,.foxHead,.foxBlink,.steam,.gardenFirefly,.art .bob,.talkWave i){animation:none!important}
+html:not(.motion) .riverLights{display:none}
+html:not(.motion) .skyWord svg{filter:none}
+html:not(.motion) .river .dayLog,html:not(.motion) dialog::backdrop{backdrop-filter:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:1216px;margin:auto;padding:0 32px 40px}
 [lang=zh-Hans]{font-family:var(--han)}
 button,input,textarea,select,.import{font:inherit;color:inherit}
 button,.import{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;background:none;font-size:14px;font-weight:600;border-radius:12px;padding:8px 14px;line-height:1.38;transition:background .2s,transform .2s,color .2s}
-button:not(:disabled):hover,.import:hover{background:#eee8dd}
+button:not(:disabled):hover,.import:hover{background:var(--button-hover,#eee8dd)}
 button:not(:disabled):active{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible,.import:focus-within{outline:3px solid #2887a3;outline-offset:3px}

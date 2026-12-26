@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useEffect,useRef,useState} from "react";
 
 import {Analysis} from "./analyze";
@@ -45,6 +46,7 @@ async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal){
 
 type Props={text:string;py?:string;slow?:boolean;auto?:boolean;label?:string;onLine?:(i:number)=>void;onEnded?:()=>void;credit?:boolean;gapMs?:number};
 export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,credit=false,gapMs=0}:Props){
+ const ui=useUI();
   const [error,setError]=useState("");
   const [speaker,setSpeaker]=useState("");
   const [state,setState]=useState<"idle"|"loading"|"playing">("idle");
@@ -129,14 +131,15 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
   }
   return <span className="hear"><button ref={button} className="secondary" type="button" onClick={play} title={speaker||undefined}>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>
-    {state==="loading"?"Preparing…":state==="playing"?"Stop":label||(slow?"Slow":"Listen")}</button>
-    {credit&&speaker&&<small>{["Chen Wang","Yue Tan","Chinese Lessons"].includes(speaker)?"Recorded by ":""}{speaker}</small>}
-    {error&&<span className="sound-error" role="status">{error}</span>}</span>;
+    {state==="loading"?ui("Preparing…"):state==="playing"?ui("Stop"):ui(label)||(slow?ui("Slow"):ui("Listen"))}</button>
+    {credit&&speaker&&<small>{["Chen Wang","Yue Tan","Chinese Lessons"].includes(speaker)?ui("Recorded by "):""}{speaker}</small>}
+    {error&&<span className="sound-error" role="status">{ui.level>=4?"语音暂时无法播放，请稍后再试。":error}</span>}</span>;
 }
 
 
 // Recordings only exist for the current speaking turn. Stop tracks on every exit.
 export function Recorder({target,py}:{target:string;py?:string}){
+ const ui=useUI();
   const [mode,setMode]=useState<"idle"|"asking"|"recording"|"ending">("idle");
   const [url,setUrl]=useState("");
   const [message,setMessage]=useState("");
@@ -193,9 +196,9 @@ export function Recorder({target,py}:{target:string;py?:string}){
   return <div className="recorder">
     <button className={mode==="recording"?"recording secondary":"secondary"} disabled={mode==="asking"||mode==="ending"} onClick={record}>
       <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" aria-hidden><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>
-      {mode==="recording"?"Stop recording":mode==="asking"?"Allow mic…":url?"Record again":"Record myself"}</button>
-    {url&&<audio controls src={url} aria-label="Your voice recording"/>}
-    <small aria-live="polite">{message|| (mode==="recording"?"Listening · stops after 12 seconds":"Private unless you choose Analyze.")}</small>
+      {mode==="recording"?ui("Stop recording"):mode==="asking"?ui("Allow mic…"):url?ui("Record again"):ui("Record myself")}</button>
+    {url&&<audio controls src={url} aria-label={ui("Your voice recording")}/>}
+    <small aria-live="polite">{ui(message)|| (mode==="recording"?ui("Listening · stops after 12 seconds"):ui("Private unless you choose Analyze."))}</small>
     {url&&<Analysis key={url} url={url} target={target} py={py}/>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useEffect,useRef,useState,type Dispatch,type SetStateAction} from "react";
 import {guidance,focusMap} from "./memory";
 import {learn,books,index,type Entry,type Progress} from "./study";
@@ -13,6 +14,7 @@ type Challenge={word:Entry;reason:string;challenge:string;exchange:Exchange};
 type Props={p:Progress;now:number;update:Dispatch<SetStateAction<Progress>>;line:(word:Entry)=>void};
 const words=books.flat();
 export function Coach({p,now,update,line}:Props){
+ const ui=useUI();
  const current=plan(words,p,now);
  const key="kaikou.coach.v1."+p.active;
  const day=dayKey(now);
@@ -70,29 +72,30 @@ export function Coach({p,now,update,line}:Props){
    update(old=>learn({...old,log:{...old.log,[(helped?"retry-":"recall-")+id]:time}},time,{id,skill:"pattern",source:"Workshop",result:helped?"hint":"clear"}));
    cache(lesson,true);finish(true);
  }
- return <section className="dailyCoach" aria-label="Xiaolin’s workshop">
- <div className="coachHeader"><span className="eyebrow">小林 · Xiaolin’s workshop</span><small>HSK {p.active} · Gemini</small></div>
- {busy?<p role="status">Writing a short exchange with {current.word.word}…</p>:
+ return <section className="dailyCoach" aria-label={ui("Xiaolin’s workshop")}>
+ <div className="coachHeader"><span className="eyebrow">{ui("小林 · Xiaolin’s workshop")}</span><small>HSK {p.active} · Gemini</small></div>
+ {busy?<p role="status">{ui("Writing a short exchange with")} {current.word.word}…</p>:
  lesson&&!finished?<Puzzle data={lesson} record={record}/>:<>
  {lesson&&finished&&<div className="coachDone"><small>✓ {lesson.exchange.title}</small>
  <Chant small show text={fullReply(lesson.exchange)}/><p>{lesson.exchange.meaning}</p>
- <div className="inline"><Hear text={fullReply(lesson.exchange)}/><button className="quiet" onClick={()=>line(lesson.word)}>Explore the book pattern →</button></div></div>}
- <div className="coachHeader"><div><h2>{current.reason}</h2>
- <p>{current.word.word} · {current.word.py} · {gloss(current.word)}</p></div>
- <button className="primary" onClick={()=>void create()}>{lesson?"New exchange":"Try a short exchange"} →</button></div>
+ <div className="inline"><Hear text={fullReply(lesson.exchange)}/><button className="quiet" onClick={()=>line(lesson.word)}>{ui("Explore the book pattern →")}</button></div></div>}
+ <div className="coachHeader"><div><h2>{ui(current.reason)}</h2>
+ <p>{current.word.word} · {current.word.py}{ui.level<4&&" · "+gloss(current.word)}</p></div>
+ <button className="primary" onClick={()=>void create()}>{lesson?ui("New exchange"):ui("Try a short exchange")} →</button></div>
  </>}
- {!lesson&&!enabled&&<small>Uses your studied words and grammar with Gemini. Free-tier requests may be reviewed.</small>}
- {error&&<p role="status">{error} <button className="secondary" onClick={()=>line(current.word)}>Book example</button></p>}
- <details><summary>Daily coaching {enabled?"on":"off"}</summary>
- <small>Gemini receives selected study words, a grammar cue and difficulty. Google may review free-tier requests. Auto-create runs once per level per day when you visit Today.</small>
+ {!lesson&&!enabled&&<small>{ui("Uses your studied words and grammar with Gemini. Free-tier requests may be reviewed.")}</small>}
+ {error&&<p role="status">{ui(error)} <button className="secondary" onClick={()=>line(current.word)}>{ui("Book example")}</button></p>}
+ <details><summary>{ui("Daily coaching")} {enabled?ui("on"):ui("off")}</summary>
+ <small>{ui("Gemini receives selected study words, a grammar cue and difficulty. Google may review free-tier requests. Auto-create runs once per level per day when you visit Today.")}</small>
  <label><input type="checkbox" checked={enabled} onChange={e=>{
    const on=e.target.checked;enable(on);
    try{localStorage.setItem("kaikou.daily.coach",on?"yes":"no")}catch{}
- }}/> Auto-create my daily exchange</label></details>
+ }}/> {ui("Auto-create my daily exchange")}</label></details>
  </section>;
 }
 
 function Puzzle({data,record}:{data:Challenge;record:(helped:boolean)=>void}){
+ const ui=useUI();
  const {exchange:x,word,challenge}=data;
  const [pieces]=useState(()=>{
    const list=shuffled(x.reply);
@@ -110,22 +113,22 @@ function Puzzle({data,record}:{data:Challenge;record:(helped:boolean)=>void}){
    }else reveal(true);
  }
  return <div className="coachPuzzle">
- <h2>{x.title}</h2><small>{data.reason} · {word.word} · {challenge==="guided"?"With clues":challenge==="stretch"?"Extra challenge":"Build a reply"}</small>
+ <h2>{x.title}</h2><small>{ui(data.reason)} · {word.word} · {challenge==="guided"?ui("With clues"):challenge==="stretch"?ui("Extra challenge"):ui("Build a reply")}</small>
  <div className="coachBubble"><Chant small show={hint||challenge==="guided"} text={x.question}/><Hear text={x.question}/>
  {(hint||challenge==="guided")&&<p>{x.english}</p>}</div>
- {!revealed?<><p>Say it first, then build your reply.</p><b>{x.meaning}</b>
+ {!revealed?<><p>{ui("Say it first, then build your reply.")}</p><b>{x.meaning}</b>
  <div className="coachOrder" aria-live="polite">{sentence||"…"}</div>
  <div className="inline">{pieces.map((s,i)=><button className="secondary" key={i} lang="zh-Hans" disabled={order.includes(i)} onClick={()=>{show("");pick([...order,i])}}>{s}</button>)}</div>
- {tip&&<p role="status">{tip}</p>}
- <div className="inline"><button className="quiet" disabled={!order.length} onClick={()=>{pick(order.slice(0,-1));show("")}}>Undo</button>
- {!hint&&<button className="quiet" onClick={()=>help(true)}>Hint</button>}
- {hint&&<button className="quiet" onClick={()=>{mark(true);reveal(true)}}>Show reply</button>}
- <button className="primary" disabled={!ready} onClick={check}>Check reply</button></div>
- {hint&&<p>{x.tip} Start with {x.reply[0]}.</p>}</>:
- <div className="coachDone"><small>{miss||hint?"One way to say it":"✓ You built the reply"}</small>
+ {tip&&<p role="status">{ui(tip)}</p>}
+ <div className="inline"><button className="quiet" disabled={!order.length} onClick={()=>{pick(order.slice(0,-1));show("")}}>{ui("Undo")}</button>
+ {!hint&&<button className="quiet" onClick={()=>help(true)}>{ui("Hint")}</button>}
+ {hint&&<button className="quiet" onClick={()=>{mark(true);reveal(true)}}>{ui("Show reply")}</button>}
+ <button className="primary" disabled={!ready} onClick={check}>{ui("Check reply")}</button></div>
+ {hint&&<p>{x.tip} {ui("Start with")} {x.reply[0]}.</p>}</>:
+ <div className="coachDone"><small>{miss||hint?ui("One way to say it"):ui("✓ You built the reply")}</small>
  <Chant small show text={fullReply(x)}/><Hear text={fullReply(x)} auto/>
  <p>{x.meaning}</p><p>{x.tip}</p>
- <div className="inline"><button className="primary" onClick={()=>record(miss||hint)}>Finish exchange</button>
- <button className="quiet" onClick={()=>record(true)}>More help next time</button></div></div>}
+ <div className="inline"><button className="primary" onClick={()=>record(miss||hint)}>{ui("Finish exchange")}</button>
+ <button className="quiet" onClick={()=>record(true)}>{ui("More help next time")}</button></div></div>}
  </div>;
 }

@@ -9,7 +9,21 @@ body:has(dialog[open]){overflow:hidden}
 .skipStudy{position:fixed;top:-80px;z-index:50;padding:12px;color:var(--paper);background:var(--ink)}
 .skipStudy:focus{top:12px}
 .rail{position:fixed;z-index:12;left:0;top:0;bottom:0;width:var(--rail);overflow:auto;scrollbar-width:thin;scrollbar-color:#d1aa7455 transparent;background:linear-gradient(175deg,#0f3041,#102d3a 54%,#163b4e);color:#e9ece7;display:flex;flex-direction:column;padding:0 15px}
-.rail .brand,.rail .brand:hover:not(:disabled){padding:0 10px;min-height:87px;justify-content:start;color:#fff4da;gap:10px;font:650 27px "Segoe UI",system-ui,sans-serif;background:none!important;border-bottom:1px solid #fdedce25;border-radius:0}
+.railTop{display:flex;align-items:center;justify-content:space-between;min-height:87px;border-bottom:1px solid #fdedce25}
+.rail .brand,.rail .brand:hover:not(:disabled){padding:0 5px;justify-content:start;color:#fff4da;gap:8px;font:650 26px "Segoe UI",system-ui,sans-serif;background:none!important}
+.rail .railToggle{padding:0;flex:0 0 36px;color:#bed3da;border-radius:10px}
+@media(max-width:1390px){.rail .brand span{display:none}}
+@media(min-width:1051px){
+ .compactRail{--rail:72px}
+ .compactRail .rail{padding-inline:11px}
+ .compactRail .railTop{justify-content:center}
+ .compactRail .railChevron{transform:translateX(30px) scaleX(-1)}
+ .compactRail .rail :is(.brand,.navGroup>div,small,.navJournal svg:last-child,.railPainting){display:none}
+ .compactRail .rail :is(.navGroup button,.navJournal){justify-content:center;padding-inline:0}
+ .compactRail .rail button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .compactRail .navGroup{padding-top:12px}
+ .compactRail .navGroup+.navGroup{margin-top:12px;border-top:1px solid #fdedce25}
+}
 .rail .brand i{filter:brightness(0) saturate(100%) invert(76%) sepia(74%) saturate(392%) hue-rotate(328deg) brightness(101%);width:31px}
 .rail .brand span{font-size:13px;color:#ffce87;letter-spacing:.05em}
 .navGroup>div,.finderLabel{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
@@ -84,7 +98,7 @@ dialog::backdrop{background:#061c2dcc;backdrop-filter:blur(5px)}
 .shelfMeter{display:grid;align-items:center;grid-template-columns:45px 1fr 80px;font-size:14px;gap:10px;margin-top:10px}
 .shelfMeter .meter{margin:0}.shelfMeter .meter>div{background:var(--green)}.shelfMeter small{text-align:right}
 @media(min-width:1051px) and (max-height:790px){
- .rail .brand{min-height:68px}.rail .navGroup>div{margin-top:12px}
+ .railTop{min-height:68px}.rail .navGroup>div{margin-top:12px}
  .rail .navGroup button{min-height:36px;padding-block:7px}.railBase{padding-top:8px}
  .railPainting{height:75px}
 }

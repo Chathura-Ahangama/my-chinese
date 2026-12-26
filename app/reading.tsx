@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {Shelf,Gloss} from "./glyphs";
 import {useState,useRef} from "react";
 import {type Scores} from "./deck";
@@ -25,6 +26,7 @@ function Stamp({letter,level}:{letter:Letter;level:number}){
 }
 
 export function Reading({level,marks,stamps,onWin,saved,toggle,support}:{support:boolean;marks:Record<string,Mark>;saved:string[];toggle:(key:string)=>void;level:number;stamps:Scores;onWin:(id:string,n:number,checks:boolean[])=>void}){
+ const ui=useUI();
   const [book,choose]=useState(false);
   const letters=(book?drills:mail)[level-1];
   const pick=suggested(level,marks,stamps);
@@ -42,41 +44,41 @@ export function Reading({level,marks,stamps,onWin,saved,toggle,support}:{support
     window.scrollTo({top:0,behavior:"instant"});
   }
   return <Shelf.Provider value={{saved,toggle}}><section className="post">
-    <div className="postHead"><div><div className="eyebrow">Reading · HSK {level}</div><h1>Midnight Post</h1></div>
-      <div className="mailCount">{letters.filter(l=>stamps[l.id]).length} / {letters.length} stamps</div></div>
+    <div className="postHead"><div><div className="eyebrow">{ui("Reading · HSK")} {level}</div><h1>{ui("Midnight Post")}</h1></div>
+      <div className="mailCount">{letters.filter(l=>stamps[l.id]).length} / {letters.length} {ui("stamps")}</div></div>
     <div className="inline shelfBar">
-      <button aria-pressed={!drawer&&!book} onClick={()=>{setDrawer(null);if(book){choose(false);open(Math.max(0,mail[level-1].findIndex(l=>!stamps[l.id])))}}}>Stories</button>
-      <button aria-pressed={!drawer&&book} onClick={()=>{setDrawer(null);if(!book){choose(true);open(pick)}}}>Book practice</button>
-      <button aria-pressed={drawer==="paste"} onClick={()=>setDrawer("paste")}>Paste text</button>
-      <button aria-pressed={drawer==="saved"} onClick={()=>setDrawer("saved")}>Saved · {saved.length}</button>
+      <button aria-pressed={!drawer&&!book} onClick={()=>{setDrawer(null);if(book){choose(false);open(Math.max(0,mail[level-1].findIndex(l=>!stamps[l.id])))}}}>{ui("Stories")}</button>
+      <button aria-pressed={!drawer&&book} onClick={()=>{setDrawer(null);if(!book){choose(true);open(pick)}}}>{ui("Book practice")}</button>
+      <button aria-pressed={drawer==="paste"} onClick={()=>setDrawer("paste")}>{ui("Paste text")}</button>
+      <button aria-pressed={drawer==="saved"} onClick={()=>setDrawer("saved")}>{ui("Saved ·")} {saved.length}</button>
     </div>
-    {drawer==="saved"?<article className="surface clippings"><h2>Saved from reading</h2>
-      <p>Collected across all five levels. Saving keeps a word here without marking it studied.</p>
-      {saved.length===0&&<p>Tap a word in a story and choose Save.</p>}
+    {drawer==="saved"?<article className="surface clippings"><h2>{ui("Saved from reading")}</h2>
+      <p>{ui("Collected across all five levels. Saving keeps a word here without marking it studied.")}</p>
+      {saved.length===0&&<p>{ui("Tap a word in a story and choose Save.")}</p>}
       {saved.map(key=>{
         const [text,py]=key.split("|");
-        return <div key={key} className="savedClip"><Gloss text={text} py={py}/><button className="quiet" onClick={()=>toggle(key)}>Remove</button></div>
+        return <div key={key} className="savedClip"><Gloss text={text} py={py}/><button className="quiet" onClick={()=>toggle(key)}>{ui("Remove")}</button></div>
       })}
-      <button className="secondary" onClick={()=>setDrawer(personal?"paste":null)}>Back to reading</button>
+      <button className="secondary" onClick={()=>setDrawer(personal?"paste":null)}>{ui("Back to reading")}</button>
     </article>:drawer==="paste"?<article className="surface clippings">
-      {!personal?<><h2>Read your own text</h2><p>Paste up to 2,500 characters. Only words you save are kept after you leave Reading.</p>
-        <textarea aria-label="Chinese passage" maxLength={2500} rows={6} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="在这里输入中文…"/>
-        <button className="primary" disabled={!/[一-鿿]/.test(draft)} onClick={()=>setPersonal(draft)}>Start reading →</button></>:
-        <><div className="inline tools"><Hear label="Read aloud" text={lines.join("\n")}/><button aria-pressed={py} onClick={()=>showPy(!py)}>Pinyin</button>
-        <button onClick={()=>setPersonal("")}>Edit text</button></div>
-        {lines.map((line,i)=><div key={i} className="mailLine"><Hear text={line} label={"Play line "+(i+1)}/><Chant text={line} show={py} small/></div>)}</>}
+      {!personal?<><h2>{ui("Read your own text")}</h2><p>{ui("Paste up to 2,500 characters. Only words you save are kept after you leave Reading.")}</p>
+        <textarea aria-label={ui("Chinese passage")} maxLength={2500} rows={6} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="在这里输入中文…"/>
+        <button className="primary" disabled={!/[一-鿿]/.test(draft)} onClick={()=>setPersonal(draft)}>{ui("Start reading →")}</button></>:
+        <><div className="inline tools"><Hear label={ui("Read aloud")} text={lines.join("\n")}/><button aria-pressed={py} onClick={()=>showPy(!py)}>{ui("Pinyin")}</button>
+        <button onClick={()=>setPersonal("")}>{ui("Edit text")}</button></div>
+        {lines.map((line,i)=><div key={i} className="mailLine"><Hear text={line} label={ui("Play line ")+(i+1)}/><Chant text={line} show={py} small/></div>)}</>}
     </article>:<>
     {book?<div className="bookPick">
-      <label>Read four separate lines from your book
-        <select aria-label="Reading pack" value={slot} onChange={e=>open(Number(e.target.value))}>
-          {letters.map((l,i)=><option key={l.id} value={i}>{stamps[l.id]?"✓ ":""}Pack {i+1} · {l.title}{i===pick?" · Suggested":""}</option>)}
+      <label>{ui("Read four separate lines from your book")}
+        <select aria-label={ui("Reading pack")} value={slot} onChange={e=>open(Number(e.target.value))}>
+          {letters.map((l,i)=><option key={l.id} value={i}>{stamps[l.id]?"✓ ":""}{ui("Pack")} {i+1} · {ui(l.title)}{i===pick?ui(" · Suggested"):""}</option>)}
         </select>
       </label>
-      <small>{drills[level-1].length} packs · {courses[level-1][slot].words.filter(w=>marks[w.id]).length} words studied in this pack</small>
-    </div>:<nav aria-label="Reading exercises" className="mailList">{letters.map((l,i)=>
+      <small>{drills[level-1].length} {ui("packs ·")} {courses[level-1][slot].words.filter(w=>marks[w.id]).length} {ui("words studied in this pack")}</small>
+    </div>:<nav aria-label={ui("Reading exercises")} className="mailList">{letters.map((l,i)=>
       <button key={l.id} aria-pressed={i===slot} onClick={()=>{if(i!==slot)open(i)}}>
-        <span>{stamps[l.id]?"✓":"0"+(i+1)}</span>{l.title}
-        {stamps[l.id]&&<small aria-label={stamps[l.id]+" stars"}>{"★".repeat(stamps[l.id])}</small>}
+        <span>{stamps[l.id]?"✓":"0"+(i+1)}</span>{ui(l.title)}
+        {stamps[l.id]&&<small aria-label={stamps[l.id]+ui(" stars")}>{"★".repeat(stamps[l.id])}</small>}
       </button>)}</nav>}
     <Exercise key={letter.id+attempt} {...{level,letter,py,en,onWin}} best={stamps[letter.id]}
       pinyin={()=>showPy(!py)} english={()=>showEn(!en)} replay={()=>open(slot)} next={()=>open((slot+1)%letters.length)}/>
@@ -88,6 +90,7 @@ function Exercise({level,letter,py,en,pinyin,english,onWin,best,replay,next}:{
   level:number;letter:Letter;py:boolean;en:boolean;pinyin:()=>void;english:()=>void;best?:number;
   onWin:(id:string,n:number,checks:boolean[])=>void;replay:()=>void;next:()=>void;
 }){
+ const ui=useUI();
   const [line,setLine]=useState(-1);
   const [step,advance]=useState(0);
   const [misses,miss]=useState<number[]>([]);
@@ -109,18 +112,18 @@ function Exercise({level,letter,py,en,pinyin,english,onWin,best,replay,next}:{
   }
   return <div className="mailBody">
     <article className="surface letter">
-      <div className="row"><div><span className="eyebrow">{letter.id.startsWith("book-")?"Book practice · Pack "+(drills[level-1].indexOf(letter)+1):"Postcard · "+(mail[level-1].indexOf(letter)+1)}</span>
-        <h2>{letter.title}</h2></div><Stamp letter={letter} level={level}/></div>
+      <div className="row"><div><span className="eyebrow">{letter.id.startsWith("book-")?ui("Book practice · Pack ")+(drills[level-1].indexOf(letter)+1):ui("Postcard · ")+(mail[level-1].indexOf(letter)+1)}</span>
+        <h2>{ui(letter.title)}</h2></div><Stamp letter={letter} level={level}/></div>
       <div className="tools inline">
-        <Hear label="Read aloud" text={letter.lines.map(l=>l[0]).join("\n")} onLine={setLine}/>
-        <button aria-pressed={py} onClick={pinyin}>Pinyin</button>
-        <button aria-pressed={en} onClick={english}>English</button>
+        <Hear label={ui("Read aloud")} text={letter.lines.map(l=>l[0]).join("\n")} onLine={setLine}/>
+        <button aria-pressed={py} onClick={pinyin}>{ui("Pinyin")}</button>
+        <button aria-pressed={en} onClick={english}>{ui("English")}</button>
       </div>
-      <small>Tap a word to hear it, see its meaning or save it.</small>
+      <small>{ui("Tap a word to hear it, see its meaning or save it.")}</small>
       <div className="lines">
         {letter.lines.map(([zh,translation],i)=>
           <div key={i} ref={el=>{clues.current[i]=el}} className={"mailLine"+(line===i?" active":"")+((right||misses.length)&&clue===i?" clue":"")}>
-            {letter.id.startsWith("book-")&&<small>{i+1}</small>}<Hear text={zh} label={"Play line "+(i+1)}/>
+            {letter.id.startsWith("book-")&&<small>{i+1}</small>}<Hear text={zh} label={ui("Play line ")+(i+1)}/>
             <div><Chant text={zh} show={py} small/>{en&&<p>{translation}</p>}</div>
           </div>)}
       </div>
@@ -129,24 +132,24 @@ function Exercise({level,letter,py,en,pinyin,english,onWin,best,replay,next}:{
       {final&&right?<div className="collected" role="status">
         <div className="seal"><Stamp level={level} letter={letter}/></div>
         <div className="earned">{"★".repeat(stars)}{"☆".repeat(3-stars)}</div>
-        <h2>{best&&best>stars?"Story solved!":"Stamp collected!"}</h2>
-        <p>{letter.title} · Best {best||stars}/3</p>
+        <h2>{best&&best>stars?ui("Story solved!"):ui("Stamp collected!")}</h2>
+        <p>{ui(letter.title)} {ui("· Best")} {best||stars}/3</p>
         <p>{letter.lines[clue][1]}</p>
-        <button className="primary" onClick={next}>{letter.id.startsWith("book-")?"Next pack":"Next postcard"} →</button>
-        <button className="quiet" onClick={replay}>Read again</button>
+        <button className="primary" onClick={next}>{letter.id.startsWith("book-")?ui("Next pack"):ui("Next postcard")} →</button>
+        <button className="quiet" onClick={replay}>{ui("Read again")}</button>
       </div>:<>
-      <div className="row"><div className="eyebrow">Question {step+1} / {letter.questions.length}</div>
-        <span className="earned" aria-label={stars+" stars left"}>{"★".repeat(stars)}{"☆".repeat(3-stars)}</span></div>
-      <h2>{prompt}</h2>
+      <div className="row"><div className="eyebrow">{ui("Question")} {step+1} / {letter.questions.length}</div>
+        <span className="earned" aria-label={stars+ui(" stars left")}>{"★".repeat(stars)}{"☆".repeat(3-stars)}</span></div>
+      <h2>{ui(prompt)}</h2>
       <div className="answerList">
         {choices.map((choice,i)=><button className={right&&answer===i?"correct":""} key={choice}
           disabled={right||misses.includes(i)} onClick={()=>choose(i)}><i>{"ABC"[i]}</i><span lang="zh-Hans">{choice}</span>{right&&answer===i?"✓":misses.includes(i)?"×":""}</button>)}
       </div>
-      <div aria-live="polite">{right?<><p><b>Exactly!</b> {letter.lines[clue][1]}</p>
-        <button className="primary" onClick={()=>{advance(step+1);miss([]);solved(false)}}>Next question →</button></>:
-        misses.length?<><p>Take another look at line {clue+1}.</p>
-          <button className="quiet" onClick={()=>clues.current[clue]?.scrollIntoView({block:"center"})}>Show clue ↑</button></>:
-        <small>{best?"Personal best · "+best+"/3 stars":"Solve both questions to collect the stamp."}</small>}</div>
+      <div aria-live="polite">{right?<><p><b>{ui("Exactly!")}</b> {letter.lines[clue][1]}</p>
+        <button className="primary" onClick={()=>{advance(step+1);miss([]);solved(false)}}>{ui("Next question →")}</button></>:
+        misses.length?<><p>{ui("Take another look at line")} {clue+1}.</p>
+          <button className="quiet" onClick={()=>clues.current[clue]?.scrollIntoView({block:"center"})}>{ui("Show clue ↑")}</button></>:
+        <small>{best?ui("Personal best · ")+best+ui("/3 stars"):ui("Solve both questions to collect the stamp.")}</small>}</div>
       </>}
     </aside>
   </div>;

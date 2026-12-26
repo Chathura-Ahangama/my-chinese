@@ -3,7 +3,7 @@ import type {Entry,Progress} from "./study";
 export const skills=["meaning","sound","tone","listening","reading","pattern","speaking"] as const;
 export type Skill=typeof skills[number];
 export const labels:Record<Skill,string>={meaning:"Word meanings",sound:"Pinyin recall",tone:"Tone choices",listening:"Listening",reading:"Reading",pattern:"Sentence patterns",speaking:"Speaking confidence"};
-export const sources=["Lesson","Review","Arcade","Book","Story","Scene","Patterns","Workshop","City","Focus","Listening"] as const;
+export const sources=["Lesson","Review","Arcade","Book","Story","Scene","Patterns","Workshop","City","Focus","Listening","Exam"] as const;
 export const styles=["Surprise me","Everyday life","Comedy","Mystery","Film","Food","Travel"] as const;
 export type Style=typeof styles[number];
 export type Attempt={skill:Skill;result:"clear"|"hint"|"miss";id:string;source:typeof sources[number];tone?:number;choice?:number;slot?:number};

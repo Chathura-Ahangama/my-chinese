@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useState,useRef,useEffect,type PointerEvent} from "react";
 import {Chant,Hear} from "./voice";
 import {index} from "./study";
@@ -24,6 +25,7 @@ const stages=["Phrases","Pattern","Writing","Recall","Finish"];
 const phases=[0,0,0,1,1,2,2,2,3,4];
 
 function Trace({pack,finish}:{pack:Pack;finish:(success:boolean)=>void}){
+ const ui=useUI();
  const [count,set]=useState(0);
  const [msg,say]=useState("");
  const drawing=useRef<number[]>([]);
@@ -46,17 +48,18 @@ function Trace({pack,finish}:{pack:Pack;finish:(success:boolean)=>void}){
      set(count+1);say(count+1===pack.paths.length?"Beautifully done!":"Keep going");
    }else say("Start at the dot and follow the gold line.");
  }
- return <><h2>Trace {pack.icon}</h2><p>{pack.hint}</p>
- <svg className="inkPad" aria-label={"Trace "+pack.icon} viewBox="0 0 100 100" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drawing.current=point(e)}}
+ return <><h2>{ui("Trace")} {pack.icon}</h2><p>{pack.hint}</p>
+ <svg className="inkPad" aria-label={ui("Trace ")+pack.icon} viewBox="0 0 100 100" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drawing.current=point(e)}}
  onPointerMove={e=>{if(drawing.current.length)drawing.current.push(...point(e))}} onPointerCancel={()=>drawing.current=[]} onPointerUp={end}>
  <path d="M0 50H100M50 0V100M0 0L100 100M0 100L100 0" stroke="#e1d6c8" strokeDasharray="2 2" strokeWidth=".5"/>
  {pack.paths.map((d,i)=><path ref={el=>{paths.current[i]=el}} key={i} d={d} stroke={i<count?"#12665e":i===count?"#d9972d":"#ddd6cb"} strokeLinecap="round" strokeLinejoin="round" strokeWidth="5" fill="none"/>)}
- {count<pack.paths.length&&<circle r="3" fill="#a0321b"><animateMotion key={count} path={pack.paths[count]} dur="2s" repeatCount="indefinite"/></circle>}
- </svg><p role="status">{count} / {pack.paths.length} · {msg||"Follow the dot"}</p>
- {count===pack.paths.length?<button className="primary" onClick={()=>finish(true)}>Continue →</button>:<button className="quiet" onClick={()=>finish(false)}>Skip writing</button>}</>;
+ {count<pack.paths.length&&<circle r="3" fill="#a0321b"><animateMotion key={count} path={pack.paths[count]} dur="2s" repeatCount="2" fill="freeze"/></circle>}
+ </svg><p role="status">{count} / {pack.paths.length} · {ui(msg)||ui("Follow the dot")}</p>
+ {count===pack.paths.length?<button className="primary" onClick={()=>finish(true)}>{ui("Continue →")}</button>:<button className="quiet" onClick={()=>finish(false)}>{ui("Skip writing")}</button>}</>;
 }
 
 function Round({pack,done,leave,next}:{pack:Pack;done:(n:number)=>void;leave:()=>void;next?:()=>void}){
+ const ui=useUI();
  const [step,go]=useState(0),[open,reveal]=useState(false),[weak,repeat]=useState<number[]>([]);
  const [answer,pick]=useState(-1),[written,write]=useState(false),[grammar,pass]=useState(false);
  const [intro,show]=useState(false);
@@ -78,38 +81,39 @@ function Round({pack,done,leave,next}:{pack:Pack;done:(n:number)=>void;leave:()=
  const score=2-weak.length+Number(grammar)+Number(written)+Number(answer===right);
  const good=answer===right;
  return <div className="packRoom">
- <header><span className="eyebrow">HSK 1 · {pack.title}</span><button aria-label="Exit lesson" onClick={leave}>✕</button></header>
+ <header><span className="eyebrow">HSK 1 · {ui(pack.title)}</span><button aria-label={ui("Exit lesson")} onClick={leave}>✕</button></header>
  {step>0&&<div className="stepsPack">{stages.map((s,i)=><span key={s} className={phase>=i?"on":""} aria-current={phase===i?"step":undefined}>{s}</span>)}</div>}
  <div className="packFace" key={step+String(intro)}>
- {intro?<><span className="wax" lang="zh-Hans">{["说","问","写","练","好"][phase]}</span><h2>{stages[phase]}</h2></>:
- step===0?<><div className="eyebrow">Lantern lessons · {packs.indexOf(pack)+1} / 3</div><h2>{pack.title}</h2>
- <div className="packPreview">{[...pack.phrases.map(p=>p[1]),pack.icon,pack.pattern].map((x,i)=><div key={i}><small>{["Phrase","Phrase","Trace","Pattern"][i]}</small><b>{x}</b></div>)}</div>
- <p>Finish to add {pack.ids.map(id=>index.get(id)?.word).join(" · ")} to Practice and Games.</p><button className="primary" onClick={advance}>Open lesson →</button></>:
- step<=2?<><span className="eyebrow">How would you say this? · {step}/2</span><h2>{phrase[0]}</h2>
+ {intro?<><span className="wax" lang="zh-Hans">{ui(["说","问","写","练","好"][phase])}</span><h2>{stages[phase]}</h2></>:
+ step===0?<><div className="eyebrow">{ui("Lantern lessons ·")} {packs.indexOf(pack)+1} / 3</div><h2>{ui(pack.title)}</h2>
+ <div className="packPreview">{[...pack.phrases.map(p=>p[1]),pack.icon,pack.pattern].map((x,i)=><div key={i}><small>{ui(["Phrase","Phrase","Trace","Pattern"][i])}</small><b>{x}</b></div>)}</div>
+ <p>{ui("Finish to add")} {pack.ids.map(id=>index.get(id)?.word).join(" · ")} {ui("to Practice and Games.")}</p><button className="primary" onClick={advance}>{ui("Open lesson →")}</button></>:
+ step<=2?<><span className="eyebrow">{ui("How would you say this? ·")} {step}/2</span><h2>{phrase[0]}</h2>
  {open?<><Chant text={phrase[1]} show/><Hear text={phrase[1]} auto/><p>{phrase[2]}</p>
- <div className="inline"><button className="secondary" onClick={()=>{repeat([...weak,step-1]);advance()}}>Still learning</button><button className="primary" onClick={advance}>Got it ✓</button></div></>:<button className="primary" onClick={()=>reveal(true)}>Reveal</button>}</>:
- step===3?<><h2>{pack.rule}</h2><b>{pack.pattern}</b><Chant text={pack.example} show/><p>{pack.english}</p><Hear text={pack.example} auto/><button className="primary" onClick={advance}>Try it →</button></>:
- step===5?<><span className="wax">{pack.icon}</span><p>{pack.hint}</p><Hear text={pack.icon} auto/><button className="primary" onClick={advance}>Trace it →</button></>:
+ <div className="inline"><button className="secondary" onClick={()=>{repeat([...weak,step-1]);advance()}}>{ui("Still learning")}</button><button className="primary" onClick={advance}>{ui("Got it ✓")}</button></div></>:<button className="primary" onClick={()=>reveal(true)}>{ui("Reveal")}</button>}</>:
+ step===3?<><h2>{pack.rule}</h2><b>{pack.pattern}</b><Chant text={pack.example} show/><p>{pack.english}</p><Hear text={pack.example} auto/><button className="primary" onClick={advance}>{ui("Try it →")}</button></>:
+ step===5?<><span className="wax">{pack.icon}</span><p>{pack.hint}</p><Hear text={pack.icon} auto/><button className="primary" onClick={advance}>{ui("Trace it →")}</button></>:
  step===6?<Trace pack={pack} finish={ok=>{write(ok);advance()}}/>:
- step===7?<><span className="wax">✦</span><h2>One last challenge</h2><p>{weak.length?"Let’s bring back a phrase you wanted to practice.":"Can you remember the longer phrase?"}</p><button className="primary" onClick={advance}>Test my memory →</button></>:
- step===9?<><span className="wax">✓</span><h2>Lantern lit!</h2><b>{score} / 5 checks · Lesson complete</b>
- <p>{2-weak.length}/2 familiar phrases · Pattern {grammar?"✓":"to review"} · Writing {written?"✓":"skipped"} · Recall {good?"✓":"to review"}</p>
- <div className="inline">{next&&<button className="primary" onClick={next}>Next pack →</button>}<button className="secondary" onClick={leave}>Done</button></div></>:
- <><span className="eyebrow">{test?"Fill the gap":"Pick the phrase"}</span><h2>{test?pack.gap:phrase[0]}</h2>
+ step===7?<><span className="wax">✦</span><h2>{ui("One last challenge")}</h2><p>{weak.length?ui("Let’s bring back a phrase you wanted to practice."):ui("Can you remember the longer phrase?")}</p><button className="primary" onClick={advance}>{ui("Test my memory →")}</button></>:
+ step===9?<><span className="wax">✓</span><h2>{ui("Lantern lit!")}</h2><b>{score} {ui("/ 5 checks · Lesson complete")}</b>
+ <p>{2-weak.length}{ui("/2 familiar phrases · Pattern")} {grammar?"✓":ui("to review")} {ui("· Writing")} {written?"✓":ui("skipped")} {ui("· Recall")} {good?"✓":ui("to review")}</p>
+ <div className="inline">{next&&<button className="primary" onClick={next}>{ui("Next pack →")}</button>}<button className="secondary" onClick={leave}>{ui("Done")}</button></div></>:
+ <><span className="eyebrow">{test?ui("Fill the gap"):ui("Pick the phrase")}</span><h2>{test?pack.gap:phrase[0]}</h2>
  <div className={"packChoices"+(test?" gapCheck":"")}>{choices.map((x,i)=><button key={x} disabled={answer>=0} className={answer<0?"":i===right?"yes":i===answer?"no":""} onClick={()=>{pick(i);if(test)pass(i===right)}}>{x}</button>)}</div>
- {answer>=0&&<div className="packResult"><b>{good?"Exactly!":"Try saying this one"}</b><Chant small show text={test?pack.gap.replace("＿",choices[right]):choices[right]}/><div className="inline"><Hear text={test?pack.gap.replace("＿",choices[right]):choices[right]} auto/><button className="primary" onClick={()=>{if(!test)done(score);advance()}}>Continue →</button></div></div>}</>}
+ {answer>=0&&<div className="packResult"><b>{good?ui("Exactly!"):ui("Try saying this one")}</b><Chant small show text={test?pack.gap.replace("＿",choices[right]):choices[right]}/><div className="inline"><Hear text={test?pack.gap.replace("＿",choices[right]):choices[right]} auto/><button className="primary" onClick={()=>{if(!test)done(score);advance()}}>{ui("Continue →")}</button></div></div>}</>}
  </div></div>;
 }
 
 export function Packs({best,complete}:{best:Record<string,number>;complete:(id:string,n:number,words:string[])=>void}){
+ const ui=useUI();
  const [slot,select]=useState(0);
  const dialog=useRef<HTMLDialogElement>(null);
  const [running,run]=useState(false);
  const current=packs.findIndex(p=>best[p.icon]===undefined);
  function start(i:number){select(i);run(true);dialog.current?.showModal()}
- return <><div className="packLaunch"><button onClick={()=>start(Math.max(0,current))}>✦ {current<0?"Replay lessons":"Start a lesson"} · 2 min</button>
- {packs.map((p,i)=><button key={p.icon} title={p.title} aria-label={"Lesson "+(i+1)+" "+p.title} onClick={()=>start(i)}>{best[p.icon]!==undefined?"✓":i+1}</button>)}</div>
- <dialog className="packDialog" ref={dialog} aria-label="Lantern lessons" onClose={()=>run(false)}>
+ return <><div className="packLaunch"><button onClick={()=>start(Math.max(0,current))}>✦ {current<0?"Replay lessons":ui("Start a lesson")} {ui("· 2 min")}</button>
+ {packs.map((p,i)=><button key={p.icon} title={ui(p.title)} aria-label={ui("Lesson ")+(i+1)+" "+ui(p.title)} onClick={()=>start(i)}>{best[p.icon]!==undefined?"✓":i+1}</button>)}</div>
+ <dialog className="packDialog" ref={dialog} aria-label={ui("Lantern lessons")} onClose={()=>run(false)}>
  {running&&<Round key={slot} pack={packs[slot]} leave={()=>dialog.current?.close()} next={slot<2?()=>select(slot+1):undefined}
  done={n=>complete(packs[slot].icon,n,packs[slot].ids.filter(id=>index.has(id)))}/>}</dialog></>
 }

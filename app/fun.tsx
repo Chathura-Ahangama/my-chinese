@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useState} from "react";
 import {type Issue,sayings} from "./edition";
 import {Chant,Hear} from "./voice";
@@ -34,26 +35,27 @@ function Fox({surprised=false}:{surprised?:boolean}){
  </svg>;
 }
 export function Fun({day,topic,issue}:{day:number;topic:number;issue?:Issue}){
+ const ui=useUI();
  const [open,flip]=useState(false),[answer,reveal]=useState(false);
  const [word,meaning]=sayings[topic];
  const joke=issue?.joke||jokes[day%jokes.length],puzzle=issue?.riddle||riddles[day%riddles.length];
  const [term,name,fact,url,phrase]=culture[day%culture.length];
  const [title,film,challenge,listen,link]=cinema[Math.floor(day/3)%cinema.length];
  return <div className="funGrid" key={day}>
- <article className="phraseCard"><div className="eyebrow">今日一句 · Today’s expression</div>
- <Chant text={word} show/><h2>{meaning}</h2><Hear text={word}/>
+ <article className="phraseCard"><div className="eyebrow">{ui("今日一句 · Today’s expression")}</div>
+ <Chant text={word} show/><h2>{ui(meaning)}</h2><Hear text={word}/>
  {issue&&<div className="exampleCard"><Chant small text={issue.example.zh} show={false}/><p>{issue.example.en}</p><Hear text={issue.example.zh}/></div>}
  </article>
- <article className="jokeCard"><div className="eyebrow">小灯日记 · {issue?"Your daily meme":"Xiǎodēng’s diary"}</div>
+ <article className="jokeCard"><div className="eyebrow">小灯日记 · {issue?ui("Your daily meme"):ui("Xiǎodēng’s diary")}</div>
  <div className="funComic"><Fox surprised={open}/><div><Chant text={open?joke.punch:joke.setup} small show={false}/><Hear text={open?joke.punch:joke.setup}/></div></div>
- {open&&<p>{joke.meaning}</p>}<button className="secondary" onClick={()=>flip(!open)}>{open?"Back to the setup":"Show the punchline →"}</button></article>
- <article className="riddleCard"><div className="eyebrow">猜一猜 · What am I?</div>
+ {open&&ui.level<4&&<p>{joke.meaning}</p>}<button className="secondary" onClick={()=>flip(!open)}>{open?ui("Back to the setup"):ui("Show the punchline →")}</button></article>
+ <article className="riddleCard"><div className="eyebrow">{ui("猜一猜 · What am I?")}</div>
  <Chant text={puzzle.question} small show={false}/><Hear text={puzzle.question}/>
- <details className="lastTurn"><summary>A little clue</summary>{puzzle.clue}</details>
- {answer?<div aria-live="polite"><Chant text={puzzle.answer} small show/><p>{puzzle.why}</p></div>:<button className="primary" onClick={()=>reveal(true)}>Reveal answer</button>}</article>
- <article><div className="eyebrow">文化 · A closer look</div><h2>{name}</h2>
- <Chant text={term} small show/><p>{fact}</p>{phrase&&<Chant small text={phrase} show/>}<a href={"https://ich.unesco.org/en/RL/"+url} target="_blank" rel="noreferrer">Explore at UNESCO ↗</a></article>
- <article className="cinema"><div><div className="eyebrow">电影票 · Film pick</div><h2>{film}</h2><Chant text={title} small show={false}/></div>
- <div><p>{challenge}</p><Hear text={listen} label={"Listen · "+listen}/><a href={link} target="_blank" rel="noreferrer">Film guide ↗</a></div></article>
+ <details className="lastTurn"><summary>{ui("A little clue")}</summary>{ui(puzzle.clue)}</details>
+ {answer?<div aria-live="polite"><Chant text={puzzle.answer} small show/><p>{ui(puzzle.why)}</p></div>:<button className="primary" onClick={()=>reveal(true)}>{ui("Reveal answer")}</button>}</article>
+ <article><div className="eyebrow">{ui("文化 · A closer look")}</div><h2>{ui(name)}</h2>
+ <Chant text={term} small show/><p>{ui(fact)}</p>{phrase&&<Chant small text={phrase} show/>}<a href={"https://ich.unesco.org/en/RL/"+url} target="_blank" rel="noreferrer">{ui("Explore at UNESCO ↗")}</a></article>
+ <article className="cinema"><div><div className="eyebrow">{ui("电影票 · Film pick")}</div>{ui.level<4&&<h2>{film}</h2>}<Chant text={title} small show={false}/></div>
+ <div><p>{ui(challenge)}</p><Hear text={listen} label={ui("Listen · ")+listen}/><a href={link} target="_blank" rel="noreferrer">{ui("Film guide ↗")}</a></div></article>
  </div>
 }

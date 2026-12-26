@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {createContext,useContext,useEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {pinyin} from "pinyin-pro";
@@ -11,6 +12,7 @@ const entries=books.flat();
 const phrases:Record<string,string>={"多喝水":"Drink more water","喝牛奶":"Drink milk","一杯":"One cup or glass","两杯":"Two cups or glasses","下雨了":"It’s raining now","六点半":"Half past six","打电话":"Make a phone call","排队":"Wait in line","没卖完":"Not sold out","看过":"Have seen","停电了":"The power went out","出差":"Travel for work","来不及":"Too late to make it","开船":"Set sail","快五分钟":"Five minutes fast","迷路":"Lose one’s way","躲雨":"Shelter from the rain"};
 
 export function Gloss({text,py,auto=false}:{text:string;py:string;auto?:boolean}){
+ const ui=useUI();
   const book=entries.find(e=>e.word===text&&e.py.toLowerCase().replaceAll(" ","")===py.toLowerCase().replaceAll(" ",""));
   const [gloss,setGloss]=useState("");
   useEffect(()=>{
@@ -23,12 +25,13 @@ export function Gloss({text,py,auto=false}:{text:string;py:string;auto?:boolean}
   },[book,text,py]);
   return <div className="gloss">
     <div className="row"><span><b lang="zh-Hans">{text}</b> {py}</span><Hear text={text} py={py} auto={auto} credit/></div>
-    <p>{book?.meaning||phrases[text]||gloss||"Looking up…"}</p>
-    <small>{book?"HSK "+book.level+" · Word "+book.n:phrases[text]?"In context":"CC-CEDICT"}</small>
+    <p>{book?.meaning||phrases[text]||gloss||ui("Looking up…")}</p>
+    <small>{book?"HSK "+book.level+ui(" · Word ")+book.n:phrases[text]?ui("In context"):"CC-CEDICT"}</small>
   </div>;
 }
 
 function Lookup({selection:s,close}:{selection:Selection;close:()=>void}){
+ const ui=useUI();
   const shelf=useContext(Shelf);
   const [copied,copy]=useState("Copy");
   const key=s.word+"|"+s.reading;
@@ -59,23 +62,24 @@ function Lookup({selection:s,close}:{selection:Selection;close:()=>void}){
     window.addEventListener("resize",place);
     return ()=>{observer.disconnect();window.removeEventListener("scroll",place);window.removeEventListener("resize",place)};
   },[s,shelf,close]);
-  if(shelf)return createPortal(<div ref={card} role="dialog" aria-label="Word meaning" className="lookup pocket">
-    <button className="dismiss" aria-label="Close meaning" onClick={close}>×</button>
+  if(shelf)return createPortal(<div ref={card} role="dialog" aria-label={ui("Word meaning")} className="lookup pocket">
+    <button className="dismiss" aria-label={ui("Close meaning")} onClick={close}>×</button>
     <Gloss text={s.word} py={s.reading} auto/>
     <div className="inline">
-      <button className="saveWord" aria-pressed={shelf.saved.includes(key)} onClick={()=>shelf.toggle(key)}>{shelf.saved.includes(key)?"✓ Saved":"＋ Save"}</button>
+      <button className="saveWord" aria-pressed={shelf.saved.includes(key)} onClick={()=>shelf.toggle(key)}>{shelf.saved.includes(key)?ui("✓ Saved"):ui("＋ Save")}</button>
       <button onClick={async()=>{try{await navigator.clipboard.writeText(s.word);copy("Copied")}catch{copy("Copy unavailable")}}}>{copied}</button>
     </div>
-    {s.word.length>1&&<details><summary>Character · {s.char}</summary><Gloss text={s.char} py={s.py}/></details>}
+    {s.word.length>1&&<details><summary>{ui("Character ·")} {s.char}</summary><Gloss text={s.char} py={s.py}/></details>}
   </div>,s.button.closest("dialog")||document.body);
-  return createPortal(<div ref={card} role="dialog" aria-label="Character meaning" className={"lookup"+(s.top?" above":"")} style={{left:s.left}}>
-    <div className="row"><span className="eyebrow">Character</span><button aria-label="Close meaning" onClick={()=>{close();s.button.focus({preventScroll:true})}}>✕</button></div>
+  return createPortal(<div ref={card} role="dialog" aria-label={ui("Character meaning")} className={"lookup"+(s.top?" above":"")} style={{left:s.left}}>
+    <div className="row"><span className="eyebrow">{ui("Character")}</span><button aria-label={ui("Close meaning")} onClick={()=>{close();s.button.focus({preventScroll:true})}}>✕</button></div>
     <Gloss text={s.char} py={s.py} auto/>
-    {s.word.length>1&&<><div className="eyebrow">In this word</div><Gloss text={s.word} py={s.reading}/></>}
+    {s.word.length>1&&<><div className="eyebrow">{ui("In this word")}</div><Gloss text={s.word} py={s.reading}/></>}
   </div>,s.button.closest("dialog")||document.body);
 }
 
 export function Glyphs({text,entry,accent,show}:Props){
+ const ui=useUI();
   const shelf=useContext(Shelf);
   const [selection,select]=useState<Selection|null>(null);
   const parts=text.match(/[\u3400-\u9fff]|[^\u3400-\u9fff]+/gu)||[];
@@ -122,7 +126,7 @@ export function Glyphs({text,entry,accent,show}:Props){
     const han=/[㐀-鿿]/.test(part);
     const body=<>{show&&<small>{sound!==part?sound:""}</small>}{part}</>;
     if(!han)return show===undefined?part:<span key={i}>{body}</span>;
-    return <button key={i} className={"glyph"+(familiar.has(index)?" familiar":"")+(shelf&&selection&&index>=selection.begin&&index<selection.begin+selection.word.length?" marked":"")+(hot&&show!==undefined?" hot":"")} type="button" aria-label={"Look up "+part}
+    return <button key={i} className={"glyph"+(familiar.has(index)?" familiar":"")+(shelf&&selection&&index>=selection.begin&&index<selection.begin+selection.word.length?" marked":"")+(hot&&show!==undefined?" hot":"")} type="button" aria-label={ui("Look up ")+part}
       aria-haspopup="dialog" aria-expanded={!!selection&&selection.button.dataset.index===String(i)} data-index={i}
       onClick={event=>lookup(event.currentTarget,i)}>{body}</button>;
   })}{selection&&<Lookup selection={selection} key={selection.button.dataset.index} close={()=>select(null)}/>}</>;

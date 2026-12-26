@@ -1,0 +1,69 @@
+.dailyHome .examInvite,.dailyHome .examInvite:not(:disabled):hover{
+ display:flex;justify-content:flex-start;width:100%;text-align:left;gap:20px;padding:16px 26px 16px 18px;
+ margin-top:20px;border-radius:19px;color:#fff5da;line-height:1.45;
+ background:radial-gradient(circle at 9% 100%,#41667b,transparent 31%),linear-gradient(115deg,#17334c,#16283e 65%,#303556);
+ border:1px solid #456376;font-size:14px;font-weight:400
+}
+.dailyHome .examInvite:not(:disabled):hover{border-color:#ffd494;box-shadow:0 3px 12px #142e4525}
+.examInvite>svg{width:90px;flex:none}
+.examInvite small,.examHead h3{color:#ffcf89;font:700 11px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.examInvite b{display:block;font:normal 27px/1.2 var(--serif);letter-spacing:-.035em;margin-bottom:4px}
+.examInvite span span{color:#c9dce1}
+.examInvite .examMeter{background:#ffdf99;color:#24344c;display:flex;align-items:center;gap:14px;margin-left:auto;border-radius:32px;font-size:13px;font-weight:650;padding:11px 16px;flex:none}
+dialog.exam{width:680px;max-width:calc(100vw - 22px);max-height:92dvh;overscroll-behavior:contain;padding:24px clamp(18px,4vw,36px) 32px}
+.examHead,.examActions,.examSound,.examFields,.examSteps,.examReport summary{display:flex;align-items:center;gap:10px}
+.examHead,.examReport summary{justify-content:space-between}
+.examHead{margin-bottom:14px}
+.examHead h3{color:var(--green);margin:0;outline:none}
+.examHead button{background:var(--cue);color:var(--ink);border-radius:50%;width:40px;padding:0}
+.exam h2{font-size:clamp(28px,4vw,36px)}
+.exam p{max-width:none;margin:10px 0 14px;color:var(--soft)}
+.exam ol{padding-left:24px;line-height:1.9}
+.exam li::marker{color:var(--green);font-weight:bold}
+.examCover,.examNote,.examSound{border-radius:15px;padding:16px 18px;margin:16px 0;background:var(--cue)}
+.examCover .meter{margin:10px 0}
+.examSteps{gap:6px;margin-bottom:22px}
+.examSteps i{flex:1;height:5px;border-radius:4px;background:var(--edge)}
+.examSteps [data-state=here]{background:#e1983e}
+.examSteps [data-state=hint]{background:#cc9944}
+.examBank{background:var(--cue);padding:8px 12px 12px;border-radius:14px}
+.examBank>button{background:var(--paper);color:var(--ink);font:18px var(--han);padding:5px 10px;border:1px solid var(--edge);margin:2px}
+.examBank>button:disabled{opacity:.3}
+.examSteps [data-state=clear],.examSteps [data-state=self]{background:var(--green)}
+.examSteps [data-state=miss]{background:var(--red)}
+.exam blockquote{font:21px/1.52 var(--serif);background:var(--cue);padding:18px 21px;border-radius:0 14px 14px 0;border-left:4px solid #c78d44;margin:14px 0 18px}
+.exam blockquote span{font-size:25px;line-height:1.8}
+.exam blockquote small{display:block;font:16px/1.55 "Segoe UI",sans-serif}
+.exam textarea,.examFields input{width:100%;min-width:0;padding:13px 16px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);border-radius:13px;font-size:19px;line-height:1.6;resize:vertical}
+.exam textarea:read-only,.examFields input:read-only{background:var(--cue)}
+.exam textarea::placeholder{color:var(--soft)}
+.exam .examFields label{flex:1;min-width:0;margin:0 0 18px;color:var(--soft)}
+.examFields input{margin-top:6px}
+.examActions,.examSound{flex-wrap:wrap;margin:14px 0 10px}
+.examSound span:last-child{overflow-wrap:anywhere}
+.examNote{background:#ffebc4;color:#663c0b}
+.examNote[data-mark=right]{background:var(--mint);color:var(--green)}
+.examNote[data-mark=wrong]{background:#ffe0df;color:#94253a}
+.moon .examNote[data-mark=wrong]{background:#562a37;color:#ffb0af}
+.moon .examNote[data-mark=notice]{color:#ffdda9;background:#453527}
+.examNote p,.examNote small{color:inherit}
+.examNote small{display:block;margin-top:5px}
+.examNote div[lang]{font-size:21px;line-height:1.65;margin:8px 0}
+.examNote mark{background:#f7ce70;color:#422809;border-radius:4px}
+.examNote .secondary{background:var(--paper);color:var(--ink)}
+.examReport details{border-bottom:1px solid var(--edge)}
+.examReport summary{cursor:pointer;padding:13px 0}
+.examReport summary b{font-size:13px;color:var(--soft)}
+.examReport [data-state=clear]{color:var(--green)}
+.examReport [data-state=miss]{color:var(--red)}
+.exam .recorder{margin:14px 0}
+@media(max-width:650px){
+ .dailyHome .examInvite,.dailyHome .examInvite:not(:disabled):hover{padding:16px;display:grid;grid-template-columns:55px 1fr;gap:10px 12px;font-size:13px}
+ .examInvite>svg{width:60px}
+ .examInvite .examMeter{grid-column:2;padding:7px 13px;margin:0;justify-self:start}
+ .examInvite b{font-size:23px}
+ .examFields{display:block}
+ .exam blockquote{font-size:19px;padding:14px}
+ .examActions button{flex:auto}
+ .exam .recorder audio{max-width:100%}
+}

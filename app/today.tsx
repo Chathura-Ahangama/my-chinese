@@ -1,7 +1,10 @@
+import {useUI} from "./interface";
 import {useState,useRef,useEffect,type Dispatch,type SetStateAction} from "react";
 import {dialogues,recommend,type Dialogue} from "./dialogues";
 import {focusMap,type Attempt,type Skill} from "./memory";
 import {WordLantern} from "./word-lantern";
+import {InstructionLesson} from "./instruction-lesson";
+import {Evening} from "./evening";
 import {Ink,River} from "./river";
 import {find,learn,books,hasTarget,rate,type Entry,type Progress} from "./study";
 import {courses,dayKey,dueList,finishRound,type Segment} from "./course";
@@ -70,6 +73,7 @@ function session(items:Entry[],progress:Progress,seg?:Segment):Session{
  return {items,seg,cards};
 }
 function Pairs({seg,advance}:{seg:Segment;advance:(ids:string[])=>void}){
+ const ui=useUI();
  const left=distinct(seg.words).map(w=>({id:w.id,a:soundText(w),b:gloss(w)}));
  if(!left.some(x=>x.a===seg.line||x.b===seg.en))left.push({id:seg.words[0].id+"-line",a:seg.line,b:seg.en});
  const [right]=useState(()=>{
@@ -91,7 +95,7 @@ function Pairs({seg,advance}:{seg:Segment;advance:(ids:string[])=>void}){
    const timer=setTimeout(()=>advance(missed),700);
    return ()=>clearTimeout(timer);
  },[complete,advance,missed]);
- return <><h2>{complete?"All connected!":"Connect the pairs"}</h2><div className="tilePairs">
+ return <><h2>{complete?ui("All connected!"):ui("Connect the pairs")}</h2><div className="tilePairs">
  {([left,right] as const).map((col,c)=><div key={c}>{col.map(x=><button key={x.id} disabled={matched.includes(x.id)}
  aria-pressed={chosen===c+x.id} onClick={()=>{
    show(false);
@@ -99,7 +103,7 @@ function Pairs({seg,advance}:{seg:Segment;advance:(ids:string[])=>void}){
    if(chosen.slice(1)===x.id)match([...matched,x.id]);
    else{show(true);miss([...missed,x.id.replace("-line",""),chosen.slice(1).replace("-line","")])}
    choose("");
- }}>{c?x.b:x.a}</button>)}</div>)}</div><p role="status">{error?"Try that pair again.":"Pick one from each side."}</p></>;
+ }}>{c?x.b:x.a}</button>)}</div>)}</div><p role="status">{error?ui("Try that pair again."):ui("Pick one from each side.")}</p></>;
 }
 
 const prompts:Record<string,string>={
@@ -132,6 +136,7 @@ function hint(w:Entry){
 }
 
 function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:number,total:number,said:boolean,attempts:Attempt[])=>void}){
+ const ui=useUI();
  const {seg,cards}=round;
  const attempts=useRef<Attempt[]>([]);
  const [i,step]=useState(0),[guess,pick]=useState(""),[wrong,miss]=useState<string[]>([]);
@@ -164,32 +169,33 @@ function Lesson({round,finish}:{round:Session;finish:(misses:string[],right:numb
  }
  const count=cards.slice(0,i).filter(c=>c.kind!=="teach"&&c.kind!=="rule").length+1;
  return <><div className="railDaily"><div style={{width:(i+1)*100/cards.length+"%"}}/></div>
- <div className="phaseDaily">{card.phase} · {Math.max(1,count)}/{checks.length}</div>
+ <div className="phaseDaily">{ui(card.phase)} · {Math.max(1,count)}/{checks.length}</div>
  <div className="packFace" key={i+focus}>
- {focus?<><div className="wax">✦</div><h2>{focus}</h2></>:card.kind==="teach"?<>
+ {focus?<><div className="wax">✦</div><h2>{ui(focus)}</h2></>:card.kind==="teach"?<>
  <Chant text={w.word} entry={w} show/><h2>{gloss(w)}</h2><Hear text={soundText(w)} py={w.py} auto/>
- <p>{hint(w)}</p>
- <details><summary>Book example</summary><Chant text={zh} entry={w} show small/><p>{en}</p><Hear text={zh}/></details>
- <button className="primary" onClick={()=>advance()}>Quick check →</button></>:question?<>
- <h2>{card.prompt}</h2>{card.audio&&<Hear text={card.audio} py={card.py} auto/>}
- <div className="packChoices">{card.options!.map((option,i)=><button key={option} disabled={!!guess} className={!guess?"":option===card.correct?"yes":option===guess?"no":""} onClick={()=>pick(option)}>{card.skill==="tone"&&<Pitch i={i}/>}{option}</button>)}</div>
- {!guess?<button className="quiet" onClick={()=>pick("?")}>I don’t know yet</button>:<div className="packResult"><b>{correct?"Exactly!":"Let’s hear it again"}</b>
- <p>{card.audio||w.word} · {card.audio?card.correct:w.py+" · "+gloss(w)}</p>
- <div className="inline"><Hear text={card.audio||soundText(w)} py={card.audio?card.py:w.py} auto={!card.audio}/><button className="primary" onClick={()=>advance(correct?[]:[w.id])}>Continue</button></div></div>}</>:
- card.kind==="rule"?<><h2>{w.word}</h2><p>{w.meaning}</p><Chant text={zh} show small/><p>{en}</p><Hear text={zh} auto/><button className="primary" onClick={()=>advance()}>Try the pattern →</button></>:
+ <p>{ui.pair(hint(w),"注意听字典声调："+w.py+" · "+tones(w).map(t=>["","一声","二声","三声","四声","轻声"][t]).join(" → ")+"，然后试读课本例句。")}</p>
+ <details><summary>{ui("Book example")}</summary><Chant text={zh} entry={w} show small/><p>{en}</p><Hear text={zh}/></details>
+ <button className="primary" onClick={()=>advance()}>{ui("Quick check →")}</button></>:question?<>
+ <h2>{ui(card.prompt)}</h2>{card.audio&&<Hear text={card.audio} py={card.py} auto/>}
+ <div className="packChoices">{card.options!.map((option,i)=><button key={option} disabled={!!guess} className={!guess?"":option===card.correct?"yes":option===guess?"no":""} onClick={()=>pick(option)}>{card.skill==="tone"&&<Pitch i={i}/>}{card.skill==="tone"?(i===0?ui.pair("Level","一声"):ui(option)):option}</button>)}</div>
+ {!guess?<button className="quiet" onClick={()=>pick("?")}>{ui("I don’t know yet")}</button>:<div className="packResult"><b>{correct?ui("Exactly!"):ui("Let’s hear it again")}</b>
+ <p>{card.audio||w.word} · {card.audio?card.skill==="tone"?(card.correct==="Level"?ui.pair("Level","一声"):ui(card.correct)):card.correct:w.py+" · "+gloss(w)}</p>
+ <div className="inline"><Hear text={card.audio||soundText(w)} py={card.audio?card.py:w.py} auto={!card.audio}/><button className="primary" onClick={()=>advance(correct?[]:[w.id])}>{ui("Continue")}</button></div></div>}</>:
+ card.kind==="rule"?<><h2>{w.word}</h2><p>{ui(w.meaning)}</p><Chant text={zh} show small/><p>{en}</p><Hear text={zh} auto/><button className="primary" onClick={()=>advance()}>{ui("Try the pattern →")}</button></>:
  card.kind==="pairs"?<Pairs seg={seg!} advance={advance}/>:<>
- <span className="eyebrow">{seg?"Say it your way":w.frame?"Remember the pattern":"Remember the phrase"}</span><h2>{seg?seg.en:card.prompt||en}</h2>
+ <span className="eyebrow">{seg?ui("Say it your way"):w.frame?ui("Remember the pattern"):ui("Remember the phrase")}</span><h2>{seg?seg.en:ui(card.prompt)||en}</h2>
  {!seg&&w.frame&&<p>{w.word} · {w.frame?.replace(/\[.+?\]/,"＿＿")}</p>}
  {seg&&<Recorder key={seg.line} target={seg.line}/>}
- {!uncover?<button className="primary" onClick={()=>reveal(true)}>Reveal</button>:<>
+ {!uncover?<button className="primary" onClick={()=>reveal(true)}>{ui("Reveal")}</button>:<>
  <Chant text={seg?.line||card.audio||zh} show/><Hear text={seg?.line||card.audio||zh} auto/>
- {!seg&&w.frame&&<p>{w.meaning}</p>}
- <div className="inline"><button className="secondary" onClick={()=>advance([w.id])}>Still learning</button>{seg&&card.kind==="say"?<><button className="primary" onClick={()=>advance([],false,true)}>I said it</button><button className="quiet" onClick={()=>advance([],true)}>Just listened</button></>:<button className="primary" onClick={()=>advance()}>Got it</button>}</div></>}
- {seg&&!uncover&&<button className="quiet" onClick={()=>advance([],true)}>Skip speaking</button>}</>}
+ {!seg&&w.frame&&<p>{ui(w.meaning)}</p>}
+ <div className="inline"><button className="secondary" onClick={()=>advance([w.id])}>{ui("Still learning")}</button>{seg&&card.kind==="say"?<><button className="primary" onClick={()=>advance([],false,true)}>{ui("I said it")}</button><button className="quiet" onClick={()=>advance([],true)}>{ui("Just listened")}</button></>:<button className="primary" onClick={()=>advance()}>{ui("Got it")}</button>}</div></>}
+ {seg&&!uncover&&<button className="quiet" onClick={()=>advance([],true)}>{ui("Skip speaking")}</button>}</>}
  </div></>;
 }
 
 export function Today({p,update,now,words,city,act,line,journal,issue,reading,grow}:{grow:(w:Entry)=>void;reading:()=>void;issue:React.ReactNode;act:(s:Dialogue)=>void;line:(w:Entry)=>void;journal:()=>void;city:()=>void;p:Progress;update:Update;now:number;words:()=>void}){
+ const ui=useUI();
  const level=p.active,course=courses[level-1],parts:Segment[]=course.flatMap(b=>b.parts);
  const today=dayKey(now),due=dueList(p,now);
  const next=parts.find(s=>!p.log[s.id])||parts[0];
@@ -247,64 +253,66 @@ export function Today({p,update,now,words,city,act,line,journal,issue,reading,gr
  <River now={now} level={level} log={p.log}>{studied.length>0&&<WordLantern pool={studied} grow={grow}/>}</River>
  <div className="dailyGrid">
  <div className="dailyTasks">
- <div className="pathHeading"><h2>Today’s path</h2><small>{tasks.every(Boolean)?"All three complete":tasks.filter(Boolean).length+" of 3 complete"}</small></div>
+ <div className="pathHeading"><h2>{ui("Today’s path")}</h2><small>{tasks.every(Boolean)?ui("All three complete"):tasks.filter(Boolean).length+" / 3 "+ui.pair("complete","已完成")}</small></div>
  <button className="taskMain" onClick={()=>preview(next)}>
    <i><Ink name={tasks[0]?"check":"Sentences"}/></i>
-   <span><strong>{tasks[0]?"Next lesson":"Lesson"} · Pack {next.pack+1} · Part {next.part+1}/3</strong>
-   <b>{next.title}</b><small>{newCount} new {newCount===1?"word":"words"} · ~3 min</small></span>
+   <span><strong>{tasks[0]?ui("Next lesson"):ui("Lesson")} · {ui.pair("Pack "+(next.pack+1),"第 "+(next.pack+1)+" 组")} · {next.part+1}/3</strong>
+   <b>{ui(next.title)}</b><small>{ui.pair(newCount+" new "+(newCount===1?"word":"words"),newCount+" 个生词")} · {ui.pair("~3 min","约三分钟")}</small></span>
    <em><Ink name="play"/></em>
  </button>
  <button onClick={()=>study()} disabled={!due.length}>
    <i><Ink name={tasks[1]?"check":"review"}/></i>
-   <span><b>{due.length?"Review "+due.length+" "+(due.length===1?"item":"items"):tasks[1]?"Review complete":"Spaced review"}</b>
-   <small>{due.length?"Due across HSK 1–5"+(due.some(w=>w.frame)?" · "+due.filter(w=>!!w.frame).length+" grammar":""):tasks[1]?"All caught up":"New items appear after a lesson"}</small></span>
+   <span><b>{due.length?ui.level<3?ui("Review ")+due.length+" "+(due.length===1?"item":"items"):ui.pair("Review "+due.length+(due.length===1?" item":" items"),"复习 "+due.length+" 项"):tasks[1]?ui("Review complete"):ui("Spaced review")}</b>
+   <small>{due.length?ui("Due across HSK 1–5")+(due.some(w=>w.frame)?" · "+due.filter(w=>!!w.frame).length+ui(" grammar"):""):tasks[1]?ui("All caught up"):ui("New items appear after a lesson")}</small></span>
    {due.length>0&&<Ink name="arrow"/>}
  </button>
- <button onClick={()=>open("story")}><i><Ink name={tasks[2]?"check":"Reading"}/></i><span><b>{story.title}</b><small>Daily reading · ~2 min</small></span><Ink name="arrow"/></button>
+ <button onClick={()=>open("story")}><i><Ink name={tasks[2]?"check":"Reading"}/></i><span><b>{ui(story.title)}</b><small>{ui("Daily reading · ~2 min")}</small></span><Ink name="arrow"/></button>
  </div>
  <aside className="surface routeBox">
- <div className="row"><span className="eyebrow">Your course · HSK {level}</span><span className="packIndex">{course.length} packs</span></div>
- <div className="courseCount"><span style={{background:"conic-gradient(var(--green) "+100*completed/total+"%, var(--cue) 0)"}}><Ink name="Reading"/></span><h2><b>{completed}</b> / {total} <small>parts complete</small></h2></div>
- <div className="courseWords"><span>{books[level-1].filter(w=>p.marks[w.id]).length} of {books[level-1].length} words studied</span></div>
- <button className="secondary" onClick={()=>{query("");filter(false);open("road")}}>Browse packs<Ink name="arrow"/></button>
- <div className="shelfLinks"><button className="quiet" onClick={words}>Word library</button><button className="quiet" onClick={journal}>My lanterns</button></div>
+ <div className="row"><span className="eyebrow">{ui.pair("Your course","我的课程")} · HSK {level}</span><span className="packIndex">{course.length} {ui("packs")}</span></div>
+ <div className="courseCount"><span style={{background:"conic-gradient(var(--green) "+100*completed/total+"%, var(--cue) 0)"}}><Ink name="Reading"/></span><h2><b>{completed}</b> / {total} <small>{ui.pair("parts complete","已完成")}</small></h2></div>
+ <div className="courseWords"><span>{books[level-1].filter(w=>p.marks[w.id]).length} / {books[level-1].length} {ui.pair("words studied","已学词汇")}</span></div>
+ <button className="secondary" onClick={()=>{query("");filter(false);open("road")}}>{ui("Browse packs")}<Ink name="arrow"/></button>
+ <div className="shelfLinks"><button className="quiet" onClick={words}>{ui("Word library")}</button><button className="quiet" onClick={journal}>{ui("My lanterns")}</button></div>
  <CityInvitation p={p} open={city}/></aside></div>
+ <Evening p={p} update={update} now={now} begin={()=>preview(next)}/>
+ {level<3&&<InstructionLesson key={level}/>}
  {issue}
  <Notebook p={p} update={update} now={now} reading={reading}/>
  <Coach key={level+"-"+today} p={p} update={update} now={now} line={line}/>
- <button className="talkInvite" onClick={()=>act(suggested)}><span className="waveBadge" aria-hidden>◖))</span><span><small>Optional · two replies</small><b>{suggested.title}</b></span><span>Speak →</span></button>
- <dialog ref={modal} className="packDialog dailyDialog" aria-label="Daily practice" onClose={()=>{start(null);set("closed")}}>
- <div className="packRoom"><header><span className="eyebrow">{page==="story"?"Daily reading":page==="road"?"HSK "+level:round&&!round.seg?"Spaced review":selected.title+" · Part "+(selected.part+1)+"/3"}</span>
- <button aria-label="Leave daily practice" onClick={close}>✕</button></header>
+ <button className="talkInvite" onClick={()=>act(suggested)}><span className="waveBadge" aria-hidden>◖))</span><span><small>{ui("Optional · two replies")}</small><b>{ui(suggested.title)}</b></span><span>{ui("Speak →")}</span></button>
+ <dialog ref={modal} className="packDialog dailyDialog" aria-label={ui("Daily practice")} onClose={()=>{start(null);set("closed")}}>
+ <div className="packRoom"><header><span className="eyebrow">{page==="story"?ui("Daily reading"):page==="road"?"HSK "+level:round&&!round.seg?ui("Spaced review"):ui(selected.title)+ui(" · Part ")+(selected.part+1)+"/3"}</span>
+ <button aria-label={ui("Leave daily practice")} onClick={close}>✕</button></header>
  {page==="road"?<>
  <div className="packSearch">
-   <input type="search" aria-label="Search packs" placeholder="Pack number, Chinese, pinyin or English" value={search} onChange={e=>query(e.target.value)}/>
-   <div className="row"><small role="status">{results.length} of {course.length} packs</small><label><input type="checkbox" checked={unfinished} onChange={e=>filter(e.target.checked)}/> Unfinished only</label></div>
+   <input type="search" aria-label={ui("Search packs")} placeholder={ui("Pack number, Chinese, pinyin or English")} value={search} onChange={e=>query(e.target.value)}/>
+   <div className="row"><small role="status">{results.length} / {course.length} {ui("packs")}</small><label><input type="checkbox" checked={unfinished} onChange={e=>filter(e.target.checked)}/> {ui("Unfinished only")}</label></div>
  </div>
- <div className="dailyRoad">{!results.length&&<p>No matching packs. <button onClick={()=>{filter(false);query("")}}>Clear filters</button></p>}
- {results.map(b=><div key={b.parts[0].id}><b>{b.parts[0].pack+1} · {b.title}</b>
+ <div className="dailyRoad">{!results.length&&<p>{ui("No matching packs.")} <button onClick={()=>{filter(false);query("")}}>{ui("Clear filters")}</button></p>}
+ {results.map(b=><div key={b.parts[0].id}><b>{b.parts[0].pack+1} · {ui(b.title)}</b>
  <small lang="zh-Hans">{b.words.map((w,i)=><span key={w.id}>{i>0&&" · "}{matches.has(w)?<mark>{w.word}</mark>:w.word}</span>)}</small>
- <div>{b.parts.map(s=><button key={s.id} className={s.words.some(w=>matches.has(w))?"containsMatch":""} onClick={()=>preview(s)}>{p.log[s.id]?"✓ ":""}Part {s.part+1}</button>)}</div></div>)}</div></>:
+ <div>{b.parts.map(s=><button key={s.id} className={s.words.some(w=>matches.has(w))?"containsMatch":""} onClick={()=>preview(s)}>{p.log[s.id]?"✓ ":""}{ui("Part")} {s.part+1}</button>)}</div></div>)}</div></>:
  page==="sealed"?<div className="packFace"><button className="sealed" onPointerDown={ev=>{beginX.current=ev.clientX;ev.currentTarget.setPointerCapture(ev.pointerId)}} onPointerMove={ev=>{if(ev.currentTarget.hasPointerCapture(ev.pointerId))slide(Math.max(0,Math.min(100,(ev.clientX-beginX.current)/1.8)))}}
  onPointerUp={ev=>{if(ev.clientX-beginX.current>70)open("inside");else slide(0)}} onClick={()=>open("inside")}>
- <span className="cutLine" aria-hidden><span style={{left:cut+"%"}}>✂</span></span><strong>灯</strong><b>{selected.title}</b><span>{pack.words.length} words · 3 parts</span></button><button className="primary" onClick={()=>open("inside")}>Open pack →</button><small>Or swipe across the seal</small></div>:
- page==="inside"?<div className="packFace"><h2>{selected.title}</h2>
- {pack.parts.map(s=><div className={"packStrip"+(s===selected?" current":"")} key={s.id}><small>{s===selected?"This lesson":s.part<selected.part?"Earlier":"Later"} · {s.rule?"Grammar · ":""}{s.line}</small>
- <div>{s.words.map((w,j)=><div key={w.id} style={{animationDelay:j*90+"ms"}} className={p.marks[w.id]?"familiar":""}><small>{p.marks[w.id]?"✓ Studied":"New"}</small><b>{w.word}</b>{w.py}<span>{gloss(w)}</span></div>)}</div></div>)}
- <button className="primary" onClick={()=>study(selected)}>Start learning →</button></div>:
+ <span className="cutLine" aria-hidden><span style={{left:cut+"%"}}>✂</span></span><strong>灯</strong><b>{ui(selected.title)}</b><span>{pack.words.length} {ui("words · 3 parts")}</span></button><button className="primary" onClick={()=>open("inside")}>{ui("Open pack →")}</button><small>{ui("Or swipe across the seal")}</small></div>:
+ page==="inside"?<div className="packFace"><h2>{ui(selected.title)}</h2>
+ {pack.parts.map(s=><div className={"packStrip"+(s===selected?" current":"")} key={s.id}><small>{ui(s===selected?"This lesson":s.part<selected.part?"Earlier":"Later")} · {s.rule?ui("Grammar · "):""}{s.line}</small>
+ <div>{s.words.map((w,j)=><div key={w.id} style={{animationDelay:j*90+"ms"}} className={p.marks[w.id]?"familiar":""}><small>{p.marks[w.id]?ui("✓ Studied"):ui("New")}</small><b>{w.word}</b>{w.py}<span>{gloss(w)}</span></div>)}</div></div>)}
+ <button className="primary" onClick={()=>study(selected)}>{ui("Start learning →")}</button></div>:
  page==="session"&&round?<Lesson round={round} finish={finish}/>:
- page==="result"&&round?<div className="packFace"><div className="wax burst">✓</div><h2>{round.seg?"Part complete":"Review complete"}</h2>
- <div className="dailyScore"><b>{stats.right} / {stats.total}</b><span>checks passed</span></div>
- <p>{round.items.length} studied · {misses.length} to revisit</p>
+ page==="result"&&round?<div className="packFace"><div className="wax burst">✓</div><h2>{round.seg?ui("Part complete"):ui("Review complete")}</h2>
+ <div className="dailyScore"><b>{stats.right} / {stats.total}</b><span>{ui("checks passed")}</span></div>
+ <p>{round.items.length} {ui("studied ·")} {misses.length} {ui("to revisit")}</p>
  {misses.length>0&&<b>{round.items.filter(w=>misses.includes(w.id)).map(w=>w.word).join(" · ")}</b>}
- {round.seg&&<button className="primary" onClick={()=>{close();if(spotlight)act(spotlight);else line(round.seg!.rule||round.seg!.words[0])}}>{spotlight?"Try a scene · "+spotlight.title:"Make the sentence yours"} →</button>}
- {round.seg&&later&&<button className="quiet" onClick={()=>{start(null);preview(later)}}>Next · {later.title} · {later.part+1}/3 →</button>}
- <button className="secondary" onClick={close}>Done for now</button></div>:
+ {round.seg&&<button className="primary" onClick={()=>{close();if(spotlight)act(spotlight);else line(round.seg!.rule||round.seg!.words[0])}}>{spotlight?ui("Try a scene · ")+ui(spotlight.title):ui("Make the sentence yours")} →</button>}
+ {round.seg&&later&&<button className="quiet" onClick={()=>{start(null);preview(later)}}>{ui("Next ·")} {ui(later.title)} · {later.part+1}/3 →</button>}
+ <button className="secondary" onClick={close}>{ui("Done for now")}</button></div>:
  page==="story"?<Shelf.Provider value={{known,saved:p.savedWords,toggle:key=>update(old=>({...old,savedWords:old.savedWords.includes(key)?old.savedWords.filter(x=>x!==key):[key,...old.savedWords]}))}}>
- <div className="dailyStory"><h2>{story.title}</h2><div className="inline tools"><Hear text={story.lines.map(l=>l[0]).join("\n")} label="Read aloud"/><button aria-pressed={py} onClick={()=>pinyin(!py)}>Pinyin</button><button aria-pressed={english} onClick={()=>translate(!english)}>English</button></div>
- <small>Green marks familiar words. Tap to listen or save.</small>
+ <div className="dailyStory"><h2>{ui(story.title)}</h2><div className="inline tools"><Hear text={story.lines.map(l=>l[0]).join("\n")} label={ui("Read aloud")}/><button aria-pressed={py} onClick={()=>pinyin(!py)}>{ui("Pinyin")}</button><button aria-pressed={english} onClick={()=>translate(!english)}>{ui("English")}</button></div>
+ <small>{ui("Green marks familiar words. Tap to listen or save.")}</small>
  {story.lines.map(([zh,en])=><div className="mailLine" key={zh}><Hear text={zh}/><div><Chant small show={py} text={zh}/>{english&&<p>{en}</p>}</div></div>)}
- <button className="primary" onClick={()=>{const time=Date.now();update(old=>({...old,log:{...old.log,["read-"+dayKey(time)]:time}}));close()}}>{tasks[2]?"Done":"Mark complete ✓"}</button></div></Shelf.Provider>:null}
+ <button className="primary" onClick={()=>{const time=Date.now();update(old=>({...old,log:{...old.log,["read-"+dayKey(time)]:time}}));close()}}>{tasks[2]?ui("Done"):ui("Mark complete ✓")}</button></div></Shelf.Provider>:null}
  </div></dialog>
  </section>;
 }

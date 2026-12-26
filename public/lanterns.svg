@@ -428,5 +428,4 @@
 <g transform="translate(777 102) scale(0.18)"><circle r="27" fill="url(#kk-glow)"/><path d="M-9-10Q0-13 9-10L6 10H-6Z" fill="url(#kk-fire)"/><ellipse cy="10" rx="6" ry="2" fill="#ffe3a7"/></g>
 </g>
       <path fill="url(#kk-shade)" d="M0 0h1050v250H0z"/>
-      <style>@media(prefers-reduced-motion:no-preference){.kk-drift{animation:wave 5s ease-in-out infinite alternate} @keyframes wave{to{transform:translate(9px,2px)}} #kk-floaters{animation:wave 7s ease-in-out infinite alternate-reverse}}</style>
     </svg>

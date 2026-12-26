@@ -1,4 +1,5 @@
 "use client";
+import {useUI,useInterface,Interface} from "./interface";
 
 import { useEffect, useState, useRef } from "react";
 import {Listening} from "./listening";
@@ -32,6 +33,8 @@ import "./river.css";
 import "./shell.css";
 import "./views.css";
 import "./moon.css";
+import "./evening.css";
+import "./immersion.css";
 
 const key="kaikou.progress.v1";
 const levels=[1,2,3,4,5];
@@ -42,6 +45,7 @@ function goTop(){window.scrollTo({top:0,behavior:"instant"})}
 export default function Home(){
   const [p,setP]=useState<Progress>(initial);
   const [ready,setReady]=useState(false);
+  const [lowPower,setLowPower]=useState(true);
   const [warning,setWarning]=useState("");
   const [practice,setPractice]=useState(false);
   const [queue,setQueue]=useState<string[]>([]);
@@ -77,12 +81,15 @@ export default function Home(){
         canSave.current=false;
         setWarning("Local data could not be read. Automatic saving is paused. You can still export this session.");
       }
+      setLowPower(!document.documentElement.classList.contains("motion"));
       setReady(true);setNow(Date.now());
     };
     const id=window.setTimeout(start,0);
-    const clock=window.setInterval(()=>setNow(Date.now()),30000);
+    function tick(){if(!document.hidden)setNow(Date.now())}
+    const clock=window.setInterval(tick,30000);
+    document.addEventListener("visibilitychange",tick);
     window.speechSynthesis?.getVoices();
-    return ()=>{clearTimeout(id);clearInterval(clock)};
+    return ()=>{clearTimeout(id);clearInterval(clock);document.removeEventListener("visibilitychange",tick)};
   },[]);
   useEffect(()=>{
     if(!ready||!canSave.current)return;
@@ -90,6 +97,7 @@ export default function Home(){
     catch{queueMicrotask(()=>setWarning("Storage unavailable. Export your progress before leaving."))}
   },[p,ready]);
   const level=p.active;
+  const ui=useInterface(level);
   const li=level-1;
   const all=books[li];
   const e=index.get(queue[0]||(tab==="Words"?p.places[li]:p.last[li]))!;
@@ -237,12 +245,12 @@ export default function Home(){
     }
     setGames(false);setPractice(false);setQueue([]);setTab(section);goTop();
   }
-  return <div className="kaikouShell">
+  return <Interface.Provider value={ui}><div className="kaikouShell" data-ui={ui.mode}>
     <Navigation active={active} p={p} words={wordList} now={now} navigate={navigate} play={play}
       open={w=>w.frame?line(w):select(w,"Words")} settings={openSettings} level={switchLevel}
       journal={()=>{showPage(0);journal.current?.showModal()}}/>
     <main id="study" tabIndex={-1}>
-    {warning&&<p role="alert">{warning}</p>}
+    {warning&&<p role="alert">{ui(warning)}</p>}
     {games&&ready?<Arcade launch={launch} now={now} memory={p.memory} log={p.log} onGarden={(id,result)=>{
       const time=Date.now();
       setP(old=>{
@@ -258,20 +266,20 @@ export default function Home(){
     {!lab&&!fun&&!acting&&!patterns&&!city&&!daily&&!reading&&<div className={"hero theme"+(practice?0:level)+(!practice&&tab==="Words"?" word-header":"")}>
       <div className="sky"/>
       <div className="hero-copy">
-        <div className="eyebrow">{practice?"HSK 1–5  /  All levels":"HSK "+level+"   /   "+districts[li]}</div>
-        <h1>{practice?"Practice":titles[li]}</h1>
-        <p>{practice?"Bring your words back into conversation.":tab==="Words"?"One word at a time. Play when you’re ready.":e.frame?"Turn a grammar pattern into something you can say.":"Say the book line. Then tell your own story."}</p>
-        <button className="lights" onClick={()=>{showPage(0);journal.current?.showModal()}} aria-label="My lanterns">
-          {[0,1,2].map(i=><i key={i} className={i<today?"lit":""}/>)}<span>{today>=3?today+" lit today":today+" / 3 today"} · My lanterns ›</span>
+        <div className="eyebrow">{practice?ui("HSK 1–5  /  All levels"):"HSK "+level+"   /   "+ui(districts[li])}</div>
+        <h1>{practice?ui("Practice"):ui(titles[li])}</h1>
+        <p>{practice?ui("Bring your words back into conversation."):tab==="Words"?ui("One word at a time. Play when you’re ready."):e.frame?ui("Turn a grammar pattern into something you can say."):ui("Say the book line. Then tell your own story.")}</p>
+        <button className="lights" onClick={()=>{showPage(0);journal.current?.showModal()}} aria-label={ui("My lanterns")}>
+          {[0,1,2].map(i=><i key={i} className={i<today?"lit":""}/>)}<span>{today>=3?today+ui(" lit today"):today+ui(" / 3 today")} {ui("· My lanterns ›")}</span>
         </button>
       </div>
     </div>}
-    {!ready?<p className="loading">Opening your books…</p>:<>
+    {!ready?<p className="loading">{ui("Opening your books…")}</p>:<>
       {fun&&issue}
       {lab?<Listening key={tab+level} p={p} update={setP} study={()=>words()} think={tab==="Think"}/>:fun?null:acting?<Studio key={session} d={scene} p={p} open={act} book={()=>line(scene.id==="1-271"?grammar[0][4]:scene.entry)} finish={(branch,clean,text)=>{
         const when=Date.now(),id=scene.id;
         setP(old=>learn({...old,marks:{...old.marks,[id]:rate(old.marks[id],clean,when,text,0)},log:{...old.log,["talk-"+id+"-"+branch]:when}},when,{id,skill:"speaking",source:"Scene",result:clean?"clear":"hint"}));setNow(when);
-      }}/>:city?<City p={p} update={setP} study={()=>words()} play={play}/>:daily?<Today grow={play} issue={issue} reading={()=>changeView("Reading")} act={act} line={line} journal={()=>{showPage(0);journal.current?.showModal()}} city={()=>changeView("City")} key={level} p={p} update={setP} now={now} words={()=>words()}/>:reading?<Reading support={guidance(p.memory,level).support.includes("reading")} marks={p.marks} key={level} level={level} stamps={p.stamps} saved={p.savedWords}
+      }}/>:city?<City p={p} update={setP} study={()=>words()} play={()=>play()}/>:daily?<Today grow={play} issue={issue} reading={()=>changeView("Reading")} act={act} line={line} journal={()=>{showPage(0);journal.current?.showModal()}} city={()=>changeView("City")} key={level} p={p} update={setP} now={now} words={()=>words()}/>:reading?<Reading support={guidance(p.memory,level).support.includes("reading")} marks={p.marks} key={level} level={level} stamps={p.stamps} saved={p.savedWords}
         toggle={key=>setP(old=>({...old,savedWords:old.savedWords.includes(key)?old.savedWords.filter(k=>k!==key):[key,...old.savedWords]}))}
         onWin={(id,n,checks)=>{
           const when=Date.now();
@@ -280,95 +288,103 @@ export default function Home(){
       {!practice&&level===1&&tab==="Words"&&<Packs best={p.packBest} complete={(id,n,ids)=>{
         add(ids);setP(old=>({...old,packBest:combine(old.packBest,{[id]:n})}));
       }}/>}
-      {patterns&&<div className="sceneBar"><div><small>HSK {level} · 20 grammar topics · {all.length} words</small><h1>Sentence patterns</h1></div>
-        <button className="secondary" onClick={()=>{showPage(0);journal.current?.showModal()}}>My lanterns</button></div>}
+      {patterns&&<div className="sceneBar"><div><small>HSK {level} {ui("· 20 grammar topics ·")} {all.length} {ui("words")}</small><h1>{ui("Sentence patterns")}</h1></div>
+        <button className="secondary" onClick={()=>{showPage(0);journal.current?.showModal()}}>{ui("My lanterns")}</button></div>}
       <div className="mobile-bar">
-        <button onClick={()=>lib.current?.scrollIntoView({block:"start"})}>Browse {practice?"Practice":"HSK "+level} ↓</button>
-        <button onClick={practice?room:openSettings}>{practice?"All words":"Set my place"}</button>
+        <button onClick={()=>lib.current?.scrollIntoView({block:"start"})}>{ui("Browse")} {practice?ui("Practice"):"HSK "+level} ↓</button>
+        <button onClick={practice?room:openSettings}>{practice?ui("All words"):ui("Set my place")}</button>
       </div>
       <div className="desk">
         <div className="center">
-          {practice&&!home&&<div className="row over"><button className="quiet" onClick={room}>← All practice</button><span className="meta">{queue.length} left</span></div>}
+          {practice&&!home&&<div className="row over"><button className="quiet" onClick={room}>{ui("← All practice")}</button><span className="meta">{queue.length} {ui("left")}</span></div>}
           {home?<section className="surface room">
-            <span className="eyebrow">{tab==="Grammar"?"Saved grammar":"Your collection"}</span>
-            <h2>{!pool.length?"Your first lantern awaits.":matches.length?due.length?due.length+" ready to revisit":"All caught up.":"No matches"}</h2>
-            {!pool.length?<><p>Mark an entry as familiar or speak a line to add it here. Every level shares this room.</p>
-              <div className="actions"><button className="primary" onClick={()=>words()}>Go to HSK {level} →</button>
-                <button className="secondary" onClick={openSettings}>Set my place</button></div></>:
-              <><p>{matches.length?"Recall the Mandarin from an English cue, then compare it with the example. Each round has up to five turns.":"Try a different search or level."}</p>
+            <span className="eyebrow">{tab==="Grammar"?ui("Saved grammar"):ui("Your collection")}</span>
+            <h2>{!pool.length?ui("Your first lantern awaits."):matches.length?due.length?due.length+ui(" ready to revisit"):ui("All caught up."):ui("No matches")}</h2>
+            {!pool.length?<><p>{ui("Mark an entry as familiar or speak a line to add it here. Every level shares this room.")}</p>
+              <div className="actions"><button className="primary" onClick={()=>words()}>{ui("Go to HSK")} {level} →</button>
+                <button className="secondary" onClick={openSettings}>{ui("Set my place")}</button></div></>:
+              <><p>{matches.length?ui("Recall the Mandarin from an English cue, then compare it with the example. Each round has up to five turns."):ui("Try a different search or level.")}</p>
                 <div className="actions">
-                  {due.length>0&&<button className="primary" onClick={()=>start(due.slice(0,5))}>Review due · {Math.min(due.length,5)} →</button>}
-                  {!!matches.length&&<button className={due.length?"secondary":"primary"} onClick={()=>mixed(matches)}>{book?"Practice this level":"Mix my levels"} →</button>}
+                  {due.length>0&&<button className="primary" onClick={()=>start(due.slice(0,5))}>{ui("Review due ·")} {Math.min(due.length,5)} →</button>}
+                  {!!matches.length&&<button className={due.length?"secondary":"primary"} onClick={()=>mixed(matches)}>{book?ui("Practice this level"):ui("Mix my levels")} →</button>}
                 </div>
                 {matches[0]&&<Saved entry={matches[0]} mark={p.marks[matches[0].id]} open={()=>select(matches[0])}/>}</>}
           </section>:!practice&&tab==="Words"?<WordCard key={e.id} entry={e} total={wordList.length} known={!!p.marks[e.id]}
             learn={()=>{add([e.id]);if(following)select(following,"Words",true)}}
             back={position>0?()=>select(all[position-1],"Words",true):undefined}
-            skip={following?()=>select(following,"Words",true):undefined} games={play}/>:<Turn initialSample={practice?0:sample} onLine={line} onScene={practice?undefined:()=>act(scene)} key={session+"-"+e.id} e={e} progress={p} practice={practice}
+            skip={following?()=>select(following,"Words",true):undefined} games={()=>play()}/>:<Turn initialSample={practice?0:sample} onLine={line} onScene={practice?undefined:()=>act(scene)} key={session+"-"+e.id} e={e} progress={p} practice={practice}
             onNext={advance} onChoose={select} onPractice={room} more={practice?queue.length>1:!!next}
             nextLabel={practice?"Next turn":next?.frame?"Next pattern":"Next sentence"}
             onKnown={()=>add([e.id])} onRated={record} settings={changes=>setP(prev=>({...prev,...changes}))}/>}
-          {!practice&&<div className="below"><button className="quiet" onClick={openSettings}>Partway through HSK {level}? Set your place →</button>
-            {tab==="Words"&&<button className="link" onClick={()=>line(e)}>Use {e.word} in a sentence →</button>}</div>}
+          {!practice&&<div className="below"><button className="quiet" onClick={openSettings}>{ui("Partway through HSK")} {level}{ui("? Set your place →")}</button>
+            {tab==="Words"&&<button className="link" onClick={()=>line(e)}>{ui("Use")} {e.word} {ui("in a sentence →")}</button>}</div>}
         </div>
         <aside className="surface library" ref={lib}>
-          <div className="row"><h2>{practice?"My practice":"HSK "+level}</h2><span className="meta">{count}{!practice?" / "+all.length:""} words</span></div>
+          <div className="row"><h2>{practice?ui("My practice"):"HSK "+level}</h2><span className="meta">{count}{!practice?" / "+all.length:""} {ui("words")}</span></div>
           {!practice?<><div className="meter"><div style={{width:100*count/all.length+"%"}}/></div>
-            <small>{spoken.length} spoken · {grammar[li].filter(t=>p.marks[t.id]).length} / 20 grammar topics</small></>:<small>{wordList.filter(w=>p.marks[w.id].spoken).length} spoken · {savedRules.length} grammar topics</small>}
-          {practice&&<div className="tabs">{(["Words","Grammar"] as Tab[]).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}>{t==="Words"?"All words":t}</button>)}</div>}
-          {practice&&<select aria-label="Practice level" value={book} onChange={ev=>{setBook(+ev.target.value);setSlice(0)}}><option value={0}>All levels</option>{levels.map(n=><option key={n} value={n}>HSK {n}</option>)}</select>}
-          {patterns&&<select aria-label="Jump to a pattern" value={e.frame?e.id:""} onChange={event=>{const rule=index.get(event.target.value);if(rule)line(rule)}}><option value="" disabled>Jump to a grammar topic</option>{grammar[li].map(rule=><option key={rule.id} value={rule.id}>{rule.n} · {rule.word}</option>)}</select>}
-          {tab!=="Scenes"&&<input type="search" aria-label="Search entries" placeholder={tab==="Words"?"Word, pinyin, English or #":"Search sentences, words or grammar"} value={filter} onChange={event=>{setFilter(event.target.value);setSlice(0)}}/>}
+            <small>{spoken.length} {ui("spoken ·")} {grammar[li].filter(t=>p.marks[t.id]).length} {ui("/ 20 grammar topics")}</small></>:<small>{wordList.filter(w=>p.marks[w.id].spoken).length} {ui("spoken ·")} {savedRules.length} {ui("grammar topics")}</small>}
+          {practice&&<div className="tabs">{(["Words","Grammar"] as Tab[]).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>changeView(t)}>{t==="Words"?ui("All words"):ui(t)}</button>)}</div>}
+          {practice&&<select aria-label={ui("Practice level")} value={book} onChange={ev=>{setBook(+ev.target.value);setSlice(0)}}><option value={0}>{ui("All levels")}</option>{levels.map(n=><option key={n} value={n}>HSK {n}</option>)}</select>}
+          {patterns&&<select aria-label={ui("Jump to a pattern")} value={e.frame?e.id:""} onChange={event=>{const rule=index.get(event.target.value);if(rule)line(rule)}}><option value="" disabled>{ui("Jump to a grammar topic")}</option>{grammar[li].map(rule=><option key={rule.id} value={rule.id}>{rule.n} · {rule.word}</option>)}</select>}
+          {tab!=="Scenes"&&<input type="search" aria-label={ui("Search entries")} placeholder={tab==="Words"?ui("Word, pinyin, English or #"):ui("Search sentences, words or grammar")} value={filter} onChange={event=>{setFilter(event.target.value);setSlice(0)}}/>}
           <div className="entries">
             {shown.map((w)=>{
               const m=p.marks[w.id];
               return <button key={w.id} className="entry" aria-current={!home&&w.id===e.id?"true":undefined} onClick={()=>practice?start([w]):patterns?select(w,tab,false,Math.max(0,w.examples.findIndex(pair=>pair.some(t=>t.toLowerCase().includes(filter.toLowerCase().trim()))))):select(w,tab)}>
                 <span className="num">{m?.spoken?"✓":practice?"H"+w.level:w.frame?"句":w.n}</span>
-                <span className="label"><strong>{w.word}</strong><small>{patterns?w.frame?w.meaning:w.examples[0][0]:practice?"HSK "+w.level+" · "+status(m):w.py||w.meaning}</small></span>
+                <span className="label"><strong>{w.word}</strong><small>{patterns?w.frame?ui(w.meaning):w.examples[0][0]:practice?"HSK "+w.level+" · "+ui(status(m)):w.py||w.meaning}</small></span>
                 {m&&!m.spoken?<span className="known">✓</span>:<span className="chev">›</span>}
               </button>;
             })}
-            {!shown.length&&<p className="empty">{list.length?"No matches.":"Nothing saved here yet."}</p>}
+            {!shown.length&&<p className="empty">{list.length?ui("No matches."):ui("Nothing saved here yet.")}</p>}
           </div>
-          {matches.length>chunk&&<div className="row pages"><button disabled={!page} aria-label="Previous page" onClick={()=>setSlice(page-1)}>←</button>
-            <span>{page*chunk+1}–{Math.min(matches.length,page*chunk+chunk)} of {matches.length}</span>
-            <button disabled={(page+1)*chunk>=matches.length} aria-label="Next page" onClick={()=>setSlice(page+1)}>→</button></div>}
+          {matches.length>chunk&&<div className="row pages"><button disabled={!page} aria-label={ui("Previous page")} onClick={()=>setSlice(page-1)}>←</button>
+            <span>{page*chunk+1}–{Math.min(matches.length,page*chunk+chunk)} {ui("of")} {matches.length}</span>
+            <button disabled={(page+1)*chunk>=matches.length} aria-label={ui("Next page")} onClick={()=>setSlice(page+1)}>→</button></div>}
         </aside>
       </div></>}
       {(reading||acting)&&issue}
     </>}
     </>}
-    <dialog ref={journal} aria-label="Spoken sentences" onClose={()=>showPage(-1)}>
-      <div className="row"><h2>My lanterns</h2><button aria-label="Close journal" onClick={()=>journal.current?.close()}>✕</button></div>
-      <p>Say a line for three different words or grammar topics to light all three lanterns today. Keep your latest sentence for each entry here.</p>
-      {lanterns.length===0&&<div className="tip">Finish your first speaking turn to light a lantern.</div>}
+    <dialog ref={journal} aria-label={ui("Spoken sentences")} onClose={()=>showPage(-1)}>
+      <div className="row"><h2>{ui("My lanterns")}</h2><button aria-label={ui("Close journal")} onClick={()=>journal.current?.close()}>✕</button></div>
+      <p>{ui("Say a line for three different words or grammar topics to light all three lanterns today. Keep your latest sentence for each entry here.")}</p>
+      {lanterns.length===0&&<div className="tip">{ui("Finish your first speaking turn to light a lantern.")}</div>}
       {journalPage>=0&&lanterns.slice(journalPage*3,journalPage*3+3).map(w=>
         <Saved key={w.id} entry={w} mark={p.marks[w.id]} open={()=>{journal.current?.close();select(w)}}/>)}
       {lanterns.length>3&&<div className="row pages"><button disabled={!journalPage} onClick={()=>showPage(journalPage-1)}>←</button><span>{journalPage+1} / {Math.ceil(lanterns.length/3)}</span><button disabled={(journalPage+1)*3>=lanterns.length} onClick={()=>showPage(journalPage+1)}>→</button></div>}
     </dialog>
-    <dialog ref={dialog} aria-label="Bookmarks and backup">
-      <div className="row"><h2>Pick up your book</h2><button aria-label="Close" onClick={()=>dialog.current?.close()}>✕</button></div>
-      <button className="secondary" onClick={()=>{dialog.current?.close();words()}}>Open word library →</button>
-      <label>Start HSK {level} at word number
-        <input placeholder="e.g. 45 or 37b" value={offset} onChange={ev=>setOffset(ev.target.value)}/>
+    <dialog ref={dialog} aria-label={ui("Bookmarks and backup")}>
+      <div className="row"><h2>{ui("Pick up your book")}</h2><button aria-label={ui("Close")} onClick={()=>dialog.current?.close()}>✕</button></div>
+      <label className="checkbox"><input type="checkbox" checked={lowPower}
+        onChange={e=>{
+          const motion=!e.currentTarget.checked;
+          setLowPower(!motion);
+          document.documentElement.classList.toggle("motion",motion);
+          try{localStorage.setItem("kaikou.motion",motion?"on":"off")}catch{/* This session only. */}
+        }}/>{ui("Low power mode · keep artwork still and reduce blur")}</label>
+      <button className="secondary" onClick={()=>{dialog.current?.close();words()}}>{ui("Open word library →")}</button>
+      <label>{ui("Start HSK")} {level} {ui("at word number")}
+        <input placeholder={ui("e.g. 45 or 37b")} value={offset} onChange={ev=>setOffset(ev.target.value)}/>
       </label>
-      {offset&&<p>{selected?selected.word+" · "+selected.py+" · page "+selected.page:"No matching entry in this book."}</p>}
-      <label className="checkbox"><input type="checkbox" checked={bring} onChange={ev=>setBring(ev.target.checked)}/>Add {earlier.length} earlier entries to Practice and Games as recognized</label>
-      <button disabled={!selected} className="primary" onClick={jump}>Start here →</button>
+      {offset&&<p>{selected?selected.word+" · "+selected.py+ui(" · page ")+selected.page:ui("No matching entry in this book.")}</p>}
+      <label className="checkbox"><input type="checkbox" checked={bring} onChange={ev=>setBring(ev.target.checked)}/>{ui("Add")} {earlier.length} {ui("earlier entries to Practice and Games as recognized")}</label>
+      <button disabled={!selected} className="primary" onClick={jump}>{ui("Start here →")}</button>
       <hr/>
       <Cloud p={p} update={setP} ready={ready&&!warning}/>
-      <h2>Carry your progress</h2>
-      <p>Progress lives in this browser. Move a backup to another device to merge saved words and restore your bookmarks. The most recent speaking result for each entry wins.</p>
+      <h2>{ui("Carry your progress")}</h2>
+      <p>{ui("Progress lives in this browser. Move a backup to another device to merge saved words and restore your bookmarks. The most recent speaking result for each entry wins.")}</p>
       <div className="inline">
-        <button className="secondary" onClick={exportData}>Export</button>
-        <label className="secondary import">Import<input type="file" accept="application/json,.json" onChange={ev=>{restore(ev.target.files?.[0]);ev.target.value=""}}/></label>
+        <button className="secondary" onClick={exportData}>{ui("Export")}</button>
+        <label className="secondary import">{ui("Import")}<input type="file" accept="application/json,.json" onChange={ev=>{restore(ev.target.files?.[0]);ev.target.value=""}}/></label>
       </div>
-      <p role="status">{notice}</p>
-      <small>Private study copy · LingLing Mandarin books 1–5. Book numbers include split readings. Sentence pinyin is generated. Word and syllable recordings by Yue Tan and Chen Wang via <a href="https://github.com/hugolpz/audio-cmn">audio-cmn</a> (CC BY-SA). Neutral le, de, me and ne from <a href="https://www.chinese-lessons.com/sounds/Mandarin_sounds.zip">Chinese Lessons</a> (<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/us/">CC BY-NC-ND 3.0 US</a>). Other audio uses local synthesis or a device voice. Additional definitions adapted from <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a> via MDBG (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</small>
+      <p role="status">{ui(notice)}</p>
+      <small>{ui("Private study copy · LingLing Mandarin books 1–5. Book numbers include split readings. Sentence pinyin is generated. Word and syllable recordings by Yue Tan and Chen Wang via")} <a href="https://github.com/hugolpz/audio-cmn">audio-cmn</a> {ui("(CC BY-SA). Neutral le, de, me and ne from")} <a href="https://www.chinese-lessons.com/sounds/Mandarin_sounds.zip">Chinese Lessons</a> (<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/us/">CC BY-NC-ND 3.0 US</a>{ui("). Other audio uses local synthesis or a device voice. Additional definitions adapted from")} <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a> {ui("via MDBG (")}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</small>
     </dialog>
-  </main></div>;
+  </main></div></Interface.Provider>;
 }
 function Saved({entry,mark,open}:{entry:Entry;mark:Mark;open:()=>void}){
+ const ui=useUI();
   if(!mark.saved)return null;
-  return <div className="tip saved"><span className="eyebrow">HSK {entry.level} · {entry.word} · {status(mark)}</span><Chant text={mark.saved} show small/><div className="inline centered"><Hear text={mark.saved}/><button className="quiet" onClick={open}>Revisit lesson →</button></div></div>;
+  return <div className="tip saved"><span className="eyebrow">HSK {entry.level} · {entry.word} · {ui(status(mark))}</span><Chant text={mark.saved} show small/><div className="inline centered"><Hear text={mark.saved}/><button className="quiet" onClick={open}>{ui("Revisit lesson →")}</button></div></div>;
 }

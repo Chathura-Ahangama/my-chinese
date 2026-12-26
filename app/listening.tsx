@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {RadioArt} from "./radio-art";
 import {useState,type Dispatch,type SetStateAction} from "react";
 import {books,learn,type Progress} from "./study";
@@ -41,6 +42,7 @@ function shelf(p:Progress,lines:boolean){
 }
 const headings={words:"Catch the word",lines:"Follow the sentence",serve:"听一听",order:"说一说"};
 export function Listening({p,update,think,study}:Props){
+ const ui=useUI();
  const [round,set]=useState<Round>(),[guess,pick]=useState(""),[show,reveal]=useState(false);
  const [voice,select]=useState(()=>localStorage.getItem("kaikou.voice")||"low");
  const stage=Math.min(2,[1,2].filter(i=>p.log["market-"+i]).length);
@@ -67,29 +69,29 @@ export function Listening({p,update,think,study}:Props){
    set({...round,score,cards,step:round.step+1});pick("");reveal(false);
  }
  return <section className="earLab">
- {!round?<><header><RadioArt market={!!think}/><small>{think?"小林的小店  /  NIGHT MARKET":"听力  /  LISTENING"}</small>
- <h1>{think?"Think in Mandarin":"Listen first"}</h1>
- <p>{think?"See it, say it, serve it. Point to the fruit or hold up the number with your fingers. Try the whole phrase before looking for words.":"Six short listens or fewer. Missed sounds come back after a pause. Replay at either speed, then try the line yourself."}</p>
- <b>{think?["One item","One or two","Mixed orders"][stage]+" · "+(stage<2?"5 of 6 unlocks the next counter":"All counters open"):count+" studied words · all HSK levels"}</b></header>
- {think&&<details><summary>Meet the menu · picture warm-up</summary><div className="menuGrid">{goods.map(([pic,noun])=><div key={pic}>{pic}<Chant text={"一"+noun} small show/><Hear text={"一"+noun}/></div>)}</div><p>一 · one　两 · two　 三 · three. Listen for the measure word between the number and the item. These starter phrases stay separate from your HSK collection.</p></details>}
+ {!round?<><header><RadioArt market={!!think}/><small>{think?ui("小林的小店  /  NIGHT MARKET"):ui("听力  /  LISTENING")}</small>
+ <h1>{think?ui("Think in Mandarin"):ui("Listen first")}</h1>
+ <p>{think?ui("See it, say it, serve it. Point to the fruit or hold up the number with your fingers. Try the whole phrase before looking for words."):ui("Six short listens or fewer. Missed sounds come back after a pause. Replay at either speed, then try the line yourself.")}</p>
+ <b>{think?ui(["One item","One or two","Mixed orders"][stage])+" · "+(stage<2?ui("5 of 6 unlocks the next counter"):ui("All counters open")):count+ui(" studied words · all HSK levels")}</b></header>
+ {think&&<details><summary>{ui("Meet the menu · picture warm-up")}</summary><div className="menuGrid">{goods.map(([pic,noun])=><div key={pic}>{pic}<Chant text={"一"+noun} small show/><Hear text={"一"+noun}/></div>)}</div><p>{ui("一 · one　两 · two　 三 · three. Listen for the measure word between the number and the item. These starter phrases stay separate from your HSK collection.")}</p></details>}
  <div className="earModes">{(think?["serve","order"] as const:["words","lines"] as const).map((m,i)=><button key={m} disabled={!think&&count<2} onClick={()=>start(m)}>
- <small>0{i+1}　{think?headings[m]:i?"句子":"词语"}</small><strong>{think?i?"Place an order":"Serve the customer":headings[m]} →</strong>
- <span>{(think?["Hear an order and tap the matching picture.","Name the picture aloud. Reveal the choices and finish the sentence."]:["Hear Mandarin and find the characters.","Listen to a book example and choose its meaning."])[i]}</span></button>)}</div>
- {!think&&count<2&&<button className="primary" onClick={study}>Study two different words first →</button>}
- <label>Playback across the app　<select value={voice} onChange={e=>{quiet();select(e.target.value);localStorage.setItem("kaikou.voice",e.target.value)}}><option value="low">Lower voice</option><option value="original">Original recordings</option></select></label>
- <small>Some readings need a different speaker. Your choice stays on this device.</small></>:
- !card?<div className="earTask"><small>✦　{think?"收工啦！":"Session complete"}</small><h1>{round.score} / {round.total}</h1>
- <p>First try · {round.step-round.total} retries</p>
- <button className="primary" onClick={()=>start(think?order?"serve":"order":round.mode)}>{think?"Switch roles":"Another round"} →</button> <button className="secondary" onClick={()=>set(undefined)}>Done</button></div>:
- <div key={round.step} className="earTask"><div className="row"><small>{headings[round.mode]} · {card.retry?"↻":round.total-round.cards.filter(c=>!c.retry).length+1+" / "+round.total}</small><button className="quiet" aria-label="Exit exercise" onClick={()=>set(undefined)}>✕</button></div>
- {card.options.length<2?<p>Try a few more words to unlock distinct examples.</p>:<>
+ <small>0{i+1}　{think?ui(headings[m]):i?"句子":"词语"}</small><strong>{think?i?ui("Place an order"):ui("Serve the customer"):ui(headings[m])} →</strong>
+ <span>{ui((think?["Hear an order and tap the matching picture.","Name the picture aloud. Reveal the choices and finish the sentence."]:["Hear Mandarin and find the characters.","Listen to a book example and choose its meaning."])[i])}</span></button>)}</div>
+ {!think&&count<2&&<button className="primary" onClick={study}>{ui("Study two different words first →")}</button>}
+ <label>{ui("Playback across the app")}　<select value={voice} onChange={e=>{quiet();select(e.target.value);localStorage.setItem("kaikou.voice",e.target.value)}}><option value="low">{ui("Lower voice")}</option><option value="original">{ui("Original recordings")}</option></select></label>
+ <small>{ui("Some readings need a different speaker. Your choice stays on this device.")}</small></>:
+ !card?<div className="earTask"><small>✦　{think?"收工啦！":ui("Session complete")}</small><h1>{round.score} / {round.total}</h1>
+ <p>{ui("First try ·")} {round.step-round.total} {ui("retries")}</p>
+ <button className="primary" onClick={()=>start(think?order?"serve":"order":round.mode)}>{think?ui("Switch roles"):ui("Another round")} →</button> <button className="secondary" onClick={()=>set(undefined)}>{ui("Done")}</button></div>:
+ <div key={round.step} className="earTask"><div className="row"><small>{ui(headings[round.mode])} · {card.retry?"↻":round.total-round.cards.filter(c=>!c.retry).length+1+" / "+round.total}</small><button className="quiet" aria-label={ui("Exit exercise")} onClick={()=>set(undefined)}>✕</button></div>
+ {card.options.length<2?<p>{ui("Try a few more words to unlock distinct examples.")}</p>:<>
  {order?<><div className="orderPic">{card.picture}</div><h2>我要……</h2>{!show&&<button className="primary" onClick={()=>reveal(true)}>我说好了 →</button>}</>:<>
  <div className="earWave" aria-hidden>{[10,23,46,26,16,38,64,33,16,42,25,10].map((n,i)=><i key={i} style={{height:n}}/>)}</div>
- <Hear text={card.text} py={card.py} auto label={serve?"听":"Listen"}/> <Hear text={card.text} py={card.py} slow label={serve?"慢一点":"Slow"}/></>}
+ <Hear text={card.text} py={card.py} auto label={serve?"听":ui("Listen")}/> <Hear text={card.text} py={card.py} slow label={serve?"慢一点":ui("Slow")}/></>}
  {(!order||show)&&<div className={"earChoices"+(serve?" pics":"")}>{card.options.map(s=><button key={s} disabled={!!guess} className={!guess?"":s===card.answer?"yes":guess===s?"no":""} onClick={()=>answer(s,Date.now())}>{s}</button>)}</div>}
- {guess&&<div className="earCheck" data-outcome={guess===card.answer?"right":"wrong"} role="status"><b>{guess===card.answer?think?"✓ 对了！":"✓ Got it":think?"再听一次":"Listen once more"}</b>
+ {guess&&<div className="earCheck" data-outcome={guess===card.answer?"right":"wrong"} role="status"><b>{guess===card.answer?think?"✓ 对了！":ui("✓ Got it"):think?"再听一次":ui("Listen once more")}</b>
  <Chant small text={card.text} show/>{card.meaning&&<p>{card.meaning}</p>}
- <Hear text={card.text} py={card.py} auto={order||guess!==card.answer} label={think?"听":"Replay"}/> <button className="primary" onClick={next}>{think?"继续":"Continue"} →</button>
- <details><summary>{think?"跟我说":"Try it aloud · optional pronunciation check"}</summary><Recorder target={card.text} py={card.py}/></details></div>}
+ <Hear text={card.text} py={card.py} auto={order||guess!==card.answer} label={think?"听":ui("Replay")}/> <button className="primary" onClick={next}>{think?"继续":ui("Continue")} →</button>
+ <details><summary>{think?"跟我说":ui("Try it aloud · optional pronunciation check")}</summary><Recorder target={card.text} py={card.py}/></details></div>}
  </>}</div>}</section>
 }

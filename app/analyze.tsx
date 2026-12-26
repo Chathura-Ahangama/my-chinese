@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useEffect,useRef,useState} from "react";
 import {convert,pinyin} from "pinyin-pro";
 import {compare} from "./phonetics";
@@ -23,6 +24,7 @@ async function encode(url:string,signal:AbortSignal){
  return btoa(binary);
 }
 export function Analysis({url,target,py}:{url:string;target:string;py?:string}){
+ const ui=useUI();
  const [pending,wait]=useState(false),[message,report]=useState(""),[heard,set]=useState("");
  const request=useRef<AbortController|null>(null);
  useEffect(()=>()=>request.current?.abort(),[]);
@@ -40,8 +42,8 @@ export function Analysis({url,target,py}:{url:string;target:string;py?:string}){
    finally{if(!signal.aborted)wait(false)}
  }
  if(!expected.length)return null;
- return <div className="analysis"><small>Analyze sends this clip to Google Gemini. Feedback is approximate, especially for connected tones. It won’t change your progress.</small>
- <button className="secondary" disabled={pending} onClick={analyze}>{pending?"Listening…":"Analyze pronunciation"}</button>
- {heard&&<><p>Heard · {heard}</p><p>Model · {expected.join(" ")}</p></>}
- <b role="status">{message}</b></div>
+ return <div className="analysis"><small>{ui("Analyze sends this clip to Google Gemini. Feedback is approximate, especially for connected tones. It won’t change your progress.")}</small>
+ <button className="secondary" disabled={pending} onClick={analyze}>{pending?ui("Listening…"):ui("Analyze pronunciation")}</button>
+ {heard&&<><p>{ui("Heard ·")} {heard}</p><p>{ui("Model ·")} {expected.join(" ")}</p></>}
+ <b role="status">{ui(message)}</b></div>
 }

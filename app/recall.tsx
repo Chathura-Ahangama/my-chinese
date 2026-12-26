@@ -1,3 +1,4 @@
+import {useUI} from "./interface";
 import {useState} from "react";
 import {type Deal,gloss,toneError,soundsLike,soundText,tones,syllables,shuffled} from "./deck";
 import type {Attempt} from "./memory";
@@ -14,6 +15,7 @@ function Melody({word}:{word:Entry}){
 }
 
 export function Recall({round,onDone,remember}:Props){
+ const ui=useUI();
  const {cards,mode,level}=round;
  const spark=mode==="spark",rain=mode==="rain";
  const [queue,setQueue]=useState<Trial[]>(()=>[
@@ -47,27 +49,27 @@ export function Recall({round,onDone,remember}:Props){
    type("");setQueue(rest);setAnswer(undefined);reveal(false);mix(shuffled(cards));tick(turn+1);
  }
  return <div className="recall">
-   <div className="progress-line"><span>{total-queue.length} / {total}</span><div className="meter"><div style={{width:100*(total-queue.length)/total+"%"}}/></div><span>{misses} misses</span></div>
+   <div className="progress-line"><span>{total-queue.length} / {total}</span><div className="meter"><div style={{width:100*(total-queue.length)/total+"%"}}/></div><span>{misses} {misses===1?ui("miss"):ui("misses")}</span></div>
    <div key={turn} className="sparkStage">
    {answer?<div role="status">
       <div className="outcomeBadge" data-outcome={answer==="hint"||answer==="late"?"notice":answer}>
-        {answer==="right"?"✓ You got it":answer==="late"?"Time’s up":answer==="hint"?"Here’s the answer":"✕ Not quite"}{answer!=="right"&&" · Coming back soon"}
+        {answer==="right"?ui("✓ You got it"):answer==="late"?ui("Time’s up"):answer==="hint"?ui("Here’s the answer"):ui("✕ Not quite")}{answer!=="right"&&ui(" · Coming back soon")}
       </div>
       <strong lang="zh-Hans">{expected.word}</strong>
       <Melody word={expected}/><p>{gloss(expected)}</p>
-      <Hear auto text={soundText(expected)} py={expected.py} label="Replay"/><Hear slow text={soundText(expected)} py={expected.py}/>
-      <div><button className="primary" onClick={next}>{answer==="right"&&queue.length===1?"Finish level":"Continue"} →</button></div>
+      <Hear auto text={soundText(expected)} py={expected.py} label={ui("Replay")}/><Hear slow text={soundText(expected)} py={expected.py}/>
+      <div><button className="primary" onClick={next}>{answer==="right"&&queue.length===1?ui("Finish level"):ui("Continue")} →</button></div>
    </div>:<>
-     {spark&&!reverse?<><small>{retry?"One more try":"Picture the sound"}</small><strong lang="zh-Hans">{word.word}</strong>
-       {!show&&<><p>Say it aloud or in your head.</p><form className="recallForm" onSubmit={e=>{e.preventDefault();if(typed.trim())check(soundsLike(typed,word)?word:undefined)}}>
-       <input autoComplete="off" autoCapitalize="none" spellCheck={false} aria-label="Pronunciation from memory" placeholder="Optional · nǐ hǎo or ni3hao3" value={typed} onChange={e=>type(e.target.value)}/>
-       <button disabled={!typed.trim()} type="submit">Check</button></form>
-       <small>Use 5 for a light tone and v for ü.</small>
-       <div><button className="primary" onClick={()=>reveal(true)}>Show sound choices →</button></div>
-       <button className="quiet" onClick={()=>check(undefined,true)}>Teach me</button></>}</>:
-     rain?<><h2>{gloss(word)}</h2><button className="quiet" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?"Resume motion":"Pause motion"}</button></>:
-     <><p>Which word did you hear?</p>
-     <Hear auto text={soundText(word)} py={word.py} label="Play again"/></>}
+     {spark&&!reverse?<><small>{retry?ui("One more try"):ui("Picture the sound")}</small><strong lang="zh-Hans">{word.word}</strong>
+       {!show&&<><p>{ui("Say it aloud or in your head.")}</p><form className="recallForm" onSubmit={e=>{e.preventDefault();if(typed.trim())check(soundsLike(typed,word)?word:undefined)}}>
+       <input autoComplete="off" autoCapitalize="none" spellCheck={false} aria-label={ui("Pronunciation from memory")} placeholder={ui("Optional · nǐ hǎo or ni3hao3")} value={typed} onChange={e=>type(e.target.value)}/>
+       <button disabled={!typed.trim()} type="submit">{ui("Check")}</button></form>
+       <small>{ui("Use 5 for a light tone and v for ü.")}</small>
+       <div><button className="primary" onClick={()=>reveal(true)}>{ui("Show sound choices →")}</button></div>
+       <button className="quiet" onClick={()=>check(undefined,true)}>{ui("Teach me")}</button></>}</>:
+     rain?<><h2>{gloss(word)}</h2><button className="quiet" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?ui("Resume motion"):ui("Pause motion")}</button></>:
+     <><p>{ui("Which word did you hear?")}</p>
+     <Hear auto text={soundText(word)} py={word.py} label={ui("Play again")}/></>}
      {(!spark||reverse||show)&&<div className={rain?"fireRain":"soundOptions"}>
        {available.map((w,i)=><button key={w.id}
          style={rain?{animationPlayState:paused?"paused":"running",animationDuration:Math.max(5,10-level*.5)+"s",animationDelay:i*.12+"s"}:undefined}

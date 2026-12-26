@@ -68,7 +68,7 @@ export function searchBank(words:Entry[],query:string){
 }
 export const tileText=(w:Entry)=>w.word==="就要...了"?"就要":forms(w)[0];
 const segmenter=typeof Intl.Segmenter==="function"?new Intl.Segmenter("zh",{granularity:"word"}):undefined;
-function split(text:string){
+export function split(text:string){
  if(!segmenter)return Array.from(text);
  return Array.from(segmenter.segment(text),s=>s.segment);
 }

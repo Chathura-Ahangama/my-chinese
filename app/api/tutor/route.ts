@@ -5,6 +5,7 @@ import {local,respond} from "../private";
 
 import {generateEdition,validBrief} from "./generate";
 import {checkSentence} from "./sentence";
+import {validExam,examTutor} from "./exam";
 import {hasTarget,index} from "../../study";
 import {validLine} from "../../garden";
 const chat="gemini-3.1-flash-lite";
@@ -38,11 +39,14 @@ export async function POST(req:Request){
  const daily=data?.kind==="edition";
  if(daily&&!validBrief(data))return respond({},400);
  const sentence=data?.kind==="sentence";
+ const responseLanguage=data?.language==="zh"?"simple, simplified Chinese":data?.language==="both"?"simple, simplified Chinese followed by concise English":"English";
+ const exam=data?.kind==="exam"||data?.kind==="translation";
+ if(exam&&!validExam(data))return respond({},400);
  if(sentence){
    const word=index.get(data.id);
    if(!word||word.frame||!validLine(data.line)||!hasTarget(word,data.line))return respond({},400);
  }
- if(!sentence&&!pronunciation&&!lesson&&!daily&&(!data||data.kind!=="text"||![1,2,3,4,5].includes(data.level)||!valid(data.place,80)||
+ if(!exam&&!sentence&&!pronunciation&&!lesson&&!daily&&(!data||data.kind!=="text"||![1,2,3,4,5].includes(data.level)||!valid(data.place,80)||
     !messages(data.words,24,20)||!messages(data.focus,8,20)||!messages(data.script,7,160)||
     !messages(data.conversation,7,600)||data.conversation.length%2!==1))return respond({},400);
  const context=JSON.stringify({level:data.level,place:data.place,recent:data.words,review:data.focus,scene:data.script});
@@ -55,8 +59,12 @@ export async function POST(req:Request){
   if((cooldown.get(apiKey)||0)>Date.now())continue;
   try{
    const ai=new GoogleGenAI({apiKey,httpOptions:{apiVersion:"v1beta",timeout:daily?40000:20000}});
+   if(exam){
+     const response=await examTutor(ai,chat,data,req.signal,responseLanguage);
+     return response?respond(response):respond({error:"exam"},502);
+   }
    if(sentence){
-     const review=await checkSentence(ai,chat,data.id,data.line,req.signal);
+     const review=await checkSentence(ai,chat,data.id,data.line,req.signal,responseLanguage);
      return review?respond({review}):respond({error:"sentence"},502);
    }
    if(pronunciation){

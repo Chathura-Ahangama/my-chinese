@@ -2,6 +2,35 @@
 
 Open [the game on this computer](http://127.0.0.1:3211). This is a private study app for the five LingLing Mandarin vocabulary books in the sibling `resources` folder. The site runs on the laptop. Keep the books and the generated study data private.
 
+## Getting around
+
+Use the sidebar on desktop. On a smaller screen the bottom bar opens **Today**, **Words**, **Practice** and **Games**. **More** holds every activity, **My lanterns** and **Bookmarks and backup**.
+
+- Open **Find anything** with the magnifying glass, **Ctrl K**, **⌘ K** or **/**. Search for a word across all five books by Chinese, pinyin or English, look up a pattern, or jump into a game. Use the arrow keys and Enter to open a result. Previewing audio keeps your place. Opening a word moves the bookmark for that level.
+- After studying a word, tap **Catch a word** on the river in **Today**. Recall the meaning, reveal it, hear the word and take it into **Sentence garden**.
+- The flame opens **My progress**. A lesson, daily review or daily reading lights a lantern for the day. Your streak includes yesterday while you still have time to study today. Select **Words in bloom** to practice in Sentence garden once you have a studied word.
+- The moon and sun buttons switch between **Moonlight** and **Paper**. The choice stays in this browser.
+
+## Interface language
+
+The active HSK level controls navigation and instructions. In HSK 1 and 2, open **Today → Mandarin for this app** under the exam. Listen to one instruction, then choose its meaning. A correct match introduces the next instruction. You can revisit earlier buttons any time. The first 12 cards are for HSK 1, followed by 20 more in HSK 2. The browser remembers both positions under `kaikou.instructions.v1`, separate from course progress and backups.
+
+HSK 1 keeps English first. HSK 2 leads with Chinese in navigation and familiar actions. HSK 3 pairs Chinese and English. HSK 4 and 5 use simplified Chinese for the interface. English remains available for learning material such as translation questions, vocabulary definitions and meaning choices. Pinyin still supports pronunciation. Switching levels leaves the earlier instruction cards available when you return.
+
+## Day-end exam
+
+Open **Today → Day-end exam** after a lesson. Each paper picks up to four words and one pattern from your studied entries across HSK 1–5. Weak spots and recently studied items come first. The coverage meter counts entries practiced, including mistakes. **Next paper** draws from the remaining entries until you finish the collection. You can continue another day. A new pass starts when you take another paper after full coverage.
+
+Translate the English paragraph, then practice the selected words by ear and write their characters and pinyin. Include tones, using marks or numbers. Translate a studied pattern when one is in the paper. Speak a line and compare it with the model. Recording is optional. The report offers a retry for missed items. Matching with tiles, self-checks and speaking are separate from your score.
+
+The local paragraph uses a related situation or a book example with some connecting vocabulary. Every selected entry gets an individual exercise. Local translation comparison ignores punctuation and spaces. A different wording can be valid. **Ask Gemini** shares the translation, prompt, model and applicable pattern for an optional check. **New story with Gemini** shares the selected vocabulary and pattern for a new paragraph. AI feedback may be wrong. Free-tier requests may be reviewed.
+
+Finishing a paper saves coverage and a daily completion timestamp. First attempts on words and patterns contribute to learning memory when enabled. The exam leaves your bookmarks, daily three checks and scheduled reviews alone. Drafts, reports and recordings are temporary. Closing an unfinished paper discards it.
+
+## Low power mode
+
+**Bookmarks and backup → Low power mode** is on by default. It disables decorative loops and backdrop blur while keeping exercise timers and speech controls available. The preference is stored in this browser under `kaikou.motion`. The sidebar illustration stays still in either mode.
+
 ## Xiaolin’s learning memory
 
 On **Today**, open **View memory** below the daily tasks. The suggested round includes up to three checks from your studied words and patterns at or below the active level. You can pick a single check or play the whole round. It records the result without awarding game stars, changing a course bookmark or claiming that you spoke. The dashboard reports up to 16 recent checks per skill. Per-word recommendations start with existing progress. Earlier study history is never counted as new skill checks.
