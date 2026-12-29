@@ -15,7 +15,7 @@ function Meter({count,total,misses}:{count:number;total:number;misses:number}){
    <span>{misses} {ui(misses===1?"miss":"misses")}</span></div>;
 }
 
-export function FoxPost({round:{cards,level},remember,onDone}:Props){
+export function FoxPost({round:{cards,level},remember,onDone,known}:Props&{known:ReadonlySet<string>}){
  const ui=useUI();
  const [queue,deal]=useState(()=>cards.map((word,i)=>delivery(word,cards,level,i)));
  const [picked,choose]=useState<Guest>();
@@ -34,8 +34,9 @@ export function FoxPost({round:{cards,level},remember,onDone}:Props){
    if(picked)verdict.current?.scrollIntoView({block:"nearest"});
    else if(turn)clue.current?.scrollIntoView({block:"nearest"});
  },[picked,turn]);
- const description=lines.map(([zh])=>zh).join("");
- const text=description+"暗号是“"+soundText(word)+"”。";
+ const ready=lines.every(line=>line[3].every(w=>known.has(w)));
+ const description=lines.map(line=>line[ready?0:1]).join(ready?"":" ");
+ const text=ready?description+"\n"+soundText(word):soundText(word);
  const badge=(g:Guest)=>phonetic?g.word.py:gloss(g.word);
  function send(g:Guest){
    if(picked)return;
@@ -44,7 +45,7 @@ export function FoxPost({round:{cards,level},remember,onDone}:Props){
    // Missing the visual clue isn't a vocabulary error. Only score the badge.
    if(!tried.current.has(word.id)){
      tried.current.add(word.id);
-     if(!listening||heard.current)remember({id:word.id,source:"Arcade",skill:listening?"listening":phonetic?"sound":"meaning",result:g.word===word?"clear":"miss"});
+     if(!listening||heard.current)remember({id:word.id,source:"Arcade",skill:listening?"listening":phonetic?"sound":"meaning",result:g.word!==word?"miss":hint?"hint":"clear"});
    }
  }
  function next(){
@@ -59,15 +60,15 @@ export function FoxPost({round:{cards,level},remember,onDone}:Props){
    <Meter count={cards.length-queue.length+Number(correct)} total={cards.length} misses={misses}/>
    <div className="mailClue" key={turn} ref={clue}>
      <div><small>{ui.pair("Secret delivery","秘密投递")} · {phonetic?ui("Pinyin"):ui.pair("Meaning","词义")}</small>
-       {listening?<strong>{ui.pair("Listen for the clue and password.","听描述和暗号。")}</strong>:<>
-         <strong lang="zh-Hans">{description} 暗号是「{word.word}」。</strong>
-         {(ui.level<=2||hint)&&<span>{lines.map(line=>line[2]).join(" ")}</span>}
-       </>}
-       {(hint||picked)&&<span lang="en">{lines.map(([,en])=>en).join(" ")}</span>}
+       <strong lang={ready?"zh-Hans":"en"}>{listening&&ready?ui.pair("Listen for the clue and password.","听描述和暗号。"):description}</strong>
+       <strong>{ui.level>=4?"🔑":"Password"} · {listening?"🔊":<span className="postWord" lang="zh-Hans">{word.word}</span>}</strong>
+       {ready&&!listening&&(ui.level<=2||hint)&&<span>{lines.map(line=>line[2]).join(" ")}</span>}
+       {ready&&(hint||picked)&&<span lang="en">{lines.map(([,en])=>en).join(" ")}</span>}
+       {hint&&!picked&&<span>{word.py} · {gloss(word)}</span>}
        {!picked&&<label><input type="checkbox" checked={radio} onChange={e=>{tune(e.target.checked);translate(false)}}/>{ui.pair("Listen first","先听后看")}</label>}
      </div>
-     <div className="inline centered"><Hear text={text} auto={listening} onEnded={()=>{heard.current=true}} label={ui("Listen")}/>
-       {!picked&&<button aria-pressed={hint} onClick={()=>translate(!hint)}>{hint?ui.pair("Hide hint","隐藏提示"):radio?ui.pair("Reveal clue","显示线索"):ui.pair("Translate clue","翻译线索")}</button>}</div>
+     <div className="inline centered"><Hear text={text} py={ready?"\n"+word.py:word.py} auto={listening} onEnded={()=>{heard.current=true}} label={ui("Listen")}/>
+       {!picked&&<button aria-pressed={hint} onClick={()=>translate(!hint)}>{hint?ui.pair("Hide hint","隐藏提示"):radio?ui.pair("Reveal clue","显示线索"):ready?ui.pair("Translate clue","翻译线索"):ui("Hint")}</button>}</div>
    </div>
    <div className="lineup" data-size={guests.length}>
      {guests.map(g=>{
@@ -76,13 +77,13 @@ export function FoxPost({round:{cards,level},remember,onDone}:Props){
          data-outcome={!picked?undefined:g===target?"right":g===picked?"wrong":undefined} onClick={()=>send(g)}>
          <svg aria-hidden viewBox="0 0 100 94"><Portrait {...g}/></svg>
          <span>{picked&&g===target?"✓ ":picked===g?"✕ ":""}{badge(g)}</span>
-         <span className="srFestival">{ui.pair(en,zh)} {g.features.map((v,t)=>clues[t][v][0]).join("")}</span>
+         <span className="srFestival">{ui.pair(en,zh)} {g.features.map((v,t)=>clues[t][v][1]).join(" ")}</span>
        </button>
      })}
    </div>
    {picked&&<div ref={verdict} className="postVerdict" data-outcome={correct?"right":"wrong"} role="status">
      <div><b>{correct?ui.pair("✓ Delivered!","✓ 已送达！"):ui.pair("✕ Wrong recipient","✕ 收件人不对")}</b>
-       {other!==undefined&&<p>{clues[other][target.features[other]][0]} {clues[other][target.features[other]][1]}</p>}
+       {other!==undefined&&<p>{ready&&clues[other][target.features[other]][0]} {clues[other][target.features[other]][1]}</p>}
        <p>{word.word} · {word.py} · {gloss(word)}</p>
      </div>
      <div className="inline centered"><Hear text={soundText(word)} py={word.py} auto/>

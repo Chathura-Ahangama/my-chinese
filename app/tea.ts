@@ -4,20 +4,20 @@ import type {Entry} from "./study";
 // A and B are names printed on the cups. The same relation drives the prompt,
 // the solution check and the learner's explanation.
 type Relation={
-  from:number;zh:string;en:string;
+  from:number;words:string[];zh:string;en:string;
   phrase:[chinese:string,pinyin:string,english:string];
   holds:(a:number,b:number,last:number)=>boolean;
 };
 const relations:Relation[]=[
-  {from:0,zh:"A在最左边。",en:"A goes on the far left.",phrase:["最左边","zuì zuǒbian","far left"],holds:a=>a===0},
-  {from:0,zh:"A在最右边。",en:"A goes on the far right.",phrase:["最右边","zuì yòubian","far right"],holds:(a,b,last)=>a===last},
-  {from:1,zh:"A在B的左边。",en:"A goes anywhere to the left of B.",phrase:["左边","zuǒbian","left side"],holds:(a,b)=>a<b},
-  {from:1,zh:"A在B的右边。",en:"A goes anywhere to the right of B.",phrase:["右边","yòubian","right side"],holds:(a,b)=>a>b},
-  {from:2,zh:"A和B挨在一起。",en:"A and B go next to each other.",phrase:["挨在一起","āi zài yìqǐ","next to each other"],holds:(a,b)=>Math.abs(a-b)===1},
-  {from:2,zh:"A不在最左边。",en:"Keep A off the far left.",phrase:["不在最左边","bú zài zuì zuǒbian","not on the far left"],holds:a=>a!==0},
-  {from:2,zh:"A不在最右边。",en:"Keep A off the far right.",phrase:["不在最右边","bú zài zuì yòubian","not on the far right"],holds:(a,b,last)=>a!==last},
-  {from:3,zh:"A和B不挨着。",en:"Leave space between A and B.",phrase:["不挨着","bù āizhe","not next to each other"],holds:(a,b)=>Math.abs(a-b)>1},
-  {from:4,zh:"A和B之间只有一个杯子。",en:"Leave exactly one cup between A and B.",phrase:["之间","zhījiān","between"],holds:(a,b)=>Math.abs(a-b)===2}
+  {from:0,zh:"A在最左边。",words:["在","最","左边"],en:"A goes on the far left.",phrase:["最左边","zuì zuǒbian","far left"],holds:a=>a===0},
+  {from:0,zh:"A在最右边。",words:["在","最","右边"],en:"A goes on the far right.",phrase:["最右边","zuì yòubian","far right"],holds:(a,b,last)=>a===last},
+  {from:1,zh:"A在B的左边。",words:["在","的","左边"],en:"A goes anywhere to the left of B.",phrase:["左边","zuǒbian","left side"],holds:(a,b)=>a<b},
+  {from:1,zh:"A在B的右边。",words:["在","的","右边"],en:"A goes anywhere to the right of B.",phrase:["右边","yòubian","right side"],holds:(a,b)=>a>b},
+  {from:2,zh:"A在B旁边。",words:["在","旁边"],en:"A and B go next to each other.",phrase:["旁边","pángbiān","next to each other"],holds:(a,b)=>Math.abs(a-b)===1},
+  {from:2,zh:"A不在最左边。",words:["不","在","最","左边"],en:"Keep A off the far left.",phrase:["不在最左边","bú zài zuì zuǒbian","not on the far left"],holds:a=>a!==0},
+  {from:2,zh:"A不在最右边。",words:["不","在","最","右边"],en:"Keep A off the far right.",phrase:["不在最右边","bú zài zuì yòubian","not on the far right"],holds:(a,b,last)=>a!==last},
+  {from:3,zh:"A不在B旁边。",words:["不","在","旁边"],en:"Leave space between A and B.",phrase:["不在旁边","bú zài pángbiān","not next to each other"],holds:(a,b)=>Math.abs(a-b)>1},
+  {from:4,zh:"A和B之间只有一个杯子。",words:["和","之间","只","有","一","个","杯子"],en:"Leave exactly one cup between A and B.",phrase:["之间","zhījiān","between"],holds:(a,b)=>Math.abs(a-b)===2}
 ];
 type Clue={rule:Relation;a:Entry;b?:Entry};
 

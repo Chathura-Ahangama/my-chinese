@@ -50,8 +50,8 @@ export function TeaArt(){
   </g>;
 }
 
-type Props={round:Deal;onDone:(errors:number)=>void};
-export function TeaHouse({round:{cards,level},onDone}:Props){
+type Props={round:Deal;onDone:(errors:number)=>void;known:ReadonlySet<string>};
+export function TeaHouse({round:{cards,level},onDone,known}:Props){
   const ui=useUI();
   const [trays]=useState(()=>flights(cards,level));
   const [stage,change]=useState(0);
@@ -62,7 +62,9 @@ export function TeaHouse({round:{cards,level},onDone}:Props){
   const board=useRef<HTMLDivElement>(null);
   const result=useRef<HTMLDivElement>(null);
   const {choices,clues}=trays[stage];
-  const phrases=Array.from(new Set(clues.map(c=>c.rule.phrase)));
+  const ready=clues.every(c=>c.rule.words.every(w=>known.has(w)));
+  const phrases=ready?Array.from(new Set(clues.map(c=>c.rule.phrase))):[];
+  const explain=(c:typeof clues[number])=>ready?ui.pair(describe(c,"en"),describe(c,"zh")):describe(c,"en");
   const broken=checked?clues.find(c=>!fits(placed,c)):undefined;
   const solved=checked&&!broken;
   const complete=placed.length===choices.length;
@@ -103,7 +105,8 @@ export function TeaHouse({round:{cards,level},onDone}:Props){
       <div className="teaTools">
         <b>{ui.pair("The host’s note","店主的便条")}</b>
         <div className="inline centered">
-          <Hear text={clues.map(c=>describe(c,"zh")).join("\n")}/>
+          {ready?<Hear text={clues.map(c=>describe(c,"zh")).join("\n")}/>:
+            <Hear text={choices.map(soundText).join("\n")} py={choices.map(w=>w.py).join("\n")} gapMs={300} label="Hear the cups"/>}
           {!solved&&<button className="quiet" aria-pressed={hint} onClick={()=>help(!hint)}>
             {hint?ui.pair("Hide hint","隐藏提示"):ui("Hint")}
           </button>}
@@ -111,8 +114,8 @@ export function TeaHouse({round:{cards,level},onDone}:Props){
       </div>
       {clues.map((clue,i)=><div className="teaClue" key={i} data-outcome={checked?fits(placed,clue)?"right":"wrong":undefined}>
         <b>{checked?fits(placed,clue)?"✓":"✕":i+1}</b>
-        <div><span lang="zh-Hans">{describe(clue,"zh",true)}</span>
-          {hint&&<p>{ui.pair(describe(clue,"en"),describe(clue,"zh"))}</p>}
+        <div><span lang={ready?"zh-Hans":"en"}>{describe(clue,ready?"zh":"en",true)}</span>
+          {hint&&<p>{explain(clue)}</p>}
         </div>
       </div>)}
     </div>
@@ -132,7 +135,7 @@ export function TeaHouse({round:{cards,level},onDone}:Props){
     </div>}
     {checked&&<div className="teaFeedback" role="status" tabIndex={-1} data-outcome={solved?"right":"wrong"} ref={result}>
       {broken?<><b>{ui.pair("✕ Check clue "+(clues.indexOf(broken)+1),"✕ 再看第 "+(clues.indexOf(broken)+1)+" 条线索")}</b>
-        <p>{ui.pair(describe(broken,"en"),describe(broken,"zh"))}</p>
+        <p>{explain(broken)}</p>
         <small>{ui.pair("Tap a cup to take it back, then try again.","点一下茶杯收回，再试一次。")}</small></>:
         <b>{ui.pair("✓ Perfectly placed","✓ 茶杯全摆对了")}</b>}
     </div>}
@@ -143,7 +146,7 @@ export function TeaHouse({round:{cards,level},onDone}:Props){
       <button className="quiet" disabled={!placed.length} onClick={()=>{check(false);place([])}}>{ui.pair("Clear tray","清空茶盘")}</button>
       <button className="primary" disabled={!complete||checked} onClick={serve}>{ui.pair("Serve tea","上茶")} →</button>
     </div>}
-    {hint&&<div className="teaPhrases">{phrases.map(([zh,py,en])=>
+    {hint&&ready&&<div className="teaPhrases">{phrases.map(([zh,py,en])=>
       <div key={zh}>
         <Hear text={zh} label={zh}/>
         <span>{py}{ui.level<4&&<small>{en}</small>}</span>

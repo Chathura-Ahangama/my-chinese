@@ -7,6 +7,7 @@
 .mailClue small,.pondCue small{font-size:13px;color:inherit}
 .mailClue strong,.pondCue strong{display:block;font-size:clamp(18px,2vw,23px);margin:4px 0;font-weight:600;overflow-wrap:anywhere}
 .mailClue span:not(.hear),.pondCue span:not(.hear){display:block;font-size:14px}
+.mailClue strong span.postWord{display:inline;font-size:inherit}
 .mailClue .inline{flex:0 0 144px;gap:4px}
 .mailClue label{display:inline-flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;margin-top:6px}
 .mailClue label input{accent-color:#b33758;margin:0}

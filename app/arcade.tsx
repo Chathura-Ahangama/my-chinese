@@ -149,6 +149,7 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
     setWin({points,errors});onWin(mode+"-"+level,points);window.scrollTo(0,0);
   }
   const props={round,onDone:finish,remember};
+  const known=new Set(pool.map(w=>w.word));
   const more=threshold(level+1);
   const recap=Array.from(new Set([...(firstWave?.cards??[]),...cards]));
   const errorLabel=mode==="tray"?(win?.errors===1?"order repeated":"orders repeated"):(win?.errors===1?"missed attempt":"missed attempts");
@@ -169,7 +170,7 @@ export function Arcade({launch,now,marks,log,remember,stars,onWin,onStudy,memory
         <div className="recap">{recap.map(w=><div key={w.id}><strong lang="zh-Hans"><Glyphs text={w.word} entry={w}/></strong><span>{w.py}</span><span>{gloss(w)}</span></div>)}</div>
       </div>:<>
         <h2>{ui(game.title)}</h2><p>{ui(game.task)}</p>
-        {mode==="tea"?<TeaHouse {...props}/>:mode==="post"?<FoxPost {...props}/>:mode==="koi"?<KoiCrossing {...props}/>:mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
+        {mode==="tea"?<TeaHouse {...props} known={known}/>:mode==="post"?<FoxPost {...props} known={known}/>:mode==="koi"?<KoiCrossing {...props}/>:mode==="link"||mode==="flip"?<Match {...props}/>:mode==="tray"?<NightOrders {...props}/>:mode==="spark"||mode==="rain"?<Recall {...props}/>:<Quiz {...props}/>}
       </>}
     </section>
   </div>

@@ -2,9 +2,9 @@ import {shuffled} from "./deck";
 import type {Entry} from "./study";
 
 export const clues=[
-  [["我系着红围巾。","I’m wearing a red scarf.","Wǒ jìzhe hóng wéijīn."],["我系着蓝围巾。","I’m wearing a blue scarf.","Wǒ jìzhe lán wéijīn."]],
-  [["我戴着眼镜。","I’m wearing glasses.","Wǒ dàizhe yǎnjìng."],["我没戴眼镜。","I’m not wearing glasses.","Wǒ méi dài yǎnjìng."]],
-  [["我戴着帽子。","I’m wearing a hat.","Wǒ dàizhe màozi."],["我没戴帽子。","I’m not wearing a hat.","Wǒ méi dài màozi."]],
+  [["我系着红围巾。","I’m wearing a red scarf.","Wǒ jìzhe hóng wéijīn.",["我","系","着","红","围巾"]],["我系着蓝围巾。","I’m wearing a blue scarf.","Wǒ jìzhe lán wéijīn.",["我","系","着","蓝","围巾"]]],
+  [["我戴着眼镜。","I’m wearing glasses.","Wǒ dàizhe yǎnjìng.",["我","戴","着","眼镜"]],["我没戴眼镜。","I’m not wearing glasses.","Wǒ méi dài yǎnjìng.",["我","没","戴","眼镜"]]],
+  [["我戴着帽子。","I’m wearing a hat.","Wǒ dàizhe màozi.",["我","戴","着","帽子"]],["我没戴帽子。","I’m not wearing a hat.","Wǒ méi dài màozi.",["我","没","戴","帽子"]]],
 ] as const;
 export const animals=["fox","panda","bear","rabbit","cat","frog"] as const;
 export type Animal=typeof animals[number];

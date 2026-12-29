@@ -78,8 +78,8 @@ A successful revision earns a bloom. A miss or a revealed solution used for prac
 
 | Game | How to play |
 | --- | --- |
-| Tea house | Follow the host’s spoken or written clues and arrange cups from left to right. Later trays use negation, relative positions and distance. Every tray has exactly one solution. Use **Hint** to hear a position phrase separately or tap a placed cup to take it back. A misplaced cup counts towards the star score without recording a vocabulary mistake. |
-| Fox post | Match the scarf, glasses or hat and the password on the badge. Two guests share each password. Later deliveries mix meanings and pinyin and give two clues. **Listen first** hides the text and plays the whole message. **Reveal clue** brings the text back. Missed letters return in a new lineup. Only the first badge choice affects word memory. |
+| Tea house | Arrange the cups from left to right. Match the pinyin in each clue to a studied word. Until you have studied all the direction words for this tray in the selected word pool, instructions are in English and audio reads the cup labels. After that, you get Mandarin clues and audio. **Hint** shows the characters. Tap a placed cup to take it back. |
+| Fox post | Match the password to two badges, then use clothing clues to pick one guest. Clothing descriptions stay in English until all their words are studied in the selected pool. **Listen first** hides the password and plays it aloud. When the description is ready in Mandarin, it also becomes part of the listening challenge. **Hint** shows the password’s meaning and pinyin. |
 | Koi crossing | Wake the koi by tapping the word for the clue. Tap or drag through adjacent squares to its ringed lotus. Avoid other routes. Tap an earlier square to backtrack. **Show safe path** reroutes previous crossings and marks a way through. Only word mistakes affect stars and learning memory. |
 | Sound sparks | Say the pronunciation before revealing choices, or type marked pinyin or tone numbers. A second pass asks you to recognise the audio. |
 | Firefly rain | Match a definition to falling hanzi. Pause motion or enable reduced motion for untimed practice. |
