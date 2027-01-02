@@ -1,5 +1,5 @@
 import {useUI} from "./interface";
-import {useDevice} from "./device";
+import {useDevice,type Voice} from "./device";
 import {useEffect,useRef,useState} from "react";
 
 import {Analysis} from "./analyze";
@@ -24,7 +24,7 @@ function openPlayer(){
   return player;
 }
 
-async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal,voice:"original"|"low"){
+async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal,voice:Voice){
   const id=JSON.stringify([text,py,slow,voice]);
   const cached=clips.get(id);
   if(cached)return cached;
@@ -47,7 +47,7 @@ async function getClip(text:string,py:string,slow:boolean,signal:AbortSignal,voi
 type Props={text:string;py?:string;slow?:boolean;auto?:boolean;label?:string;onLine?:(i:number)=>void;onEnded?:()=>void;credit?:boolean;gapMs?:number};
 export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,credit=false,gapMs=0}:Props){
  const ui=useUI();
- const {original}=useDevice();
+ const {voice:preference}=useDevice();
   const [error,setError]=useState("");
   const [speaker,setSpeaker]=useState("");
   const [state,setState]=useState<"idle"|"loading"|"playing">("idle");
@@ -103,7 +103,8 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
         if(usingDevice||request.signal.aborted)return;
         usingDevice=true;clear();
         const synth=window.speechSynthesis;
-        const voice=synth?.getVoices().find(v=>v.localService&&/^(zh[-_](CN|Hans)|cmn)/i.test(v.lang));
+        const voices=synth?.getVoices().filter(v=>v.localService&&/^(zh[-_](CN|Hans)|cmn)/i.test(v.lang));
+        const voice=(preference==="female"&&voices?.find(v=>/xiaoxiao|huihui|xiaoyi|tingting|meijia|female|女声/i.test(v.name)))||voices?.[0];
         if(!voice){
           if(error instanceof VoiceError&&error.status===401)fail("Sign in again to play audio.");
           else if(error instanceof VoiceError&&error.status===503)fail("The speech server is unavailable. Install a Mandarin voice on this device for backup playback.");
@@ -117,7 +118,7 @@ export function Hear({text,py="",slow=false,auto=false,label,onLine,onEnded,cred
         synth.speak(speech);
       }
       try{
-        const clip=await getClip(lines[i],py.includes("\n")?(py.split("\n")[i]||""):py,slow,request.signal,original?"original":"low");
+        const clip=await getClip(lines[i],py.includes("\n")?(py.split("\n")[i]||""):py,slow,request.signal,preference);
         if(request.signal.aborted)return;
         setSpeaker(clip.speaker);
         url=URL.createObjectURL(clip.blob);

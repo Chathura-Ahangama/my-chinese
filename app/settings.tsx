@@ -93,16 +93,16 @@ function Appearance(){
 }
 
 function StudyAids({p,update}:Pick<Props,"p"|"update">){
- const ui=useUI(),{original,change}=useDevice();
+ const ui=useUI(),{voice,changeVoice}=useDevice();
  return <>
    <div className="voiceSample">
      <div>{p.pinyin&&<small lang="zh-Hans">Nǐ hǎo</small>}<strong lang="zh-Hans">你好</strong>
        {p.english&&ui.level<4&&<small>Hello</small>}</div>
-     <Hear key={+original} text="你好" py="nǐ hǎo" label={ui("Listen")} credit/>
+     <Hear key={voice} text="你好" py="nǐ hǎo" label={ui("Listen")} credit/>
    </div>
    <label className="prefSelect">{ui("Playback across the app")}
-     <select value={original?"original":"low"} onChange={e=>{quiet();change("original",e.target.value==="original")}}>
-       <option value="low">{ui("Lower voice")}</option><option value="original">{ui("Original recordings")}</option>
+     <select value={voice} onChange={e=>{quiet();changeVoice(e.target.value)}}>
+       <option value="female">{ui("Female voice")}</option><option value="low">{ui("Lower voice")}</option><option value="original">{ui("Original recordings")}</option>
      </select>
    </label>
    <small>{ui("Some readings need a different speaker. Your choice stays on this device.")}</small>

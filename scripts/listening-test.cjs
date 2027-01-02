@@ -28,7 +28,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
   await page.reload();await click("More");await q(".allLinks button").filter({hasText:"Listening"}).click();
   await page.screenshot({path:"../tmp/listen.png",fullPage:true});
   await q(".earModes button").first().click();
-  await page.waitForResponse("**/api/say",{timeout:30000});assert.equal(voice.voice,"low");
+  await page.waitForResponse("**/api/say",{timeout:30000});assert.equal(voice.voice,"female");
   await q(".earChoices button").first().click();await q(".earCheck summary").click();
   await page.evaluate(()=>{
     navigator.mediaDevices.getUserMedia=async()=>{

@@ -1,6 +1,8 @@
+import {extraLexicon,synthesisText} from "./readings";
+import {tmpdir} from "node:os";
 import {pinyin} from "pinyin-pro";
 import {numbered,speechRate} from "../../phonetics";
-import {existsSync, readFileSync, openSync, readSync, closeSync} from "node:fs";
+import {mkdtempSync,writeFileSync,unlinkSync,rmdirSync,existsSync, readFileSync, openSync, readSync, closeSync} from "node:fs";
 import {join} from "node:path";
 import type { OfflineTts } from "sherpa-onnx-node";
 
@@ -29,11 +31,20 @@ function recording(text:string,py:string){
 }
 async function load(){
   const {OfflineTts}=await import("sherpa-onnx-node");
-  return OfflineTts.createAsync({
-    model:{vits:{model:path("vits-zh-hf-fanchen-C.onnx"),lexicon:path("lexicon.txt"),tokens:path("tokens.txt"),lengthScale:0.9},numThreads:2,provider:"cpu"},
-    ruleFsts:["date.fst","number.fst","new_heteronym.fst"].map(path).join(","),
-    maxNumSentences:1
-  });
+  // Sherpa reads a file at initialization. Keep the bundled model read-only.
+  const dir=mkdtempSync(join(tmpdir(),"kaikou-"));
+  const lexicon=join(dir,"lexicon.txt");
+  try{
+    writeFileSync(lexicon,readFileSync(path("lexicon.txt"),"utf8")+"\n"+extraLexicon+"\n");
+    return await OfflineTts.createAsync({
+      model:{vits:{model:path("vits-zh-hf-fanchen-C.onnx"),lexicon,tokens:path("tokens.txt"),lengthScale:0.9},numThreads:2,provider:"cpu"},
+      ruleFsts:["date.fst","number.fst","new_heteronym.fst"].map(path).join(","),
+      maxNumSentences:1
+    });
+  }finally{
+    if(existsSync(lexicon))unlinkSync(lexicon);
+    rmdirSync(dir);
+  }
 }
 
 // Convert the local model's mono samples to 16-bit PCM for native browser playback.
@@ -58,11 +69,15 @@ export async function POST(req:Request){
   if(Number(req.headers.get("content-length"))>4096)return new Response(null,{status:413});
   const body=await req.json().catch(()=>null);
   if(typeof body?.text!=="string" || body.text.length>240 || !/[一-鿿]/.test(body.text))return new Response(null,{status:400});
-  // Preserve explicit alternate readings when the general voice would guess a different pronunciation.
-  const alternate=body.text.length===1&&typeof body.py==="string"&&body.py&&numbered(pinyin(body.text))!==numbered(body.py);
-  const audio=body.voice==="low"&&!alternate?undefined:recording(body.text,typeof body.py==="string"?body.py:"");
-  if(audio)return audio;
-  if(!existsSync(path("vits-zh-hf-fanchen-C.onnx")))return new Response(null,{status:503});
+  const py=typeof body.py==="string"?body.py:"";
+  const text=synthesisText(body.text,py);
+  const installed=existsSync(path("vits-zh-hf-fanchen-C.onnx"));
+  const alternate=text===body.text&&text.length===1&&py&&numbered(pinyin(text))!==numbered(py);
+  if(body.voice==="original"||!installed||alternate){
+    const audio=recording(body.text,py);
+    if(audio)return audio;
+  }
+  if(!installed)return new Response(null,{status:503});
   if(pending>=8)return new Response(null,{status:429});
   // The neural engine handles one synthesis at a time. A rapid second
   // request can arrive before the abandoned one releases the engine.
@@ -76,8 +91,8 @@ export async function POST(req:Request){
     engine??=load();
     const voice=await engine;
     const {samples,sampleRate}=await voice.generateAsync({
-      text:/[.!?。！？」”]$/.test(body.text)?body.text:body.text+"。",
-      sid:10,speed:speechRate(body.text,body.slow)
+      text:/[.!?。！？」”]$/.test(text)?text:text+"。",
+      sid:body.voice==="low"?10:0,speed:speechRate(body.text,body.slow)
     });
     if(!samples.length)return new Response(null,{status:422});
     return new Response(wave(samples,sampleRate),{headers:{"content-type":"audio/wav","cache-control":"private, no-store"}});

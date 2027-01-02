@@ -326,6 +326,16 @@ const migrated=parseProgress(JSON.stringify(oldSave));
 assert.deepEqual(migrated.places.slice(0,2),["1-240","2-1"]);
 assert.deepEqual(migrated.stars,{});
 assert.deepEqual(migrated.stamps,{});
+{
+ const {extraLexicon,synthesisText}=require("../app/api/say/readings.ts");
+ const sounds=new Map(extraLexicon.split("\n").map(line=>[line[0],line.slice(2).replaceAll(" ","")]));
+ assert.equal(sounds.get(synthesisText("行","háng")),"ㄏㄤˊ");
+ assert.equal(synthesisText("行","xíng"),"行");
+ assert.equal(sounds.get(synthesisText("得","de")),"ㄉㄜ˙");
+ assert.equal(sounds.get(synthesisText("得","děi")),"ㄉㄟˇ");
+ assert.equal(synthesisText("我还在银行。",""),"我还在银行。");
+ assert.equal(synthesisText("我去还钱。",""),"我去"+synthesisText("还","huán")+"钱。");
+}
 const {numbered}=require("../app/phonetics.ts");
 assert.deepEqual(["nǚ","hào","le","yáng","chē"].map(numbered),["nv3","hao4","le5","yang2","che1"]);
 const {mail}=require("../app/postcards.ts");
